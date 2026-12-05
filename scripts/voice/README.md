@@ -1,8 +1,9 @@
 # Noodle's voice
 
-Every line Noodle says is recorded ahead of time with the open
-[Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) voice model (Apache-2.0),
-voice **af_heart** (picked by David). The game plays `app/voice/*.mp3` and only
+Every line Noodle says is recorded ahead of time with Google's **Gemini TTS**
+(`gemini-3.8-flash-tts`), voice **Zephyr** (picked by David), told to sound like
+a bubbly cartoon poodle puppy (a girl) cheering on a five-year-old. Wrong-answer
+lines use a gentler, encouraging style. The game plays `app/voice/*.mp3` and only
 falls back to the browser's built-in voice for a line that has no clip.
 
 ## How it works
@@ -15,12 +16,21 @@ falls back to the browser's built-in voice for a line that has no clip.
 
 ## Record new or changed lines
 
-Needs Node, Python 3 and ffmpeg.
+Each line is one paid API call (the whole game of ~340 lines costs well under
+$1). Raw audio is cached in `.voice-cache/gemini/`, so a line is only paid for
+once; delete its `.wav` there to re-record it. The script stops at the first
+billing error. Needs Python 3, Node and ffmpeg.
 
 ```sh
-scripts/voice/setup.sh     # once: model from npm, Python venv in .voice-cache/
-npm run voice              # records only lines that have no clip yet
-npm run voice -- --all     # re-records everything (e.g. after changing voice)
+GEMINI_API_KEY=... npm run voice            # records lines with no cached audio
+GEMINI_API_KEY=... npm run voice -- --limit 1   # try one line first
 ```
 
-Clips are loudness-normalized (-16 LUFS) MP3s at 56 kbps, about 20 KB each.
+Never commit the key: the repo is public.
+
+## Free fallback
+
+The old free voice (Kokoro-82M, Apache-2.0, voice af_heart) still works:
+`scripts/voice/setup.sh` once, then `npm run voice:kokoro -- --all`.
+
+Clips are loudness-normalized (-16 LUFS) MP3s at 56 kbps.
