@@ -65,8 +65,8 @@ describe('presents', () => {
     expect(save.stops.backyard).toBe(1);
     expect(prize).toBeNull();
     expect(offer).toHaveLength(3);
-    // Collars and toys are ready (hats wait for art): one of each comes first.
-    expect(new Set(offer.map((g) => g.kind))).toEqual(new Set(['collar', 'toy']));
+    // One of each kind: a collar, a hat and a toy.
+    expect(new Set(offer.map((g) => g.kind))).toEqual(new Set(['collar', 'hat', 'toy']));
   });
 
   it('offers three when hats are ready, one of each kind', () => {
@@ -81,14 +81,14 @@ describe('presents', () => {
       const { offer } = openPresent(fullJar(save), 'backyard');
       for (const g of offer) {
         expect(save.gifts).not.toContain(g.id);
-        expect(['collar-gold', 'collar-rainbow', 'collar-dots']).not.toContain(g.id);
+        expect(PLACES.flatMap((p) => [p.prize, p.backupPrize])).not.toContain(g.id);
       }
     }
   });
 
   it('fills up to three with the same kind when only one kind is left', () => {
     let save = newSave();
-    for (const g of readyGifts().filter((g) => g.kind === 'collar')) save = takeGift(save, g.id);
+    for (const g of readyGifts().filter((g) => g.kind !== 'toy')) save = takeGift(save, g.id);
     const offer = offerGifts(save, { rng: () => 0.5 });
     expect(offer).toHaveLength(3);
     expect(offer.every((g) => g.kind === 'toy')).toBe(true);
@@ -114,9 +114,8 @@ describe('presents', () => {
     let save = { ...fullJar(), stops: { ...newSave().stops, kitchen: 2 } };
     const first = openPresent(save, 'kitchen');
     expect(first.save.stops.kitchen).toBe(STOPS_PER_PLACE);
-    // The chef hat has no art yet, so the backup prize is given.
-    expect(first.prize.id).toBe('collar-dots');
-    expect(first.offer.map((g) => g.id)).not.toContain('collar-dots');
+    expect(first.prize.id).toBe('hat-chef');
+    expect(first.offer.map((g) => g.id)).not.toContain('hat-chef');
 
     save = fullJar(takeGift(first.save, first.prize.id));
     const again = openPresent(save, 'kitchen');
@@ -124,9 +123,11 @@ describe('presents', () => {
     expect(again.save.stops.kitchen).toBe(STOPS_PER_PLACE);
   });
 
-  it('gives the painted prize once it is ready', () => {
+  it('gives the backup prize when the prize has no art', () => {
     const save = { ...fullJar(), stops: { ...newSave().stops, backyard: 2 } };
-    expect(openPresent(save, 'backyard', { gifts: withHatsReady() }).prize.id).toBe('hat-sunglasses');
+    expect(openPresent(save, 'backyard').prize.id).toBe('hat-sunglasses');
+    const noHats = GIFTS.filter((g) => g.kind !== 'hat');
+    expect(openPresent(save, 'backyard', { gifts: noHats }).prize.id).toBe('collar-gold');
   });
 
   it('treats an unknown place as the first one', () => {
@@ -164,7 +165,8 @@ describe('gifts and the closet', () => {
     expect(giftById('toy-kite').name).toBe('kite');
     expect(giftById('nope')).toBeNull();
     expect(giftLines()).toHaveLength(GIFTS.length * 2);
-    expect(readyGifts().some((g) => g.kind === 'hat')).toBe(false);
+    expect(readyGifts()).toHaveLength(GIFTS.length);
+    expect(readyGifts([{ id: 'x', ready: false }])).toEqual([]);
   });
 
   it('starts over from the grown-up corner', () => {

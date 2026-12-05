@@ -14,6 +14,7 @@ export function noodleHtml({ id = 'noodle-img', pose = POSE.sit } = {}) {
       <img class="noodle-img" id="${id}" src="${spriteUrl(pose)}" alt="Noodle the black poodle"
         draggable="false" decoding="async" data-pose="${pose}">
       <span class="collar-tint"></span>
+      <img class="worn-hat" alt="" draggable="false" hidden>
     </div>
     <img class="worn-toy" alt="" draggable="false" hidden>`;
 }

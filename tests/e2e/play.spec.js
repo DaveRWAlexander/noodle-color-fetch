@@ -219,7 +219,7 @@ test('finishing a place gives its prize, then the map shows three paw prints', a
   await page.getByRole('button', { name: 'Open the present' }).click();
   await page.locator('#gifts .gift-card').first().click();
   // The special prize for the kitchen.
-  await expect(page.locator('#gifts .gift-card.prize')).toHaveAttribute('data-item', 'collar-dots');
+  await expect(page.locator('#gifts .gift-card.prize')).toHaveAttribute('data-item', 'hat-chef');
   await expect(page.getByRole('button', { name: 'Keep going' })).toBeVisible();
   await page.getByRole('button', { name: 'Keep going' }).click();
 
@@ -231,13 +231,16 @@ test('finishing a place gives its prize, then the map shows three paw prints', a
 });
 
 test('the closet shows every gift, and tapping one puts it on or takes it off', async ({ page }) => {
-  await seed(page, { gifts: ['collar-blue', 'toy-duck'], wearing: { collar: 'collar-blue' } });
+  await seed(page, { gifts: ['collar-blue', 'toy-duck', 'hat-crown'], wearing: { collar: 'collar-blue', hat: 'hat-crown' } });
   await page.goto('/?fast');
   await page.getByRole('button', { name: 'Play' }).click();
   await page.getByRole('button', { name: 'Dress up Noodle' }).click();
   await expect(page.locator('#app')).toHaveAttribute('data-state', 'closet');
   await expect(page.locator('#closet-bubble')).toHaveText("Let's dress up! Tap something to try it on!");
-  await expect(page.locator('#wardrobe .gift-card')).toHaveCount(2);
+  await expect(page.locator('#wardrobe .gift-card')).toHaveCount(3);
+  // She wears her crown on her head.
+  await expect(page.locator('#closet-noodle .worn-hat')).toBeVisible();
+  await expect(page.locator('#closet-noodle .worn-hat')).toHaveAttribute('data-hat', 'hat-crown');
 
   const collar = page.getByRole('button', { name: 'blue collar' });
   await expect(collar).toHaveAttribute('aria-pressed', 'true');

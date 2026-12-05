@@ -29,7 +29,6 @@ const hat = (id, name, a = 'A') => ({
   kind: 'hat',
   name,
   art: `assets/gifts/hat-${id}.webp`,
-  ready: false, // painted hats are waiting on art
   intro: `${a} ${name}!`,
   happy: `Ooh, ${a.toLowerCase()} ${name}! Do I look fancy?`,
 });
