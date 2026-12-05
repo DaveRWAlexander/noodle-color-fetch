@@ -1,0 +1,26 @@
+{
+  "name": "noodle-color-fetch",
+  "version": "1.0.0",
+  "description": "Color Ball Fetch: a color-learning game for young kids starring Noodle the Poodle",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && http-server dist -p 4173 -c-1 -o",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@vitest/coverage-v8": "^5.1.2",
+    "http-server": "^14.1.1",
+    "jsdom": "^31.0.1",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  }
+}
