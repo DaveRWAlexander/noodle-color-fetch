@@ -115,3 +115,44 @@ export function giftPicture(gift) {
   if (gift.kind === 'collar') return collarSvg(gift);
   return `<img src="${gift.art}" alt="" draggable="false">`;
 }
+
+/**
+ * How each hat sits on Noodle, in fractions of the sprite's height measured
+ * from her head top (the manifest's headTop anchor): `w` is the hat's width,
+ * `dy`/`dx` move the anchor point, and `anchor` says which point of the hat
+ * goes there (the bottom edge for hats, the middle for bows and glasses).
+ */
+export const HAT_FIT = {
+  'hat-party': { w: 0.18, dx: 0.01, dy: 0.09, anchor: 'bottom', tilt: 12 },
+  'hat-bow': { w: 0.2, dx: 0, dy: 0.05, anchor: 'center', tilt: 8 },
+  'hat-flowers': { w: 0.34, dx: 0.01, dy: 0.12, anchor: 'bottom', tilt: 4 },
+  'hat-sunglasses': { w: 0.22, dx: 0.02, dy: 0.165, anchor: 'center', tilt: 0 },
+  'hat-crown': { w: 0.2, dx: 0, dy: 0.09, anchor: 'bottom', tilt: 6 },
+  'hat-chef': { w: 0.25, dx: 0, dy: 0.1, anchor: 'bottom', tilt: 6 },
+};
+
+/**
+ * Where to put a hat inside Noodle's box (which shows the sprite scaled to
+ * fit, feet at the bottom middle). `meta` is the sprite's manifest entry;
+ * `box` is the box's width / height. Returns percentages of the box.
+ */
+export function hatPlacement(meta, fit, box = 2 / 3) {
+  const ratio = meta.width / meta.height;
+  // The sprite's size and offset in the box, as fractions of the box's width and height.
+  const pw = ratio <= box ? ratio / box : 1;
+  const ph = ratio <= box ? 1 : box / ratio;
+  const pl = (1 - pw) / 2;
+  const pt = 1 - ph;
+  const head = meta.anchors?.headTop ?? { x: 0.6, y: 0.015 };
+  const width = (fit.w * ph) / box;
+  const x = pl + (head.x + (fit.dx * meta.height) / meta.width) * pw;
+  const y = pt + (head.y + fit.dy) * ph;
+  const pct = (v) => `${(v * 100).toFixed(2)}%`;
+  return {
+    left: pct(x - width / 2),
+    top: pct(y),
+    width: pct(width),
+    shift: fit.anchor === 'center' ? '-50%' : '-100%',
+    tilt: `${fit.tilt ?? 0}deg`,
+  };
+}

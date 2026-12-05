@@ -126,6 +126,13 @@ img { -webkit-user-drag: none; }
 .figure[data-collar="collar-gold"] .collar-tint,
 .figure[data-collar="collar-rainbow"] .collar-tint,
 .figure[data-collar="collar-dots"] .collar-tint { mix-blend-mode: normal; opacity: .9; }
+.worn-hat {
+  position: absolute; height: auto; pointer-events: none; z-index: 1;
+  transform: translate(0, var(--shift, -100%)) rotate(var(--tilt, 0deg));
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 2px 1px rgba(40, 20, 10, .25));
+}
+.worn-hat[hidden] { display: none; }
 .worn-toy {
   position: absolute; left: -16%; bottom: -1%; width: 34%; height: auto; pointer-events: none;
   filter: drop-shadow(0 4px 3px rgba(40, 20, 10, .3));

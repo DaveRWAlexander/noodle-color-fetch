@@ -22,7 +22,7 @@ The child taps the right thing, it bounces into Noodle's mouth while she hops, a
 - **Saving.** Progress is kept only in this browser (`localStorage`, key `noodle-walk-save`). No accounts, nothing is sent anywhere. If storage is off, the game plays the same and starts fresh next time.
 - **Grown-up corner.** Press and hold the version number in the bottom corner for 3 seconds to start over.
 
-Gifts today are 6 collars (painted onto her collar layer in code) and 8 toys. Hats are in the catalog and switch on once they have art (`withHatsReady()` in `app/js/gifts.js`).
+Gifts are 6 collars (painted onto her collar layer in code), 6 painted hats (party hat, pink bow, flower crown, sunglasses, crown, chef hat; placed on her head with each sprite's headTop anchor, see `HAT_FIT` in `app/js/sprites.js`) and 8 toys. The place prizes are the sunglasses, the crown and the chef hat.
 
 ## How it plays
 

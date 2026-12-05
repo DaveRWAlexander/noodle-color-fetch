@@ -13,7 +13,10 @@ import {
   collarPaint,
   collarSvg,
   giftPicture,
+  HAT_FIT,
+  hatPlacement,
 } from '../../app/js/sprites.js';
+import { readFileSync } from 'node:fs';
 import { jarSvg, jarShineSvg, presentSvg, closetSvg, pawSvg, BONE_SPOTS } from '../../app/js/drawings.js';
 import { COLORS } from '../../app/js/modes/colors.js';
 import { SHAPES } from '../../app/js/modes/shapes.js';
@@ -133,6 +136,36 @@ describe('what Noodle wears', () => {
       expect(onDisk(img.getAttribute('src')), gift.id).toBe(true);
     }
     expect(parse(giftPicture(GIFTS[0])).querySelector('svg')).not.toBeNull();
+  });
+});
+
+describe('hats', () => {
+  const manifest = JSON.parse(readFileSync(`${process.cwd()}/app/assets/noodle/manifest.json`, 'utf8'));
+  const meta = (id) => manifest.assets.find((a) => a.id === id);
+
+  it('has painted art and a fit for every hat', () => {
+    for (const gift of GIFTS.filter((g) => g.kind === 'hat')) {
+      expect(onDisk(gift.art), gift.id).toBe(true);
+      expect(HAT_FIT[gift.id], gift.id).toBeTruthy();
+    }
+  });
+
+  it('sits a hat on her head top, inside the picture', () => {
+    const at = hatPlacement(meta('noodle-sit-happy'), HAT_FIT['hat-crown']);
+    const [left, top, width] = [at.left, at.top, at.width].map(parseFloat);
+    expect(left).toBeGreaterThan(30);
+    expect(left + width).toBeLessThan(100);
+    expect(top).toBeGreaterThan(5);
+    expect(top).toBeLessThan(20);
+    expect(at.shift).toBe('-100%');
+    expect(hatPlacement(meta('noodle-sit-happy'), HAT_FIT['hat-sunglasses']).shift).toBe('-50%');
+  });
+
+  it('handles wide poses that fill the box sideways, and missing anchors', () => {
+    const wide = hatPlacement(meta('noodle-sit-happy-trophy'), HAT_FIT['hat-party']);
+    expect(parseFloat(wide.top)).toBeGreaterThan(parseFloat(hatPlacement(meta('noodle-sit-happy'), HAT_FIT['hat-party']).top));
+    const bare = hatPlacement({ width: 600, height: 900 }, { w: 0.2, dy: 0.1 });
+    expect(bare.tilt).toBe('0deg');
   });
 });
 

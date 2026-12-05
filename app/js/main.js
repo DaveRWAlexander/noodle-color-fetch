@@ -5,7 +5,7 @@ import { createSpeaker } from './speech.js';
 import { createNarrator } from './narrator.js';
 import { loadClips } from './voice.js';
 import { noodleHtml, handSvg, nextArrowSvg } from './noodle.js';
-import { POSE, MOUTH, spriteUrl, collarUrl, fetchSprite, collarPaint, giftPicture } from './sprites.js';
+import { POSE, MOUTH, HAT_FIT, spriteUrl, collarUrl, baseSprite, fetchSprite, collarPaint, giftPicture, hatPlacement } from './sprites.js';
 import { jarSvg, jarShineSvg, presentSvg, closetSvg, pawSvg, BONE_SPOTS } from './drawings.js';
 import { PLACES, STOPS_PER_PLACE, MAP_LINES, placeById, prizeLine } from './places.js';
 import { GIFTS, giftById } from './gifts.js';
@@ -88,6 +88,36 @@ function setPose(which, sprite) {
   img.src = spriteUrl(sprite);
   img.dataset.pose = sprite;
   f.box.querySelector('.figure').style.setProperty('--collar', `url('${collarUrl(sprite)}')`);
+  placeHat(f);
+}
+
+// Each sprite's head-top point, from the art manifest, so hats sit on every pose.
+const spriteMeta = new Map();
+fetch('assets/noodle/manifest.json')
+  .then((res) => (res.ok ? res.json() : { assets: [] }))
+  .then((manifest) => {
+    for (const a of manifest.assets) spriteMeta.set(a.id, a);
+    for (const f of Object.values(FIGURES)) placeHat(f);
+  })
+  .catch(() => {});
+
+/** Puts Noodle's hat (if she wears one) on her head in her current pose. */
+function placeHat(f) {
+  const hatImg = f.box.querySelector('.worn-hat');
+  const hat = giftById(save.wearing.hat);
+  const meta = spriteMeta.get(baseSprite(f.box.querySelector('.noodle-img').dataset.pose));
+  if (!hat || !meta || !HAT_FIT[hat.id]) {
+    hatImg.hidden = true;
+    delete hatImg.dataset.hat;
+    return;
+  }
+  const at = hatPlacement(meta, HAT_FIT[hat.id]);
+  if (hatImg.dataset.hat !== hat.id) hatImg.src = hat.art;
+  Object.assign(hatImg.style, { left: at.left, top: at.top, width: at.width });
+  hatImg.style.setProperty('--shift', at.shift);
+  hatImg.style.setProperty('--tilt', at.tilt);
+  hatImg.dataset.hat = hat.id;
+  hatImg.hidden = false;
 }
 
 /** Puts what Noodle is wearing on every copy of her. */
@@ -105,6 +135,7 @@ function dress() {
     const worn = f.box.querySelector('.worn-toy');
     worn.hidden = !toy;
     if (toy) worn.src = toy.art;
+    placeHat(f);
   }
 }
 
