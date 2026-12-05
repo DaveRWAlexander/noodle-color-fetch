@@ -29,7 +29,7 @@ Gifts are 6 collars (painted onto her collar layer in code; `scripts/art/collar-
 
 - Plays in Chrome on phones and desktops. Everything to tap is at least 88 px, and the whole screen fits without scrolling.
 - After two wrong tries, a pointing hand shows the right one.
-- Noodle always finishes her sentence. The big **Next** arrow starts the next round (or it starts by itself after 6 seconds).
+- Noodle always finishes her sentence. There is no Next button: after a find she shows it off, celebrates (a jump, spin, roll or laugh), takes a breath, then asks for the next one by herself.
 - The 🔊 button repeats the request, and the 🏠 button goes back to the map.
 - Honors "reduce motion" settings.
 - Lines without a recorded clip yet (new Treasure Trunk and kitchen lines) use the browser's voice until they are recorded.
@@ -97,7 +97,7 @@ app/
   js/modes/colors.js  the colors: names, words Noodle says, how a ball is drawn
   js/speech.js        spoken prompts via the Web Speech API
   assets/noodle-*.webp  Noodle's poses from David's illustrations (sit, happy, head tilt, and fetching a ball in each color)
-  js/noodle.js        picks Noodle's pose; draws the star, hint hand and Next arrow
+  js/noodle.js        picks Noodle's pose; draws the star, hint hand and arrow
   js/room.js          the playroom background in SVG (a tall layout for phones, a wide one for desktops)
   fonts/              Fredoka (SIL Open Font License), served with the game
   js/main.js          wires the engine to the page and animates Noodle

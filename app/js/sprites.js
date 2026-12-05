@@ -41,11 +41,17 @@ export const POSE = {
 /** What she does when the child taps her: a wink, a roll, a happy wiggle. */
 export const TAP_POSES = [POSE.wink, POSE.roll, POSE.excited, POSE.lie, POSE.dig, POSE.listen];
 
-/** The next tap pose, never the same twice in a row. */
-export function nextTapPose(last, rng = Math.random) {
-  const options = TAP_POSES.filter((p) => p !== last);
+/** How she celebrates a find before the next ask: a jump, a spin, a roll, a laugh. */
+export const CHEER_POSES = [POSE.celebrate, POSE.spin, POSE.roll, POSE.happy, POSE.excited];
+
+/** The next pose from a list, never the same twice in a row. */
+export function nextPose(list, last, rng = Math.random) {
+  const options = list.filter((p) => p !== last);
   return options[Math.floor(rng() * options.length)];
 }
+
+/** The next tap pose, never the same twice in a row. */
+export const nextTapPose = (last, rng) => nextPose(TAP_POSES, last, rng);
 
 /**
  * How long she waits before she gets playful, then sleepy, then naps (ms).

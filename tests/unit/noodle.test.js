@@ -6,6 +6,8 @@ import {
   POSE,
   TAP_POSES,
   nextTapPose,
+  nextPose,
+  CHEER_POSES,
   idleTimes,
   MOUTH,
   spriteUrl,
@@ -71,6 +73,17 @@ describe('Noodle', () => {
     }
     // Her favorite ball is purple, so the painted poses with a red ball stay unused.
     for (const id of Object.values(POSE)) expect(id).not.toMatch(/happy-ball$/);
+  });
+
+  it('celebrates each find with a different move than last time', () => {
+    let last = null;
+    for (const v of [0, 0.4, 0.99, 0.2]) {
+      const next = nextPose(CHEER_POSES, last, () => v);
+      expect(CHEER_POSES).toContain(next);
+      expect(next).not.toBe(last);
+      last = next;
+    }
+    expect(CHEER_POSES).toContain(POSE.celebrate);
   });
 
   it('waits a while before she gets playful, then sleepy, then naps', () => {

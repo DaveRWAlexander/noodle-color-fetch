@@ -5,7 +5,7 @@ import { createSpeaker } from './speech.js';
 import { createNarrator } from './narrator.js';
 import { loadClips } from './voice.js';
 import { noodleHtml, handSvg, nextArrowSvg } from './noodle.js';
-import { POSE, TAP_POSES, nextTapPose, idleTimes, MOUTH, HAT_FIT, spriteUrl, collarUrl, baseSprite, fetchSprite, collarPaint, giftPicture, hatPlacement } from './sprites.js';
+import { POSE, CHEER_POSES, nextPose, nextTapPose, idleTimes, MOUTH, HAT_FIT, spriteUrl, collarUrl, baseSprite, fetchSprite, collarPaint, giftPicture, hatPlacement } from './sprites.js';
 import { jarSvg, jarShineSvg, presentSvg, closetSvg, pawSvg, boneLayout, JAR_INSIDE } from './drawings.js';
 import { PLACES, STOPS_PER_PLACE, MAP_LINES, placeById, prizeLine } from './places.js';
 import { GIFTS, giftById } from './gifts.js';
@@ -29,6 +29,12 @@ const testMode = params.has('fast');
 const reduced = testMode || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ms = (value) => (reduced ? 1 : value);
 const AUTO_NEXT_MS = 6000;
+// After a find: show off the find, celebrate, then a short breather before the next ask.
+const SHOW_OFF_MS = 1500;
+const CHEER_MS = 1500;
+const BREATHER_MS = 700;
+// Tests hold on the find a moment (?hold=ms) so they can look at it, then move on.
+const TEST_HOLD_MS = Number(params.get('hold') ?? 1200);
 // ?idle makes her nap quickly, so tests can see it. Otherwise tests never nap.
 const IDLE = params.has('idle') ? idleTimes(0.02) : testMode ? null : idleTimes();
 const sleep = (t) => new Promise((resolve) => setTimeout(resolve, t));
@@ -43,7 +49,6 @@ const app = $('app');
 const taskText = $('task-text');
 const tray = $('tray');
 const hand = $('hand');
-const nextBtn = $('next');
 const jar = $('jar');
 
 let save = loadSave();
@@ -64,7 +69,6 @@ const noodle = FIGURES.main.box;
 const noodleImg = $('noodle-img');
 
 hand.innerHTML = handSvg();
-nextBtn.innerHTML = nextArrowSvg();
 $('present-done').innerHTML = nextArrowSvg();
 $('present-box').innerHTML = presentSvg();
 $('closet-btn').innerHTML = closetSvg();
@@ -284,7 +288,7 @@ function startRound() {
   clearTimeout(autoNext);
   hideHand();
   noodle.querySelector('.held')?.remove();
-  nextBtn.disabled = true;
+  delete app.dataset.found;
   noodle.classList.remove('happy');
   wakeQuietly();
   setPose('main', POSE.sit);
@@ -519,22 +523,50 @@ async function onPick(button, item, paint) {
   renderJar({ drop: true });
   // Wait for the whole sentence before going on. Show off the toy for at
   // least a moment, even where speech is silent.
-  await Promise.all([spoken, sleep(testMode ? 0 : 2200)]);
+  await Promise.all([spoken, sleep(testMode ? 0 : SHOW_OFF_MS)]);
   if (thisRound !== roundId) return;
   noodle.classList.remove('happy');
   if (bone.full) {
     countBones(thisRound);
     return;
   }
-  // She keeps holding what she fetched until the next round.
-  nextBtn.disabled = false;
-  showHand(nextBtn, 'over');
-  if (!testMode) autoNext = setTimeout(startRound, AUTO_NEXT_MS);
+  app.dataset.found = item.id;
+  if (testMode) {
+    await sleep(TEST_HOLD_MS);
+    if (thisRound === roundId) startRound();
+    return;
+  }
+  // No Next button: she celebrates, takes a breath, and asks for the next one.
+  await celebrate(thisRound);
+  if (thisRound !== roundId) return;
+  await sleep(ms(BREATHER_MS));
+  if (thisRound === roundId) startRound();
 }
 
-nextBtn.addEventListener('click', () => {
-  if (!nextBtn.disabled) startRound();
-});
+let lastCheer = null;
+/** A little celebration between finds: a jump, a spin, a roll over or a laugh. */
+async function celebrate(thisRound) {
+  noodle.querySelector('.held')?.remove();
+  lastCheer = nextPose(CHEER_POSES, lastCheer);
+  setPose('main', lastCheer);
+  await noodleImg.decode().catch(() => {});
+  if (thisRound !== roundId) return;
+  if (!reduced) {
+    noodle.animate(
+      [
+        { transform: 'translateY(0) scale(1)' },
+        { transform: 'translateY(-10%) scale(.97, 1.04)', offset: 0.3 },
+        { transform: 'translateY(0) scale(1.05, .95)', offset: 0.55 },
+        { transform: 'translateY(-4%) scale(1)', offset: 0.75 },
+        { transform: 'translateY(0) scale(1)' },
+      ],
+      { duration: 900, easing: 'ease-out' },
+    );
+  }
+  await sleep(ms(CHEER_MS));
+  if (thisRound !== roundId) return;
+  setPose('main', POSE.sit);
+}
 
 // ---------- A full jar: count the bones, then a present ----------
 async function countBones(thisRound) {
