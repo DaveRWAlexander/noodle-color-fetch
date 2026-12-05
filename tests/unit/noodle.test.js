@@ -4,6 +4,9 @@ import { existsSync } from 'node:fs';
 import { noodleHtml, handSvg, nextArrowSvg } from '../../app/js/noodle.js';
 import {
   POSE,
+  TAP_POSES,
+  nextTapPose,
+  idleTimes,
   MOUTH,
   spriteUrl,
   collarUrl,
@@ -56,6 +59,26 @@ describe('Noodle', () => {
       expect(onDisk(spriteUrl(id)), id).toBe(true);
       expect(onDisk(collarUrl(id)), id).toBe(true);
     }
+  });
+
+  it('never repeats a tap pose twice in a row, and never shows a ball that is not purple', () => {
+    let last = null;
+    for (const v of [0, 0.3, 0.6, 0.99, 0, 0.5]) {
+      const next = nextTapPose(last, () => v);
+      expect(TAP_POSES).toContain(next);
+      expect(next).not.toBe(last);
+      last = next;
+    }
+    // Her favorite ball is purple, so the painted poses with a red ball stay unused.
+    for (const id of Object.values(POSE)) expect(id).not.toMatch(/happy-ball$/);
+  });
+
+  it('waits a while before she gets playful, then sleepy, then naps', () => {
+    const t = idleTimes();
+    expect(t.bow).toBeGreaterThanOrEqual(8000);
+    expect(t.sleepy).toBeGreaterThan(t.bow);
+    expect(t.sleep).toBeGreaterThan(t.sleepy);
+    expect(idleTimes(0.5).bow).toBe(t.bow / 2);
   });
 
   it('holds every ball, shape and combo toy in a painted picture', () => {

@@ -267,6 +267,28 @@ test('an empty closet tells you how to get presents', async ({ page }) => {
   await expect(page.locator('#wardrobe .gift-card')).toHaveCount(0);
 });
 
+test('Noodle naps if nobody taps, and a tap wakes her up', async ({ page }) => {
+  await page.goto('/?fast&idle&place=backyard');
+  await page.getByRole('button', { name: 'Play' }).click();
+  await expect(page.locator('#app')).toHaveAttribute('data-state', 'playing');
+  await expect(noodleImg(page)).toHaveAttribute('data-pose', 'noodle-sleep-curled');
+  await expect(page.locator('#noodle')).toHaveClass(/asleep/);
+  await page.locator('#noodle').click();
+  await expect(page.locator('#noodle')).not.toHaveClass(/asleep/);
+  await expect(noodleImg(page)).not.toHaveAttribute('data-pose', 'noodle-sleep-curled');
+});
+
+test('tapping Noodle makes her do a trick, and a miss gets an encouraging look', async ({ page }) => {
+  const target = await start(page);
+  await page.locator('#noodle').click();
+  await expect(noodleImg(page)).toHaveAttribute('data-pose', /noodle-(sit-wink|roll-laugh|sit-excited|lie-happy|dig-excited|sit-listen)/);
+  await expect(noodleImg(page)).toHaveAttribute('data-pose', 'noodle-sit-happy');
+  const encouraged = page.waitForFunction(() => document.getElementById('noodle-img').dataset.pose === 'noodle-sit-encourage');
+  await page.locator(`#tray .ball:not([data-item="${target}"])`).first().click();
+  await encouraged;
+  await expect(noodleImg(page)).toHaveAttribute('data-pose', 'noodle-sit-happy');
+});
+
 test('the home button goes back to the map to pick another place', async ({ page }) => {
   const target = await start(page);
   await findIt(page, target);

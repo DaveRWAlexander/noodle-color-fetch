@@ -22,7 +22,36 @@ export const POSE = {
   celebrate: 'noodle-jump-celebrate',
   map: 'noodle-wave-happy',
   wave: 'noodle-wave-happy',
+  // Her moods between finds, so she feels alive.
+  run: 'noodle-run-happy',
+  bow: 'noodle-bow-playful',
+  encourage: 'noodle-sit-encourage',
+  sleepy: 'noodle-sit-sleepy',
+  sleep: 'noodle-sleep-curled',
+  surprised: 'noodle-sit-surprised',
+  wink: 'noodle-sit-wink',
+  roll: 'noodle-roll-laugh',
+  listen: 'noodle-sit-listen',
+  excited: 'noodle-sit-excited',
+  lie: 'noodle-lie-happy',
+  dig: 'noodle-dig-excited',
+  smile: 'noodle-sit-smile',
 };
+
+/** What she does when the child taps her: a wink, a roll, a happy wiggle. */
+export const TAP_POSES = [POSE.wink, POSE.roll, POSE.excited, POSE.lie, POSE.dig, POSE.listen];
+
+/** The next tap pose, never the same twice in a row. */
+export function nextTapPose(last, rng = Math.random) {
+  const options = TAP_POSES.filter((p) => p !== last);
+  return options[Math.floor(rng() * options.length)];
+}
+
+/**
+ * How long she waits before she gets playful, then sleepy, then naps (ms).
+ * Tests pass a short scale.
+ */
+export const idleTimes = (scale = 1) => ({ bow: 9000 * scale, sleepy: 26000 * scale, sleep: 30000 * scale });
 
 export const spriteUrl = (id) => `${DIR}${id}.webp`;
 

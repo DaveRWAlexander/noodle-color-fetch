@@ -162,6 +162,14 @@ img { -webkit-user-drag: none; }
   gap: 8px; padding: 0 12px;
 }
 .noodle-spot { position: relative; display: flex; justify-content: center; min-height: 0; }
+/* Noodle's size and footing in each scene: not to scale, but she sits on the
+   floor and looks about right next to the furniture. --dog scales her,
+   --dog-drop moves her feet down onto the floor on wide screens. */
+#app { --dog: .8; --dog-drop: 0px; }
+#app[data-scene="backyard"] { --dog: .8; --dog-wide-drop: 5vh; }
+#app[data-scene="playroom"] { --dog: .78; --dog-wide-drop: 11vh; }
+#app[data-scene="kitchen"] { --dog: .74; --dog-wide-drop: 17vh; }
+.noodle-spot .noodle { height: calc(min(44vh, 540px) * var(--dog)); translate: 0 var(--dog-drop); }
 .tray {
   display: grid; grid-auto-flow: column; justify-content: center; align-items: center;
   gap: clamp(8px, 3vw, 28px); padding-bottom: 4px;
@@ -180,6 +188,8 @@ img { -webkit-user-drag: none; }
   :root { --ball: min(15vw, 19vh, 170px); }
   .stage { flex-direction: row; justify-content: center; align-items: flex-end; gap: clamp(16px, 5vw, 90px); padding-bottom: 2vh; }
   .noodle { height: min(58vh, 600px); }
+  .noodle-spot .noodle { height: calc(min(58vh, 600px) * var(--dog)); }
+  #app { --dog-drop: var(--dog-wide-drop, 0px); }
   .noodle-spot .bubble { left: 58%; bottom: 90%; transform: none; max-width: min(36vw, 420px); }
   .noodle-spot .bubble::after { left: 34px; }
   .noodle-spot .bubble.pop { animation: pop .3s ease-out; }
@@ -236,6 +246,14 @@ img { -webkit-user-drag: none; }
 /* ---------- Noodle's moves ---------- */
 .noodle.happy { animation: happy .55s ease-in-out infinite; }
 .noodle.tilt { animation: tilt .9s ease-in-out; }
+.noodle.bounce, .start-noodle.bounce { animation: bounce .45s ease-out; }
+.noodle-spot .noodle, .start-noodle { cursor: pointer; }
+/* Asleep: little Z's float up */
+.noodle.asleep::after {
+  content: "Z z"; position: absolute; right: 8%; top: 30%; z-index: 3; pointer-events: none;
+  font-family: inherit; font-weight: 800; font-size: clamp(2rem, 6vh, 3.4rem); line-height: 1; white-space: nowrap; color: #fff; -webkit-text-stroke: 1.5px #5e4036;
+  animation: snooze 1.8s ease-out infinite;
+}
 
 /* ---------- Start screen ---------- */
 .start-screen {
@@ -401,6 +419,8 @@ img { -webkit-user-drag: none; }
 }
 
 @keyframes happy { 0%, 100% { transform: translateY(0) rotate(0) scale(1, 1); } 25% { transform: translateY(-5%) rotate(-3deg) scale(.98, 1.03); } 50% { transform: translateY(0) rotate(0) scale(1.03, .97); } 75% { transform: translateY(-5%) rotate(3deg) scale(.98, 1.03); } }
+@keyframes bounce { 0%, 100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-6%) scale(.97, 1.04); } 60% { transform: translateY(0) scale(1.04, .96); } }
+@keyframes snooze { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(30px, -60px) scale(1.2); } }
 @keyframes tilt { 0%, 100% { transform: rotate(0); } 35%, 65% { transform: rotate(-6deg); } }
 @keyframes breathe-dog { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.008, 1.018); } }
 @keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
@@ -426,6 +446,7 @@ img { -webkit-user-drag: none; }
   .replay, .home { top: 6px; width: 54px; height: 54px; }
   .replay svg { width: 30px; height: 30px; }
   .noodle { height: min(58vh, 320px); }
+  .noodle-spot .noodle { height: calc(min(58vh, 320px) * var(--dog)); }
   .tray { margin-bottom: 8vh; }
   .tray, .tray[data-count="4"] { grid-auto-flow: column; grid-template-columns: none; --ball: 88px; gap: 12px; }
   .hud { padding-top: 0; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
