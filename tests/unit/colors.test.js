@@ -1,0 +1,49 @@
+import { describe, it, expect } from 'vitest';
+import { colorsMode, COLORS, PRAISE, ballSvg } from '../../app/js/modes/colors.js';
+
+describe('colors mode', () => {
+  it('has unique ids and valid hex colors', () => {
+    expect(new Set(COLORS.map((c) => c.id)).size).toBe(COLORS.length);
+    for (const c of COLORS) {
+      expect(c.hex).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(c.shade).toMatch(/^#[0-9a-f]{6}$/i);
+    }
+  });
+
+  it('does not use black, so balls never blend into Noodle', () => {
+    expect(COLORS.map((c) => c.id)).not.toContain('black');
+  });
+
+  it('speaks short, simple prompts', () => {
+    const red = COLORS[0];
+    expect(colorsMode.prompt(red)).toBe('Bring me the red ball!');
+    expect(colorsMode.label(red)).toBe('red ball');
+  });
+
+  it('names both balls on a wrong try, and stays encouraging', () => {
+    const [red, blue] = COLORS;
+    const line = colorsMode.retry(blue, red);
+    expect(line).toContain('blue');
+    expect(line).toContain('red');
+    expect(line).toMatch(/good try/i);
+  });
+
+  it('praises with one of the praise lines', () => {
+    const line = colorsMode.praise(COLORS[1], () => 0);
+    expect(line).toBe(`Yes! The blue ball! ${PRAISE[0]}`);
+    const last = colorsMode.praise(COLORS[1], () => 0.9999);
+    expect(last).toContain(PRAISE[PRAISE.length - 1]);
+  });
+
+  it('celebrates milestones with the count', () => {
+    expect(colorsMode.milestone(10)).toContain('10');
+  });
+
+  it('draws each ball in its own color', () => {
+    for (const c of COLORS) {
+      const svg = ballSvg(c);
+      expect(svg).toContain(`fill="${c.hex}"`);
+      expect(svg).toContain('aria-hidden="true"');
+    }
+  });
+});
