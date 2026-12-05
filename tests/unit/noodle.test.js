@@ -109,12 +109,13 @@ describe('Noodle', () => {
     expect(fetchSprite('foods', FOODS[0])).toBeNull();
   });
 
-  it('holds the foods she has a painted picture for', () => {
+  it('holds every food in a painted picture, with its collar layer', () => {
     for (const food of FOODS) {
       const id = foodsMode.fetchSprite(food);
-      if (id) expect(onDisk(spriteUrl(id)), id).toBe(true);
+      expect(id, food.id).toBeTruthy();
+      expect(onDisk(spriteUrl(id)), id).toBe(true);
+      expect(onDisk(collarUrl(id)), id).toBe(true);
     }
-    expect(foodsMode.fetchSprite(FOODS.find((f) => f.id === 'cheese'))).toBeNull();
   });
 
   it('shares one collar layer between the colors of a pose', () => {

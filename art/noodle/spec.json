@@ -36,7 +36,7 @@
    "expression": "happy",
    "item": "ball",
    "recolor": true,
-   "displayHeight": 1.0,
+   "displayHeight": 1,
    "prompt": "Noodle standing, holding a red ball in her mouth.",
    "existing": "app/assets/noodle-fetch-red.webp"
   },
@@ -99,7 +99,7 @@
    "id": "noodle-stand-happy",
    "pose": "stand",
    "expression": "happy",
-   "displayHeight": 1.0,
+   "displayHeight": 1,
    "prompt": "Noodle standing on all four legs, side three-quarter view, tail up, happy open-mouth smile looking at the viewer."
   },
   {
@@ -210,7 +210,7 @@
    "expression": "happy",
    "item": "frisbee",
    "recolor": true,
-   "displayHeight": 1.0,
+   "displayHeight": 1,
    "prompt": "Noodle standing and holding a pure red flying disc toy in her mouth, tail up, happy eyes."
   },
   {
@@ -288,28 +288,32 @@
    "pose": "sit",
    "expression": "happy",
    "item": "apple",
-   "prompt": "Noodle sitting and holding a shiny red apple gently in her mouth by its stem."
+   "prompt": "Noodle sitting exactly like noodle-sit-happy-heart, holding a big shiny red apple, held by its top in her mouth, her teeth gently biting into the apple. Her lips and jaw wrap around it so it is clearly carried in her mouth.",
+   "note": "Drawn with gemini-3.1-flash-image from noodle-sit-happy, noodle-sit-happy-heart-red and the food sticker; processed by scripts/art/process-held.mjs."
   },
   {
    "id": "noodle-sit-happy-banana",
    "pose": "sit",
    "expression": "happy",
    "item": "banana",
-   "prompt": "Noodle sitting and holding a yellow banana sideways in her mouth."
+   "prompt": "Noodle sitting exactly like noodle-sit-happy-heart, holding a whole yellow banana, held across her mouth sideways like a bone, gripped in the middle by her teeth. Her lips and jaw wrap around it so it is clearly carried in her mouth.",
+   "note": "Drawn with gemini-3.1-flash-image from noodle-sit-happy, noodle-sit-happy-heart-red and the food sticker; processed by scripts/art/process-held.mjs."
   },
   {
    "id": "noodle-sit-happy-carrot",
    "pose": "sit",
    "expression": "happy",
    "item": "carrot",
-   "prompt": "Noodle sitting and holding an orange carrot with green leaves sideways in her mouth."
+   "prompt": "Noodle sitting exactly like noodle-sit-happy-heart, holding a big orange carrot with green leafy top, held sideways across her mouth, gripped in the middle by her teeth. Her lips and jaw wrap around it so it is clearly carried in her mouth.",
+   "note": "Drawn with gemini-3.1-flash-image from noodle-sit-happy, noodle-sit-happy-heart-red and the food sticker; processed by scripts/art/process-held.mjs."
   },
   {
    "id": "noodle-sit-happy-cookie",
    "pose": "sit",
    "expression": "happy",
    "item": "cookie",
-   "prompt": "Noodle sitting and holding a round chocolate-chip cookie in her mouth."
+   "prompt": "Noodle sitting exactly like noodle-sit-happy-heart, holding a big round chocolate chip cookie, gripped at its edge between her teeth. Her lips and jaw wrap around it so it is clearly carried in her mouth.",
+   "note": "Drawn with gemini-3.1-flash-image from noodle-sit-happy, noodle-sit-happy-heart-red and the food sticker; processed by scripts/art/process-held.mjs."
   },
   {
    "id": "noodle-sit-happy-bowl",
@@ -343,6 +347,22 @@
    "hold": "paws",
    "prompt": "Noodle sitting and holding up a blank white rectangular sign with a thin brown border in both front paws, sign completely empty, no text, happy smile.",
    "keepWhite": true
+  },
+  {
+   "id": "noodle-sit-happy-cheese",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "cheese",
+   "prompt": "Noodle sitting exactly like noodle-sit-happy-heart, holding a big wedge of yellow Swiss cheese with round holes, gripped in her mouth by its corner. Her lips and jaw wrap around it so it is clearly carried in her mouth.",
+   "note": "Drawn with gemini-3.1-flash-image from noodle-sit-happy, noodle-sit-happy-heart-red and the food sticker; processed by scripts/art/process-held.mjs."
+  },
+  {
+   "id": "noodle-sit-happy-strawberry",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "strawberry",
+   "prompt": "Noodle sitting exactly like noodle-sit-happy-heart, holding a big red strawberry with green leaves, held by its leafy top in her mouth. Her lips and jaw wrap around it so it is clearly carried in her mouth.",
+   "note": "Drawn with gemini-3.1-flash-image from noodle-sit-happy, noodle-sit-happy-heart-red and the food sticker; processed by scripts/art/process-held.mjs."
   }
  ]
 }

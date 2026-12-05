@@ -19,7 +19,7 @@ export const FOODS = [
 ];
 
 // Noodle has a painted picture holding these; the rest she holds as a sticker.
-const PAINTED = new Set(['apple', 'banana', 'carrot', 'cookie']);
+const PAINTED = new Set(['apple', 'banana', 'carrot', 'cheese', 'cookie', 'strawberry']);
 
 export const FOOD_PROMPTS = [
   ['Bring me the ', '!'],
