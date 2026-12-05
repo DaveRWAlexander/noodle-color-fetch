@@ -149,8 +149,10 @@ function startRound() {
     button.addEventListener('click', () => onPick(button, item, paint));
     tray.append(button);
   });
-  currentPrompt = mode.prompt(target);
-  taskText.innerHTML = mode.promptHtml(target);
+  // Mix up how Noodle asks, so it never feels like a robot repeating itself.
+  const variant = Math.floor(Math.random() * (mode.promptCount ?? 1));
+  currentPrompt = mode.prompt(target, variant);
+  taskText.innerHTML = mode.promptHtml(target, variant);
   say(currentPrompt);
   busy = false;
 }

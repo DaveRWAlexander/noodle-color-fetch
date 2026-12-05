@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { clipName, clipMap, loadClips } from '../../app/js/voice.js';
-import { allLines, colorsMode, MAX_COUNTED, PRAISE, COLORS } from '../../app/js/modes/colors.js';
+import { allLines, colorsMode, MAX_COUNTED, PRAISE, PROMPTS, COLORS } from '../../app/js/modes/colors.js';
 
 const manifest = JSON.parse(readFileSync(`${process.cwd()}/app/voice/manifest.json`, 'utf8'));
 
@@ -9,6 +9,7 @@ describe('clip names', () => {
   it('turns a line into a safe file name', () => {
     expect(clipName('Bring me the red ball!')).toBe('bring-me-the-red-ball');
     expect(clipName("That's the blue ball. Good try!")).toBe('thats-the-blue-ball-good-try');
+    expect(clipName("Where's the red ball? Fetch it for me!")).toBe('wheres-the-red-ball-fetch-it-for-me');
   });
 
   it('gives every line its own file', () => {
@@ -36,7 +37,7 @@ describe('recorded voice', () => {
 
   it('covers prompts, every praise, every wrong pair and milestones', () => {
     const n = COLORS.length;
-    expect(allLines()).toHaveLength(n + n * PRAISE.length + n * (n - 1) + MAX_COUNTED / 5 + 1);
+    expect(allLines()).toHaveLength(n * PROMPTS.length + n * PRAISE.length + n * (n - 1) + MAX_COUNTED / 5 + 1);
     expect(colorsMode.milestone(MAX_COUNTED + 5)).toMatch(/so many balls/);
   });
 });
