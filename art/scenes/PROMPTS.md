@@ -36,7 +36,7 @@ Each scene: one prompt per shape. Append "Wide 16:9 landscape" or "Tall 9:16 por
 
 | id | Scene | Game it fits | Prompt body |
 | --- | --- | --- | --- |
-| `backyard` | Sunny backyard | Colour Ball Fetch | A sunny suburban backyard: soft green lawn, a white picket fence with climbing flowers, a small red-roofed dog house at one side, a leafy tree with a tyre swing at the other, blue sky with fluffy clouds and a cheerful sun. |
+| `backyard` | Sunny backyard | Colour Ball Fetch | David's own backyard in summer, painted as an edit of his photos (not checked in): tan garage with a side door on the left, stepping stones curving to it, wooden fence, kids' playhouse, cream shed, a fenced vegetable garden on the right and a flower bed along the left fence. |
 | `playroom` | Cosy playroom | Shapes, colours | A cosy children's playroom: pale green walls with a mint wainscot, a big window with a sunny sky, a wooden toy chest with a star on it, a pink armchair, a framed crayon drawing, a colourful patchwork rug on a warm wood floor. |
 | `toyroom` | Toy room | Find the toy | A bright toy room: wooden shelves full of teddy bears, building blocks and toy trucks along the walls, a rocking horse in a corner, bunting across the top, a big round soft rug in the middle of a light wood floor. |
 | `kitchen` | Family kitchen | Food items | A warm family kitchen: buttercream cupboards with round knobs, a window over the sink with a potted herb, a fruit bowl and kettle at the side counters, a checkered tile floor, a low wooden table edge in the foreground. |
