@@ -112,7 +112,7 @@
    "id": "noodle-point-happy",
    "pose": "point",
    "expression": "happy",
-   "prompt": "Noodle sitting and pointing to the right side of the picture with one front paw stretched out, looking at the viewer with an eager smile, as if saying 'look over there'."
+   "prompt": "Noodle sitting and lifting one front leg to reach it out sideways toward the right edge of the picture, like a dog giving a paw. The leg ends in an ordinary round fluffy dog paw seen from the side. She looks at the viewer with an eager smile."
   },
   {
    "id": "noodle-beg-excited",
@@ -174,7 +174,7 @@
    "id": "noodle-spin-happy",
    "pose": "spin",
    "expression": "happy",
-   "prompt": "Noodle doing a happy spin, body twisting, a couple of curved motion lines around her, joyful grin."
+   "prompt": "Noodle doing a happy twirl on her back legs, body twisting, pom-pom tail swishing, joyful grin. No motion lines, no sparkles, no effects."
   },
   {
    "id": "noodle-back-look",
@@ -265,7 +265,7 @@
    "expression": "happy",
    "item": "triangle-toy",
    "recolor": true,
-   "prompt": "Noodle sitting and holding a soft pure red plush triangle-shaped toy in her mouth."
+   "prompt": "Noodle sitting and holding a flat pure red plush toy in her mouth. The toy is clearly a TRIANGLE: three straight sides and three pointed corners, like a slice of pizza shape, easy for a small child to recognize as a triangle."
   },
   {
    "id": "noodle-sit-happy-square",

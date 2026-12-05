@@ -442,23 +442,23 @@
       "item": null,
       "hold": null,
       "file": "assets/noodle/noodle-point-happy.webp",
-      "width": 796,
+      "width": 846,
       "height": 900,
       "displayHeight": 1.0,
       "anchors": {
         "neck": {
-          "x": 0.463,
-          "y": 0.404
+          "x": 0.435,
+          "y": 0.402
         },
         "collarBox": [
-          0.386,
-          0.36,
-          0.54,
-          0.432
+          0.363,
+          0.358,
+          0.508,
+          0.43
         ],
         "headTop": {
-          "x": 0.487,
-          "y": 0.014
+          "x": 0.458,
+          "y": 0.016
         }
       },
       "collarLayer": "assets/noodle/collar/noodle-point-happy.webp"
@@ -694,22 +694,22 @@
       "item": null,
       "hold": null,
       "file": "assets/noodle/noodle-spin-happy.webp",
-      "width": 883,
+      "width": 773,
       "height": 900,
       "displayHeight": 1.0,
       "anchors": {
         "neck": {
-          "x": 0.633,
-          "y": 0.423
+          "x": 0.414,
+          "y": 0.401
         },
         "collarBox": [
-          0.556,
-          0.386,
-          0.699,
-          0.454
+          0.33,
+          0.366,
+          0.492,
+          0.422
         ],
         "headTop": {
-          "x": 0.635,
+          "x": 0.426,
           "y": 0.014
         }
       },
@@ -1095,27 +1095,27 @@
       "item": "triangle-toy",
       "hold": "mouth",
       "file": "assets/noodle/noodle-sit-happy-triangle.webp",
-      "width": 603,
+      "width": 661,
       "height": 900,
       "displayHeight": 1.0,
       "anchors": {
         "neck": {
-          "x": 0.586,
-          "y": 0.399
+          "x": 0.378,
+          "y": 0.402
         },
         "collarBox": [
-          0.514,
+          0.284,
           0.36,
-          0.66,
+          0.47,
           0.43
         ],
         "headTop": {
-          "x": 0.634,
+          "x": 0.34,
           "y": 0.014
         },
         "mouth": {
-          "x": 0.797,
-          "y": 0.402
+          "x": 0.141,
+          "y": 0.399
         }
       },
       "collarLayer": "assets/noodle/collar/noodle-sit-happy-triangle.webp",
