@@ -111,8 +111,37 @@
       "blue": "assets/scenes/items/bath-blue.webp",
       "green": "assets/scenes/items/bath-green.webp",
       "orange": "assets/scenes/items/bath-orange.webp",
+      "pink": "assets/scenes/items/bath-pink.webp",
+      "purple": "assets/scenes/items/bath-purple.webp",
       "red": "assets/scenes/items/bath-red.webp",
       "yellow": "assets/scenes/items/bath-yellow.webp"
+    },
+    "food": {
+      "apple": "assets/scenes/items/food-apple.webp",
+      "banana": "assets/scenes/items/food-banana.webp",
+      "bone": "assets/scenes/items/food-bone.webp",
+      "carrot": "assets/scenes/items/food-carrot.webp",
+      "cheese": "assets/scenes/items/food-cheese.webp",
+      "cookie": "assets/scenes/items/food-cookie.webp",
+      "grapes": "assets/scenes/items/food-grapes.webp",
+      "strawberry": "assets/scenes/items/food-strawberry.webp"
+    },
+    "park": {
+      "acorn": "assets/scenes/items/park-acorn.webp",
+      "butterfly": "assets/scenes/items/park-butterfly.webp",
+      "flower": "assets/scenes/items/park-flower.webp",
+      "leaf": "assets/scenes/items/park-leaf.webp",
+      "pinecone": "assets/scenes/items/park-pinecone.webp"
+    },
+    "toys": {
+      "block": "assets/scenes/items/toys-block.webp",
+      "boat": "assets/scenes/items/toys-boat.webp",
+      "car": "assets/scenes/items/toys-car.webp",
+      "drum": "assets/scenes/items/toys-drum.webp",
+      "duck": "assets/scenes/items/toys-duck.webp",
+      "kite": "assets/scenes/items/toys-kite.webp",
+      "teddy": "assets/scenes/items/toys-teddy.webp",
+      "top": "assets/scenes/items/toys-top.webp"
     }
   }
 }

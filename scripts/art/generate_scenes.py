@@ -11,6 +11,7 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -109,6 +110,11 @@ def main():
                 (RAW / f'{name}{ext}').write_bytes(img)
                 print(f'ok {name}', flush=True)
                 break
+            except urllib.error.HTTPError as e:
+                if e.code == 402:
+                    sys.exit(f'out of credit at {name}')
+                print(f'retry {name}: {e}', flush=True)
+                time.sleep(10 * (attempt + 1))
             except Exception as e:  # retry on rate limits and hiccups
                 print(f'retry {name}: {str(e)[:200]}', flush=True)
                 time.sleep(10 * (attempt + 1))
