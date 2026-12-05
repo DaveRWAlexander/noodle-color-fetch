@@ -1,0 +1,348 @@
+{
+ "character": "Noodle the Poodle",
+ "style": "Same character and same art style as the reference pictures: a friendly cartoon black standard poodle named Noodle, in a polished children's picture-book cartoon style with clean bold dark outlines, soft painted cel shading, glossy brown eyes with white highlights, a dark glossy nose, pink tongue, and a fluffy curly black coat in a standard poodle clip (round pom-pom topknot, long curly ears that hang down beside her face, pom-pom tail). Noodle ALWAYS wears her lavender-purple collar with a round buckle. Keep her proportions, face and colors exactly like the references.",
+ "framing": "Show Noodle's whole body, nothing cut off, centered, with generous empty margin on every side. Plain solid pure white background (#FFFFFF), no floor, no shadow, no scenery, no text, no border. One single Noodle only.",
+ "notes": "id = noodle-<pose>-<expression>[-<item>]. Items are held in the mouth unless 'paws'. recolor: items painted in pure red so the pipeline can hue-shift them into every game color. displayHeight: how tall to show it relative to the sitting pose (1.0).",
+ "references": [
+  "app/assets/noodle-sit.webp",
+  "app/assets/noodle-happy.webp",
+  "app/assets/noodle-fetch-red.webp"
+ ],
+ "assets": [
+  {
+   "id": "noodle-sit-happy",
+   "pose": "sit",
+   "expression": "happy",
+   "prompt": "Noodle sitting facing the viewer, three-quarter view, happy open-mouth smile, tongue showing.",
+   "existing": "app/assets/noodle-happy.webp"
+  },
+  {
+   "id": "noodle-sit-smile",
+   "pose": "sit",
+   "expression": "smile",
+   "prompt": "Noodle sitting, three-quarter view, gentle friendly smile.",
+   "existing": "app/assets/noodle-sit.webp"
+  },
+  {
+   "id": "noodle-sit-curious",
+   "pose": "sit",
+   "expression": "curious",
+   "prompt": "Noodle sitting with her head tilted, curious look, mouth closed.",
+   "existing": "app/assets/noodle-tilt.webp"
+  },
+  {
+   "id": "noodle-stand-happy-ball",
+   "pose": "stand",
+   "expression": "happy",
+   "item": "ball",
+   "recolor": true,
+   "displayHeight": 1.0,
+   "prompt": "Noodle standing, holding a red ball in her mouth.",
+   "existing": "app/assets/noodle-fetch-red.webp"
+  },
+  {
+   "id": "noodle-sit-excited",
+   "pose": "sit",
+   "expression": "excited",
+   "prompt": "Noodle sitting up very straight, super excited: wide sparkly eyes, big open-mouth grin, tail wagging (small motion lines by the tail)."
+  },
+  {
+   "id": "noodle-sit-laugh",
+   "pose": "sit",
+   "expression": "laugh",
+   "prompt": "Noodle sitting and giggling: eyes happily squeezed shut into upside-down U shapes, big open laughing mouth, tongue out."
+  },
+  {
+   "id": "noodle-sit-proud",
+   "pose": "sit",
+   "expression": "proud",
+   "prompt": "Noodle sitting tall with her chest puffed out and chin up, eyes half closed in a proud, pleased smile."
+  },
+  {
+   "id": "noodle-sit-thinking",
+   "pose": "sit",
+   "expression": "thinking",
+   "prompt": "Noodle sitting, thinking hard: one front paw raised to her chin, eyes looking up and to the side, small closed-mouth smile.",
+   "holesBelow": 0.3
+  },
+  {
+   "id": "noodle-sit-surprised",
+   "pose": "sit",
+   "expression": "surprised",
+   "prompt": "Noodle sitting, happily surprised: eyes wide, eyebrows up, mouth a small round 'oh'."
+  },
+  {
+   "id": "noodle-sit-wink",
+   "pose": "sit",
+   "expression": "wink",
+   "prompt": "Noodle sitting and winking at the viewer with one eye closed, playful grin."
+  },
+  {
+   "id": "noodle-sit-encourage",
+   "pose": "sit",
+   "expression": "encourage",
+   "prompt": "Noodle sitting and leaning slightly toward the viewer with a warm, kind, encouraging smile, eyebrows soft, as if saying 'you can do it'."
+  },
+  {
+   "id": "noodle-sit-sleepy",
+   "pose": "sit",
+   "expression": "sleepy",
+   "prompt": "Noodle sitting and yawning sleepily, eyes closed, mouth open in a big yawn."
+  },
+  {
+   "id": "noodle-sit-listen",
+   "pose": "sit",
+   "expression": "listen",
+   "prompt": "Noodle sitting with one ear lifted and head tilted, listening carefully, eyes looking at the viewer, closed-mouth smile."
+  },
+  {
+   "id": "noodle-stand-happy",
+   "pose": "stand",
+   "expression": "happy",
+   "displayHeight": 1.0,
+   "prompt": "Noodle standing on all four legs, side three-quarter view, tail up, happy open-mouth smile looking at the viewer."
+  },
+  {
+   "id": "noodle-wave-happy",
+   "pose": "wave",
+   "expression": "happy",
+   "prompt": "Noodle sitting and waving hello with one front paw raised high, big happy smile."
+  },
+  {
+   "id": "noodle-point-happy",
+   "pose": "point",
+   "expression": "happy",
+   "prompt": "Noodle sitting and pointing to the right side of the picture with one front paw stretched out, looking at the viewer with an eager smile, as if saying 'look over there'."
+  },
+  {
+   "id": "noodle-beg-excited",
+   "pose": "beg",
+   "expression": "excited",
+   "prompt": "Noodle sitting up on her back legs begging, both front paws curled up in front of her chest, excited grin."
+  },
+  {
+   "id": "noodle-bow-playful",
+   "pose": "play-bow",
+   "expression": "playful",
+   "displayHeight": 0.8,
+   "prompt": "Noodle in a play bow: front legs stretched flat on the ground, rear end and pom-pom tail up high, playful grin, ready to play.",
+   "holesBelow": 0.6
+  },
+  {
+   "id": "noodle-jump-celebrate",
+   "pose": "jump",
+   "expression": "celebrate",
+   "displayHeight": 1.1,
+   "prompt": "Noodle leaping joyfully in the air with all four paws off the ground, ears flying up, eyes squeezed happy, huge open-mouth grin, celebrating."
+  },
+  {
+   "id": "noodle-run-happy",
+   "pose": "run",
+   "expression": "happy",
+   "displayHeight": 0.9,
+   "prompt": "Noodle running to the right in a happy bouncy gallop, ears flapping, tongue out, side view."
+  },
+  {
+   "id": "noodle-lie-happy",
+   "pose": "lie",
+   "expression": "happy",
+   "displayHeight": 0.6,
+   "prompt": "Noodle lying down on her tummy with front paws stretched forward, head up, happy smile."
+  },
+  {
+   "id": "noodle-roll-laugh",
+   "pose": "roll",
+   "expression": "laugh",
+   "displayHeight": 0.6,
+   "prompt": "Noodle rolling on her back with all four paws in the air, giggling with eyes squeezed shut, wiggling happily."
+  },
+  {
+   "id": "noodle-sleep-curled",
+   "pose": "sleep",
+   "expression": "sleepy",
+   "displayHeight": 0.5,
+   "prompt": "Noodle curled up asleep in a round ball, eyes closed, peaceful smile, tail wrapped around her."
+  },
+  {
+   "id": "noodle-dig-excited",
+   "pose": "dig",
+   "expression": "excited",
+   "displayHeight": 0.8,
+   "prompt": "Noodle digging with her front paws, rear end up, looking back over her shoulder at the viewer with an excited grin. No dirt or ground drawn."
+  },
+  {
+   "id": "noodle-spin-happy",
+   "pose": "spin",
+   "expression": "happy",
+   "prompt": "Noodle doing a happy spin, body twisting, a couple of curved motion lines around her, joyful grin."
+  },
+  {
+   "id": "noodle-back-look",
+   "pose": "back",
+   "expression": "curious",
+   "prompt": "Noodle sitting seen from behind, looking back over her shoulder at the viewer with a curious smile, pom-pom tail visible."
+  },
+  {
+   "id": "noodle-sit-happy-ball",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "ball",
+   "recolor": true,
+   "prompt": "Noodle sitting and holding a shiny pure red rubber ball in her mouth, eyes smiling."
+  },
+  {
+   "id": "noodle-sit-happy-bone",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "bone",
+   "prompt": "Noodle sitting and holding a cream-colored dog bone biscuit sideways in her mouth, proud happy eyes."
+  },
+  {
+   "id": "noodle-sit-happy-stick",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "stick",
+   "prompt": "Noodle sitting and holding a small brown stick sideways in her mouth, happy eyes."
+  },
+  {
+   "id": "noodle-stand-happy-frisbee",
+   "pose": "stand",
+   "expression": "happy",
+   "item": "frisbee",
+   "recolor": true,
+   "displayHeight": 1.0,
+   "prompt": "Noodle standing and holding a pure red flying disc toy in her mouth, tail up, happy eyes."
+  },
+  {
+   "id": "noodle-sit-happy-teddy",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "teddy",
+   "prompt": "Noodle sitting and gently holding a small brown teddy bear in her mouth by its arm."
+  },
+  {
+   "id": "noodle-sit-happy-duck",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "duck",
+   "prompt": "Noodle sitting and holding a yellow rubber duck toy in her mouth."
+  },
+  {
+   "id": "noodle-sit-happy-sock",
+   "pose": "sit",
+   "expression": "playful",
+   "item": "sock",
+   "prompt": "Noodle sitting with a striped sock dangling from her mouth, cheeky playful eyes.",
+   "holesBelow": 0.7
+  },
+  {
+   "id": "noodle-sit-happy-block",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "block",
+   "recolor": true,
+   "prompt": "Noodle sitting and holding a pure red wooden toy block (a cube) in her mouth."
+  },
+  {
+   "id": "noodle-sit-happy-star",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "star-toy",
+   "recolor": true,
+   "prompt": "Noodle sitting and holding a soft pure red plush star-shaped toy in her mouth."
+  },
+  {
+   "id": "noodle-sit-happy-heart",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "heart-toy",
+   "recolor": true,
+   "prompt": "Noodle sitting and holding a soft pure red plush heart-shaped toy in her mouth."
+  },
+  {
+   "id": "noodle-sit-happy-triangle",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "triangle-toy",
+   "recolor": true,
+   "prompt": "Noodle sitting and holding a soft pure red plush triangle-shaped toy in her mouth."
+  },
+  {
+   "id": "noodle-sit-happy-square",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "square-toy",
+   "recolor": true,
+   "prompt": "Noodle sitting and holding a soft pure red plush square-shaped toy in her mouth."
+  },
+  {
+   "id": "noodle-sit-happy-circle",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "circle-toy",
+   "recolor": true,
+   "prompt": "Noodle sitting and holding a flat soft pure red plush circle-shaped (disc) toy in her mouth."
+  },
+  {
+   "id": "noodle-sit-happy-apple",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "apple",
+   "prompt": "Noodle sitting and holding a shiny red apple gently in her mouth by its stem."
+  },
+  {
+   "id": "noodle-sit-happy-banana",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "banana",
+   "prompt": "Noodle sitting and holding a yellow banana sideways in her mouth."
+  },
+  {
+   "id": "noodle-sit-happy-carrot",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "carrot",
+   "prompt": "Noodle sitting and holding an orange carrot with green leaves sideways in her mouth."
+  },
+  {
+   "id": "noodle-sit-happy-cookie",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "cookie",
+   "prompt": "Noodle sitting and holding a round chocolate-chip cookie in her mouth."
+  },
+  {
+   "id": "noodle-sit-happy-bowl",
+   "pose": "sit",
+   "expression": "excited",
+   "item": "bowl",
+   "hold": "paws",
+   "prompt": "Noodle sitting and holding an empty pet food bowl in both front paws, excited hungry grin, tongue out."
+  },
+  {
+   "id": "noodle-sit-happy-gift",
+   "pose": "sit",
+   "expression": "excited",
+   "item": "gift",
+   "hold": "paws",
+   "prompt": "Noodle sitting and holding a small wrapped present with a bow in both front paws, excited grin (for unlocking a prize)."
+  },
+  {
+   "id": "noodle-sit-happy-trophy",
+   "pose": "sit",
+   "expression": "proud",
+   "item": "trophy",
+   "hold": "paws",
+   "prompt": "Noodle sitting and proudly holding up a shiny gold trophy cup in both front paws."
+  },
+  {
+   "id": "noodle-sit-happy-sign",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "blank-sign",
+   "hold": "paws",
+   "prompt": "Noodle sitting and holding up a blank white rectangular sign with a thin brown border in both front paws, sign completely empty, no text, happy smile.",
+   "keepWhite": true
+  }
+ ]
+}
