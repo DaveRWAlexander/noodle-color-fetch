@@ -54,6 +54,9 @@ export function ballSvg(item) {
 export const colorsMode = {
   id: 'colors',
   title: 'Color Ball Fetch',
+  noun: 'balls',
+  // Noodle has a painted picture holding each color of ball.
+  fetchArt: true,
   items: COLORS,
   label: (item) => `${item.name} ball`,
   prompt: (target) => `Bring me the ${target.name} ball!`,

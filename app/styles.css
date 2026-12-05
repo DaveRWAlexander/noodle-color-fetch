@@ -216,8 +216,56 @@ button:focus-visible { outline: 5px solid #fff; outline-offset: 4px; border-radi
 }
 .play-btn svg { width: 76px; height: 76px; margin-left: 8px; }
 .play-btn:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--teal-dark); }
-#app[data-state="start"] > :is(.task, .stage, .hud) { visibility: hidden; }
-#app:not([data-state="start"]) .start-screen { display: none; }
+#app:not([data-state="playing"]) > :is(.task, .stage, .hud) { visibility: hidden; }
+#app[data-state="playing"] .start-screen { display: none; }
+#app[data-state="menu"] .play-btn { display: none; }
+#app:not([data-state="menu"]) :is(.menu, .menu-bubble) { display: none; }
+
+/* ---------- Start menu: Colors, Shapes, Both ---------- */
+.start-noodle-spot { position: relative; display: flex; justify-content: center; min-height: 0; }
+#app[data-state="menu"] .start-noodle { height: min(46vh, 480px); cursor: pointer; }
+.menu-bubble { bottom: 96%; }
+.menu {
+  display: flex; justify-content: center; align-items: stretch; flex-wrap: wrap;
+  gap: clamp(10px, 3vw, 32px); width: 100%; max-width: 900px;
+}
+.mode-card {
+  flex: 1 1 0; min-width: 104px; max-width: 250px; min-height: 120px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  padding: 12px 8px 10px; border-radius: 30px;
+  background: linear-gradient(#fffefa, #f7ecd9);
+  border: 5px solid var(--line);
+  box-shadow: 0 7px 0 var(--line), 0 14px 22px rgba(60, 30, 15, .25), inset 0 4px 0 #fff;
+  transition: transform .15s, box-shadow .15s, background .2s;
+}
+.mode-card:active { transform: translateY(6px); box-shadow: 0 1px 0 var(--line), 0 4px 10px rgba(60, 30, 15, .2); }
+.mode-card.lit { background: linear-gradient(#f2fffd, #c8f0eb); border-color: var(--teal-dark); box-shadow: 0 7px 0 var(--teal-dark), 0 0 0 6px #fff8, 0 14px 26px rgba(40, 60, 60, .3), inset 0 4px 0 #fff; }
+.mode-card.pop { animation: pop .45s ease-out; }
+.mode-pic { position: relative; display: block; width: 100%; aspect-ratio: 2 / 1.15; }
+.mode-pic > span { position: absolute; width: 52%; aspect-ratio: 1; }
+.mode-pic svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.mode-pic .toy-0 { left: 0; top: 18%; transform: rotate(-8deg); }
+.mode-pic .toy-1 { left: 24%; top: 0; z-index: 1; }
+.mode-pic .toy-2 { right: 0; top: 18%; transform: rotate(8deg); }
+.mode-name {
+  font-weight: 700; font-size: clamp(1.2rem, 4.8vw, 1.9rem); line-height: 1;
+  color: var(--teal); -webkit-text-stroke: .14em var(--teal-dark); paint-order: stroke fill;
+}
+
+/* ---------- Home button, mirrors "say it again" ---------- */
+.home {
+  position: absolute; top: 14px; left: 14px;
+  width: 64px; height: 64px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #fff, #e9f6f3);
+  border: 4px solid var(--teal-dark);
+  box-shadow: 0 4px 0 var(--teal-dark), 0 8px 14px rgba(40, 60, 60, .25);
+  display: grid; place-items: center;
+}
+.home svg { width: 40px; height: 40px; }
+.home:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--teal-dark); }
+/* Shapes Noodle carries in his mouth, and shape words in the task */
+.held { position: absolute; z-index: 2; height: auto; pointer-events: none; transform: rotate(-12deg); filter: drop-shadow(0 3px 2px rgba(40, 20, 10, .3)); }
+.task-text .shape-word { color: var(--teal); -webkit-text-stroke: .16em var(--teal-dark); }
 
 .party { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 12; }
 .confetti { position: absolute; top: -24px; width: 22px; height: 22px; animation: fall 1.8s ease-in forwards; }
@@ -246,7 +294,7 @@ button:focus-visible { outline: 5px solid #fff; outline-offset: 4px; border-radi
   .task { padding-top: 6px; }
   .task-title { display: none; }
   .task-text { font-size: clamp(1.2rem, 6vh, 1.8rem); margin-top: 4px; }
-  .replay { top: 6px; width: 54px; height: 54px; }
+  .replay, .home { top: 6px; width: 54px; height: 54px; }
   .replay svg { width: 30px; height: 30px; }
   .noodle { height: min(58vh, 320px); }
   .tray { margin-bottom: 8vh; }
@@ -257,4 +305,19 @@ button:focus-visible { outline: 5px solid #fff; outline-offset: 4px; border-radi
   .bar { height: 24px; width: 150px; }
   .next { width: 140px; }
   .bubble { font-size: 1rem; padding: 6px 12px; }
+}
+
+/* The menu: Noodle's question takes the title's place */
+#app[data-state="menu"] .game-title { display: none; }
+#app[data-state="menu"] .start-screen { justify-content: flex-end; padding-bottom: max(5vh, 20px); }
+.menu-bubble { left: 50%; }
+/* Round buttons look small but are easy to hit */
+.home::before, .replay::before { content: ""; position: absolute; inset: -14px; border-radius: 50%; }
+@media (min-aspect-ratio: 1/1) and (max-height: 560px) {
+  #app[data-state="menu"] .start-screen { gap: 1vh; padding-bottom: 12px; }
+  #app[data-state="menu"] .start-noodle { height: 38vh; }
+  .menu-bubble { bottom: 92%; }
+  .mode-card { max-width: 190px; min-height: 0; padding: 8px 8px 6px; }
+  .mode-pic { width: 72%; }
+  .mode-name { font-size: 1.15rem; }
 }

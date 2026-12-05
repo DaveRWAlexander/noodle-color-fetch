@@ -1,9 +1,10 @@
 import { createGame } from './game.js';
-import { colorsMode } from './modes/colors.js';
+import { COLORS } from './modes/colors.js';
+import { MODES, MENU_LINES, LINES_BY_MODE, modeById, modeIcon, allLines as allMenuLines } from './modes/index.js';
 import { createSpeaker } from './speech.js';
 import { createNarrator } from './narrator.js';
 import { loadClips } from './voice.js';
-import { noodleHtml, starSvg, handSvg, nextArrowSvg, MOUTH, allPoseUrls, poseUrl } from './noodle.js';
+import { noodleHtml, starSvg, handSvg, nextArrowSvg, MOUTH, HOLD, allPoseUrls, poseUrl } from './noodle.js';
 import { roomSvg } from './room.js';
 import { progressFor } from './progress.js';
 
@@ -17,8 +18,9 @@ const AUTO_NEXT_MS = 6000;
 const sleep = (t) => new Promise((resolve) => setTimeout(resolve, t));
 const PER_STAR = 5;
 
-const mode = colorsMode; // future: shapes, numbers, letters
-const game = createGame(mode, { levelUpEvery: PER_STAR });
+// The start menu picks the mode; ?mode=shapes skips the choice (for tests).
+let mode = modeById(params.get('mode'));
+let game = createGame(mode, { levelUpEvery: PER_STAR });
 const speaker = createSpeaker(); // browser voice, only a backup now
 const narrator = createNarrator({ speaker });
 if (testMode) narrator.setMuted(true);
@@ -42,7 +44,7 @@ nextBtn.innerHTML = nextArrowSvg();
 const noodleImg = $('noodle-img');
 
 // Load every pose now so swapping pictures never flickers.
-for (const url of allPoseUrls(mode.items.map((item) => item.id))) {
+for (const url of allPoseUrls(COLORS.map((color) => color.id))) {
   const img = new Image();
   img.src = url;
 }
@@ -55,6 +57,9 @@ function setPose(pose, color) {
 }
 
 let busy = false;
+// Bumped by every new round and by going home, so a fetch that is still
+// finishing never opens a round on the menu.
+let roundId = 0;
 let currentPrompt = '';
 let autoNext = null;
 
@@ -64,11 +69,27 @@ function restart(el, cls) {
   el.classList.add(cls);
 }
 
+let sayToken = 0;
+
+/**
+ * Noodle says one line, or several recorded lines one after another (combo
+ * mode splits long sentences so it needs far fewer recordings). Resolves when
+ * everything has been said, or as soon as something newer is said instead.
+ */
+async function say(lines) {
+  const token = ++sayToken;
+  for (const line of [].concat(lines)) {
+    if (token !== sayToken) return false;
+    await narrator.speak(line);
+  }
+  return token === sayToken;
+}
+
 /** Noodle says a line in the bubble. Resolves when the line has been spoken. */
-function noodleSays(text) {
-  bubble.textContent = text;
+function noodleSays(lines) {
+  bubble.textContent = [].concat(lines).join(' ');
   restart(bubble, 'pop');
-  return narrator.speak(text);
+  return say(lines);
 }
 
 function showHand(el, where = 'below') {
@@ -101,8 +122,10 @@ function renderProgress(score, { celebrate = false } = {}) {
 }
 
 function startRound() {
+  roundId += 1;
   clearTimeout(autoNext);
   hideHand();
+  noodle.querySelector('.held')?.remove();
   nextBtn.disabled = true;
   noodle.classList.remove('happy');
   setPose('sit');
@@ -112,31 +135,38 @@ function startRound() {
   const { choices, target } = game.nextRound();
   app.dataset.target = target.id;
   tray.dataset.count = String(choices.length);
+  tray.dataset.mode = mode.id;
   tray.innerHTML = '';
-  for (const item of choices) {
+  const paints = mode.paint?.(choices) ?? [];
+  choices.forEach((item, i) => {
+    const paint = paints[i];
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'ball';
+    button.className = mode.fetchArt ? 'ball' : 'ball toy';
     button.dataset.item = item.id;
     button.setAttribute('aria-label', mode.label(item));
-    button.innerHTML = mode.render(item);
-    button.addEventListener('click', () => onPick(button, item));
+    button.innerHTML = mode.render(item, paint);
+    button.addEventListener('click', () => onPick(button, item, paint));
     tray.append(button);
-  }
+  });
   currentPrompt = mode.prompt(target);
   taskText.innerHTML = mode.promptHtml(target);
-  narrator.speak(currentPrompt);
+  say(currentPrompt);
   busy = false;
 }
 
-/** The ball arcs into Noodle's mouth while he hops toward it. */
+/**
+ * The toy arcs into Noodle's mouth while he hops toward it. Balls swap to
+ * David's painted fetch picture; shapes stay in Noodle's mouth as he smiles.
+ */
 async function fetchBall(button, item) {
+  const spot = mode.fetchArt ? MOUTH : HOLD;
   const b = button.getBoundingClientRect();
   const n = noodle.getBoundingClientRect();
-  const mouth = { x: n.left + n.width * MOUTH.x, y: n.top + n.height * MOUTH.y };
+  const mouth = { x: n.left + n.width * spot.x, y: n.top + n.height * spot.y };
   const dx = mouth.x - (b.left + b.width / 2);
   const dy = mouth.y - (b.top + b.height / 2);
-  const scale = (n.width * MOUTH.size) / b.width;
+  const scale = (n.width * spot.size) / b.width;
   const lean = dx > 0 ? -1 : 1;
 
   const flyer = button.querySelector('svg').cloneNode(true);
@@ -163,9 +193,23 @@ async function fetchBall(button, item) {
     { duration: ms(800), easing: 'ease-in-out', fill: 'forwards' },
   );
   await Promise.all([fly.finished, hop.finished]);
-  setPose('fetch', item.id);
+  if (mode.fetchArt) {
+    setPose('fetch', item.id);
+    await noodleImg.decode().catch(() => {});
+    flyer.remove();
+    return;
+  }
+  setPose('happy');
   await noodleImg.decode().catch(() => {});
-  flyer.remove();
+  fly.cancel();
+  flyer.removeAttribute('style');
+  flyer.classList.replace('flyer', 'held');
+  Object.assign(flyer.style, {
+    left: `${(HOLD.x - HOLD.size / 2) * 100}%`,
+    top: `${HOLD.y * 100 - (HOLD.size / 2) * (n.width / n.height) * 100}%`,
+    width: `${HOLD.size * 100}%`,
+  });
+  noodle.append(flyer);
 }
 
 function party(colorHex) {
@@ -184,7 +228,7 @@ function party(colorHex) {
   }
 }
 
-async function onPick(button, item) {
+async function onPick(button, item, paint) {
   if (busy) return;
   const result = game.guess(item.id);
   if (!result) return;
@@ -203,14 +247,17 @@ async function onPick(button, item) {
 
   busy = true;
   hideHand();
+  const thisRound = roundId;
   await fetchBall(button, item);
+  if (thisRound !== roundId) return;
   renderProgress(result.score, { celebrate: true });
   noodle.classList.add('happy');
-  party(mode.carryColor(item));
+  party(mode.carryColor(item, paint));
   // Wait for the whole sentence before offering the next round.
   const line = result.milestone ? mode.milestone(result.score) : mode.praise(item);
   // Show off the ball for at least a moment, even where speech is silent.
   await Promise.all([noodleSays(line), sleep(testMode ? 0 : 2200)]);
+  if (thisRound !== roundId) return;
   setPose('happy');
   noodle.classList.remove('happy');
   nextBtn.disabled = false;
@@ -222,19 +269,77 @@ nextBtn.addEventListener('click', () => {
   if (!nextBtn.disabled) startRound();
 });
 
-$('play').addEventListener('click', async () => {
+// ---------- Start menu ----------
+const menu = $('menu');
+const menuBubble = $('menu-bubble');
+let menuToken = 0;
+
+/** Noodle asks the question and names each card as it pops. */
+async function sayMenu() {
+  const token = ++menuToken;
+  const cards = [...menu.querySelectorAll('.mode-card')];
+  menuBubble.textContent = MENU_LINES.question;
+  restart(menuBubble, 'pop');
+  await say(MENU_LINES.question);
+  for (const card of cards) {
+    if (token !== menuToken || app.dataset.state !== 'menu') return;
+    cards.forEach((c) => c.classList.toggle('lit', c === card));
+    restart(card, 'pop');
+    await Promise.all([say(MENU_LINES[card.dataset.mode]), sleep(ms(700))]);
+  }
+  if (token === menuToken) cards.forEach((c) => c.classList.remove('lit'));
+}
+
+function showMenu() {
+  roundId += 1;
+  clearTimeout(autoNext);
+  hideHand();
+  sayToken += 1;
+  narrator.cancel();
+  bubble.textContent = '';
+  app.dataset.state = 'menu';
+  sayMenu();
+}
+
+function chooseMode(id) {
+  menuToken += 1;
+  mode = modeById(id);
+  narrator.preload(undefined, LINES_BY_MODE[mode.id]());
+  game = createGame(mode, { levelUpEvery: PER_STAR });
+  app.dataset.mode = mode.id;
   app.dataset.state = 'playing';
+  for (const card of menu.querySelectorAll('.mode-card')) card.classList.remove('lit');
+  startRound();
+}
+
+for (const m of MODES) {
+  menu.querySelector(`[data-mode="${m.id}"] .mode-pic`).innerHTML = modeIcon(m.id);
+}
+menu.addEventListener('click', (event) => {
+  const card = event.target.closest('.mode-card');
+  if (card) chooseMode(card.dataset.mode);
+});
+
+$('play').addEventListener('click', async () => {
+  app.dataset.state = 'loading';
   // The clip list is tiny and usually loaded by now; wait for it so the very
   // first line is Noodle's real voice, then warm up the rest.
   await Promise.race([clipsReady, sleep(1500)]);
-  startRound();
-  narrator.preload();
+  narrator.preload(undefined, allMenuLines());
+  if (params.has('mode')) chooseMode(mode.id);
+  else showMenu();
+});
+
+$('home').addEventListener('click', showMenu);
+
+$('start-noodle').addEventListener('click', () => {
+  if (app.dataset.state === 'menu') sayMenu();
 });
 
 $('replay').addEventListener('click', () => {
   if (currentPrompt) {
     bubble.textContent = '';
-    narrator.speak(currentPrompt);
+    say(currentPrompt);
     restart(taskText, 'pop');
   }
 });

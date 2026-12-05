@@ -15,6 +15,9 @@
     <div id="room" class="room" aria-hidden="true"></div>
 
     <header class="task">
+      <button id="home" class="home" type="button" aria-label="Pick a game">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 23L24 9l16 14" fill="none" stroke="#3d5f63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 21v17h8v-9h6v9h8V21" fill="#ffcf3f" stroke="#3d5f63" stroke-width="4" stroke-linejoin="round"/></svg>
+      </button>
       <h1 class="task-title">Task:</h1>
       <p id="task-text" class="task-text" aria-live="polite"></p>
       <button id="replay" class="replay" type="button" aria-label="Say it again">
@@ -44,10 +47,24 @@
 
     <div id="start-screen" class="start-screen">
       <h2 class="game-title">Color Ball Fetch</h2>
-      <div class="start-noodle" id="start-noodle"></div>
+      <div class="start-noodle-spot">
+        <p id="menu-bubble" class="bubble menu-bubble" aria-live="polite"></p>
+        <div class="start-noodle" id="start-noodle"></div>
+      </div>
       <button id="play" class="play-btn" type="button" aria-label="Play">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 11l22 13-22 13z" fill="#fff" stroke="#3d5f63" stroke-width="3" stroke-linejoin="round"/></svg>
       </button>
+      <nav id="menu" class="menu" aria-label="Pick a game">
+        <button class="mode-card" type="button" data-mode="colors" aria-label="Colors">
+          <span class="mode-pic"></span><span class="mode-name">Colors</span>
+        </button>
+        <button class="mode-card" type="button" data-mode="shapes" aria-label="Shapes">
+          <span class="mode-pic"></span><span class="mode-name">Shapes</span>
+        </button>
+        <button class="mode-card" type="button" data-mode="combo" aria-label="Colors and shapes">
+          <span class="mode-pic"></span><span class="mode-name">Both</span>
+        </button>
+      </nav>
     </div>
 
     <footer id="version" class="version">dev</footer>

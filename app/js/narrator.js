@@ -68,10 +68,14 @@ export function createNarrator({
       muted = Boolean(value);
       if (muted) stop();
     },
-    /** Warm the cache so clips start instantly. */
-    preload(fetchImpl = globalThis.fetch) {
+    /**
+     * Warm the cache so clips start instantly. Pass lines to load only those
+     * (the game it is about to play), instead of every clip.
+     */
+    preload(fetchImpl = globalThis.fetch, lines = null) {
       if (!fetchImpl) return;
-      for (const url of new Set(clips.values())) fetchImpl(url).catch(() => {});
+      const urls = lines ? lines.map((t) => clips.get(t)).filter(Boolean) : clips.values();
+      for (const url of new Set(urls)) fetchImpl(url).catch(() => {});
     },
   };
 }
