@@ -22,6 +22,10 @@ export const PRAISE = [
   'Super!',
 ];
 
+// Milestones come every 5 balls; counts above this get a general cheer, so
+// the set of spoken lines stays fixed and can be recorded ahead of time.
+export const MAX_COUNTED = 50;
+
 const pick = (list, rng) => list[Math.floor(rng() * list.length)];
 
 const capitalize = (word) => word[0].toUpperCase() + word.slice(1);
@@ -60,7 +64,26 @@ export const colorsMode = {
     `Yes! The ${target.name} ball! ${pick(PRAISE, rng)}`,
   retry: (guessed, target) =>
     `That's the ${guessed.name} ball. Good try! Can you find the ${target.name} ball?`,
-  milestone: (score) => `Wow! You found ${score} balls! Noodle is so happy!`,
+  milestone: (score) =>
+    score <= MAX_COUNTED
+      ? `Wow! You found ${score} balls! Noodle is so happy!`
+      : 'Wow! You found so many balls! Noodle is so happy!',
   render: ballSvg,
   carryColor: (item) => item.hex,
 };
+
+/** Every line Noodle can say in this mode, so each can be recorded. */
+export function allLines(mode = colorsMode, { perMilestone = 5 } = {}) {
+  const lines = new Set();
+  for (const target of mode.items) {
+    lines.add(mode.prompt(target));
+    PRAISE.forEach((_, i) => lines.add(mode.praise(target, () => i / PRAISE.length)));
+    for (const guessed of mode.items) {
+      if (guessed.id !== target.id) lines.add(mode.retry(guessed, target));
+    }
+  }
+  for (let score = perMilestone; score <= MAX_COUNTED + perMilestone; score += perMilestone) {
+    lines.add(mode.milestone(score));
+  }
+  return [...lines];
+}

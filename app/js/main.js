@@ -1,6 +1,8 @@
 import { createGame } from './game.js';
 import { colorsMode } from './modes/colors.js';
 import { createSpeaker } from './speech.js';
+import { createNarrator } from './narrator.js';
+import { loadClips } from './voice.js';
 import { noodleHtml, starSvg, handSvg, nextArrowSvg, MOUTH, allPoseUrls, poseUrl } from './noodle.js';
 import { roomSvg } from './room.js';
 
@@ -16,8 +18,10 @@ const PER_STAR = 5;
 
 const mode = colorsMode; // future: shapes, numbers, letters
 const game = createGame(mode, { levelUpEvery: PER_STAR });
-const speaker = createSpeaker();
-if (testMode) speaker.setMuted(true);
+const speaker = createSpeaker(); // browser voice, only a backup now
+const narrator = createNarrator({ speaker });
+if (testMode) narrator.setMuted(true);
+const clipsReady = loadClips().then((clips) => narrator.setClips(clips));
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -63,7 +67,7 @@ function restart(el, cls) {
 function noodleSays(text) {
   bubble.textContent = text;
   restart(bubble, 'pop');
-  return speaker.speak(text);
+  return narrator.speak(text);
 }
 
 function showHand(el, where = 'below') {
@@ -120,7 +124,7 @@ function startRound() {
   }
   currentPrompt = mode.prompt(target);
   taskText.innerHTML = mode.promptHtml(target);
-  speaker.speak(currentPrompt);
+  narrator.speak(currentPrompt);
   busy = false;
 }
 
@@ -217,15 +221,19 @@ nextBtn.addEventListener('click', () => {
   if (!nextBtn.disabled) startRound();
 });
 
-$('play').addEventListener('click', () => {
+$('play').addEventListener('click', async () => {
   app.dataset.state = 'playing';
+  // The clip list is tiny and usually loaded by now; wait for it so the very
+  // first line is Noodle's real voice, then warm up the rest.
+  await Promise.race([clipsReady, sleep(1500)]);
   startRound();
+  narrator.preload();
 });
 
 $('replay').addEventListener('click', () => {
   if (currentPrompt) {
     bubble.textContent = '';
-    speaker.speak(currentPrompt);
+    narrator.speak(currentPrompt);
     restart(taskText, 'pop');
   }
 });
