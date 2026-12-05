@@ -1,0 +1,1439 @@
+{
+  "character": "Noodle the Poodle",
+  "anchor": "bottom-center",
+  "assets": [
+    {
+      "id": "noodle-sit-happy",
+      "pose": "sit",
+      "expression": "happy",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-sit-happy.webp",
+      "width": 590,
+      "height": 887,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.617,
+          "y": 0.404
+        },
+        "collarBox": [
+          0.514,
+          0.36,
+          0.72,
+          0.432
+        ],
+        "headTop": {
+          "x": 0.65,
+          "y": 0.016
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy.webp"
+    },
+    {
+      "id": "noodle-sit-smile",
+      "pose": "sit",
+      "expression": "smile",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-sit-smile.webp",
+      "width": 588,
+      "height": 885,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.619,
+          "y": 0.405
+        },
+        "collarBox": [
+          0.515,
+          0.362,
+          0.723,
+          0.433
+        ],
+        "headTop": {
+          "x": 0.652,
+          "y": 0.015
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-smile.webp"
+    },
+    {
+      "id": "noodle-sit-curious",
+      "pose": "sit",
+      "expression": "curious",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-sit-curious.webp",
+      "width": 580,
+      "height": 872,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.666,
+          "y": 0.405
+        },
+        "collarBox": [
+          0.586,
+          0.385,
+          0.733,
+          0.424
+        ],
+        "headTop": {
+          "x": 0.638,
+          "y": 0.015
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-curious.webp"
+    },
+    {
+      "id": "noodle-stand-happy-ball",
+      "pose": "stand",
+      "expression": "happy",
+      "item": "ball",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-stand-happy-ball.webp",
+      "width": 602,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.61,
+          "y": 0.403
+        },
+        "collarBox": [
+          0.507,
+          0.359,
+          0.713,
+          0.431
+        ],
+        "headTop": {
+          "x": 0.644,
+          "y": 0.016
+        },
+        "mouth": {
+          "x": 0.855,
+          "y": 0.369
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-stand-happy-ball.webp",
+      "variants": {
+        "red": "assets/noodle/noodle-stand-happy-ball-red.webp",
+        "blue": "assets/noodle/noodle-stand-happy-ball-blue.webp",
+        "yellow": "assets/noodle/noodle-stand-happy-ball-yellow.webp",
+        "green": "assets/noodle/noodle-stand-happy-ball-green.webp",
+        "orange": "assets/noodle/noodle-stand-happy-ball-orange.webp",
+        "purple": "assets/noodle/noodle-stand-happy-ball-purple.webp",
+        "pink": "assets/noodle/noodle-stand-happy-ball-pink.webp"
+      }
+    },
+    {
+      "id": "noodle-sit-excited",
+      "pose": "sit",
+      "expression": "excited",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-sit-excited.webp",
+      "width": 637,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.639,
+          "y": 0.408
+        },
+        "collarBox": [
+          0.542,
+          0.362,
+          0.736,
+          0.437
+        ],
+        "headTop": {
+          "x": 0.668,
+          "y": 0.016
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-excited.webp"
+    },
+    {
+      "id": "noodle-sit-laugh",
+      "pose": "sit",
+      "expression": "laugh",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-sit-laugh.webp",
+      "width": 599,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.619,
+          "y": 0.405
+        },
+        "collarBox": [
+          0.516,
+          0.36,
+          0.723,
+          0.432
+        ],
+        "headTop": {
+          "x": 0.65,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-laugh.webp"
+    },
+    {
+      "id": "noodle-sit-proud",
+      "pose": "sit",
+      "expression": "proud",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-sit-proud.webp",
+      "width": 588,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.323,
+          "y": 0.395
+        },
+        "collarBox": [
+          0.23,
+          0.374,
+          0.427,
+          0.412
+        ],
+        "headTop": {
+          "x": 0.373,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-proud.webp"
+    },
+    {
+      "id": "noodle-sit-thinking",
+      "pose": "sit",
+      "expression": "thinking",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-sit-thinking.webp",
+      "width": 632,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.434,
+          "y": 0.418
+        },
+        "collarBox": [
+          0.332,
+          0.379,
+          0.535,
+          0.441
+        ],
+        "headTop": {
+          "x": 0.421,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-thinking.webp"
+    },
+    {
+      "id": "noodle-sit-surprised",
+      "pose": "sit",
+      "expression": "surprised",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-sit-surprised.webp",
+      "width": 596,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.62,
+          "y": 0.403
+        },
+        "collarBox": [
+          0.517,
+          0.36,
+          0.723,
+          0.431
+        ],
+        "headTop": {
+          "x": 0.652,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-surprised.webp"
+    },
+    {
+      "id": "noodle-sit-wink",
+      "pose": "sit",
+      "expression": "wink",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-sit-wink.webp",
+      "width": 609,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.619,
+          "y": 0.407
+        },
+        "collarBox": [
+          0.516,
+          0.362,
+          0.722,
+          0.434
+        ],
+        "headTop": {
+          "x": 0.652,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-wink.webp"
+    },
+    {
+      "id": "noodle-sit-encourage",
+      "pose": "sit",
+      "expression": "encourage",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-sit-encourage.webp",
+      "width": 613,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.619,
+          "y": 0.404
+        },
+        "collarBox": [
+          0.514,
+          0.36,
+          0.723,
+          0.432
+        ],
+        "headTop": {
+          "x": 0.65,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-encourage.webp"
+    },
+    {
+      "id": "noodle-sit-sleepy",
+      "pose": "sit",
+      "expression": "sleepy",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-sit-sleepy.webp",
+      "width": 599,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.62,
+          "y": 0.407
+        },
+        "collarBox": [
+          0.521,
+          0.362,
+          0.721,
+          0.434
+        ],
+        "headTop": {
+          "x": 0.651,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-sleepy.webp"
+    },
+    {
+      "id": "noodle-sit-listen",
+      "pose": "sit",
+      "expression": "listen",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-sit-listen.webp",
+      "width": 646,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.464,
+          "y": 0.43
+        },
+        "collarBox": [
+          0.359,
+          0.394,
+          0.568,
+          0.452
+        ],
+        "headTop": {
+          "x": 0.484,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-listen.webp"
+    },
+    {
+      "id": "noodle-stand-happy",
+      "pose": "stand",
+      "expression": "happy",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-stand-happy.webp",
+      "width": 599,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.619,
+          "y": 0.404
+        },
+        "collarBox": [
+          0.514,
+          0.36,
+          0.723,
+          0.432
+        ],
+        "headTop": {
+          "x": 0.652,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-stand-happy.webp"
+    },
+    {
+      "id": "noodle-wave-happy",
+      "pose": "wave",
+      "expression": "happy",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-wave-happy.webp",
+      "width": 751,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.517,
+          "y": 0.402
+        },
+        "collarBox": [
+          0.431,
+          0.359,
+          0.603,
+          0.43
+        ],
+        "headTop": {
+          "x": 0.547,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-wave-happy.webp"
+    },
+    {
+      "id": "noodle-point-happy",
+      "pose": "point",
+      "expression": "happy",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-point-happy.webp",
+      "width": 846,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.435,
+          "y": 0.402
+        },
+        "collarBox": [
+          0.363,
+          0.358,
+          0.508,
+          0.43
+        ],
+        "headTop": {
+          "x": 0.458,
+          "y": 0.016
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-point-happy.webp"
+    },
+    {
+      "id": "noodle-beg-excited",
+      "pose": "beg",
+      "expression": "excited",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-beg-excited.webp",
+      "width": 568,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.422,
+          "y": 0.411
+        },
+        "collarBox": [
+          0.31,
+          0.378,
+          0.532,
+          0.431
+        ],
+        "headTop": {
+          "x": 0.425,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-beg-excited.webp"
+    },
+    {
+      "id": "noodle-bow-playful",
+      "pose": "play-bow",
+      "expression": "playful",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-bow-playful.webp",
+      "width": 849,
+      "height": 900,
+      "displayHeight": 0.8,
+      "anchors": {
+        "neck": {
+          "x": 0.393,
+          "y": 0.661
+        },
+        "collarBox": [
+          0.345,
+          0.63,
+          0.451,
+          0.688
+        ],
+        "headTop": {
+          "x": 0.354,
+          "y": 0.236
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-bow-playful.webp"
+    },
+    {
+      "id": "noodle-jump-celebrate",
+      "pose": "jump",
+      "expression": "celebrate",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-jump-celebrate.webp",
+      "width": 684,
+      "height": 900,
+      "displayHeight": 1.1,
+      "anchors": {
+        "neck": {
+          "x": 0.605,
+          "y": 0.443
+        },
+        "collarBox": [
+          0.519,
+          0.389,
+          0.699,
+          0.472
+        ],
+        "headTop": {
+          "x": 0.638,
+          "y": 0.081
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-jump-celebrate.webp"
+    },
+    {
+      "id": "noodle-run-happy",
+      "pose": "run",
+      "expression": "happy",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-run-happy.webp",
+      "width": 886,
+      "height": 900,
+      "displayHeight": 0.9,
+      "anchors": {
+        "neck": {
+          "x": 0.613,
+          "y": 0.431
+        },
+        "collarBox": [
+          0.541,
+          0.363,
+          0.691,
+          0.472
+        ],
+        "headTop": {
+          "x": 0.673,
+          "y": 0.017
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-run-happy.webp"
+    },
+    {
+      "id": "noodle-lie-happy",
+      "pose": "lie",
+      "expression": "happy",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-lie-happy.webp",
+      "width": 900,
+      "height": 754,
+      "displayHeight": 0.6,
+      "anchors": {
+        "neck": {
+          "x": 0.425,
+          "y": 0.541
+        },
+        "collarBox": [
+          0.347,
+          0.479,
+          0.507,
+          0.589
+        ],
+        "headTop": {
+          "x": 0.374,
+          "y": 0.017
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-lie-happy.webp"
+    },
+    {
+      "id": "noodle-roll-laugh",
+      "pose": "roll",
+      "expression": "laugh",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-roll-laugh.webp",
+      "width": 900,
+      "height": 833,
+      "displayHeight": 0.6,
+      "anchors": {
+        "neck": {
+          "x": 0.695,
+          "y": 0.449
+        },
+        "collarBox": [
+          0.612,
+          0.418,
+          0.776,
+          0.471
+        ],
+        "headTop": {
+          "x": 0.695,
+          "y": 0.016
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-roll-laugh.webp"
+    },
+    {
+      "id": "noodle-sleep-curled",
+      "pose": "sleep",
+      "expression": "sleepy",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-sleep-curled.webp",
+      "width": 900,
+      "height": 747,
+      "displayHeight": 0.5,
+      "anchors": {
+        "neck": {
+          "x": 0.521,
+          "y": 0.152
+        },
+        "collarBox": [
+          0.488,
+          0.098,
+          0.561,
+          0.226
+        ],
+        "headTop": {
+          "x": 0.518,
+          "y": 0.046
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sleep-curled.webp"
+    },
+    {
+      "id": "noodle-dig-excited",
+      "pose": "dig",
+      "expression": "excited",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-dig-excited.webp",
+      "width": 900,
+      "height": 900,
+      "displayHeight": 0.8,
+      "anchors": {
+        "neck": {
+          "x": 0.393,
+          "y": 0.449
+        },
+        "collarBox": [
+          0.336,
+          0.369,
+          0.449,
+          0.498
+        ],
+        "headTop": {
+          "x": 0.347,
+          "y": 0.022
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-dig-excited.webp"
+    },
+    {
+      "id": "noodle-spin-happy",
+      "pose": "spin",
+      "expression": "happy",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-spin-happy.webp",
+      "width": 773,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.414,
+          "y": 0.401
+        },
+        "collarBox": [
+          0.33,
+          0.366,
+          0.492,
+          0.422
+        ],
+        "headTop": {
+          "x": 0.426,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-spin-happy.webp"
+    },
+    {
+      "id": "noodle-back-look",
+      "pose": "back",
+      "expression": "curious",
+      "item": null,
+      "hold": null,
+      "file": "assets/noodle/noodle-back-look.webp",
+      "width": 491,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.56,
+          "y": 0.392
+        },
+        "collarBox": [
+          0.358,
+          0.366,
+          0.715,
+          0.428
+        ],
+        "headTop": {
+          "x": 0.589,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-back-look.webp"
+    },
+    {
+      "id": "noodle-sit-happy-ball",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "ball",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-ball.webp",
+      "width": 632,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.628,
+          "y": 0.408
+        },
+        "collarBox": [
+          0.527,
+          0.363,
+          0.729,
+          0.436
+        ],
+        "headTop": {
+          "x": 0.661,
+          "y": 0.014
+        },
+        "mouth": {
+          "x": 0.83,
+          "y": 0.356
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-ball.webp",
+      "variants": {
+        "red": "assets/noodle/noodle-sit-happy-ball-red.webp",
+        "blue": "assets/noodle/noodle-sit-happy-ball-blue.webp",
+        "yellow": "assets/noodle/noodle-sit-happy-ball-yellow.webp",
+        "green": "assets/noodle/noodle-sit-happy-ball-green.webp",
+        "orange": "assets/noodle/noodle-sit-happy-ball-orange.webp",
+        "purple": "assets/noodle/noodle-sit-happy-ball-purple.webp",
+        "pink": "assets/noodle/noodle-sit-happy-ball-pink.webp"
+      }
+    },
+    {
+      "id": "noodle-sit-happy-bone",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "bone",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-bone.webp",
+      "width": 617,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.619,
+          "y": 0.408
+        },
+        "collarBox": [
+          0.506,
+          0.36,
+          0.71,
+          0.432
+        ],
+        "headTop": {
+          "x": 0.639,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-bone.webp"
+    },
+    {
+      "id": "noodle-sit-happy-stick",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "stick",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-stick.webp",
+      "width": 627,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.604,
+          "y": 0.398
+        },
+        "collarBox": [
+          0.502,
+          0.353,
+          0.705,
+          0.427
+        ],
+        "headTop": {
+          "x": 0.617,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-stick.webp"
+    },
+    {
+      "id": "noodle-stand-happy-frisbee",
+      "pose": "stand",
+      "expression": "happy",
+      "item": "frisbee",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-stand-happy-frisbee.webp",
+      "width": 661,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.552,
+          "y": 0.403
+        },
+        "collarBox": [
+          0.469,
+          0.36,
+          0.658,
+          0.432
+        ],
+        "headTop": {
+          "x": 0.593,
+          "y": 0.014
+        },
+        "mouth": {
+          "x": 0.769,
+          "y": 0.365
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-stand-happy-frisbee.webp",
+      "variants": {
+        "red": "assets/noodle/noodle-stand-happy-frisbee-red.webp",
+        "blue": "assets/noodle/noodle-stand-happy-frisbee-blue.webp",
+        "yellow": "assets/noodle/noodle-stand-happy-frisbee-yellow.webp",
+        "green": "assets/noodle/noodle-stand-happy-frisbee-green.webp",
+        "orange": "assets/noodle/noodle-stand-happy-frisbee-orange.webp",
+        "purple": "assets/noodle/noodle-stand-happy-frisbee-purple.webp",
+        "pink": "assets/noodle/noodle-stand-happy-frisbee-pink.webp"
+      }
+    },
+    {
+      "id": "noodle-sit-happy-teddy",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "teddy",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-teddy.webp",
+      "width": 698,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.531,
+          "y": 0.403
+        },
+        "collarBox": [
+          0.44,
+          0.359,
+          0.622,
+          0.43
+        ],
+        "headTop": {
+          "x": 0.551,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-teddy.webp"
+    },
+    {
+      "id": "noodle-sit-happy-duck",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "duck",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-duck.webp",
+      "width": 624,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.598,
+          "y": 0.405
+        },
+        "collarBox": [
+          0.5,
+          0.361,
+          0.699,
+          0.432
+        ],
+        "headTop": {
+          "x": 0.629,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-duck.webp"
+    },
+    {
+      "id": "noodle-sit-happy-sock",
+      "pose": "sit",
+      "expression": "playful",
+      "item": "sock",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-sock.webp",
+      "width": 606,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.614,
+          "y": 0.403
+        },
+        "collarBox": [
+          0.512,
+          0.359,
+          0.716,
+          0.431
+        ],
+        "headTop": {
+          "x": 0.647,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-sock.webp"
+    },
+    {
+      "id": "noodle-sit-happy-block",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "block",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-block.webp",
+      "width": 601,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.619,
+          "y": 0.404
+        },
+        "collarBox": [
+          0.516,
+          0.36,
+          0.722,
+          0.432
+        ],
+        "headTop": {
+          "x": 0.652,
+          "y": 0.014
+        },
+        "mouth": {
+          "x": 0.862,
+          "y": 0.367
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-block.webp",
+      "variants": {
+        "red": "assets/noodle/noodle-sit-happy-block-red.webp",
+        "blue": "assets/noodle/noodle-sit-happy-block-blue.webp",
+        "yellow": "assets/noodle/noodle-sit-happy-block-yellow.webp",
+        "green": "assets/noodle/noodle-sit-happy-block-green.webp",
+        "orange": "assets/noodle/noodle-sit-happy-block-orange.webp",
+        "purple": "assets/noodle/noodle-sit-happy-block-purple.webp",
+        "pink": "assets/noodle/noodle-sit-happy-block-pink.webp"
+      }
+    },
+    {
+      "id": "noodle-sit-happy-star",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "star-toy",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-star.webp",
+      "width": 603,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.581,
+          "y": 0.399
+        },
+        "collarBox": [
+          0.512,
+          0.361,
+          0.658,
+          0.429
+        ],
+        "headTop": {
+          "x": 0.631,
+          "y": 0.016
+        },
+        "mouth": {
+          "x": 0.804,
+          "y": 0.386
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-star.webp",
+      "variants": {
+        "red": "assets/noodle/noodle-sit-happy-star-red.webp",
+        "blue": "assets/noodle/noodle-sit-happy-star-blue.webp",
+        "yellow": "assets/noodle/noodle-sit-happy-star-yellow.webp",
+        "green": "assets/noodle/noodle-sit-happy-star-green.webp",
+        "orange": "assets/noodle/noodle-sit-happy-star-orange.webp",
+        "purple": "assets/noodle/noodle-sit-happy-star-purple.webp",
+        "pink": "assets/noodle/noodle-sit-happy-star-pink.webp"
+      }
+    },
+    {
+      "id": "noodle-sit-happy-heart",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "heart-toy",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-heart.webp",
+      "width": 684,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.537,
+          "y": 0.403
+        },
+        "collarBox": [
+          0.459,
+          0.361,
+          0.621,
+          0.433
+        ],
+        "headTop": {
+          "x": 0.58,
+          "y": 0.014
+        },
+        "mouth": {
+          "x": 0.792,
+          "y": 0.419
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-heart.webp",
+      "variants": {
+        "red": "assets/noodle/noodle-sit-happy-heart-red.webp",
+        "blue": "assets/noodle/noodle-sit-happy-heart-blue.webp",
+        "yellow": "assets/noodle/noodle-sit-happy-heart-yellow.webp",
+        "green": "assets/noodle/noodle-sit-happy-heart-green.webp",
+        "orange": "assets/noodle/noodle-sit-happy-heart-orange.webp",
+        "purple": "assets/noodle/noodle-sit-happy-heart-purple.webp",
+        "pink": "assets/noodle/noodle-sit-happy-heart-pink.webp"
+      }
+    },
+    {
+      "id": "noodle-sit-happy-triangle",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "triangle-toy",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-triangle.webp",
+      "width": 661,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.378,
+          "y": 0.402
+        },
+        "collarBox": [
+          0.284,
+          0.36,
+          0.47,
+          0.43
+        ],
+        "headTop": {
+          "x": 0.34,
+          "y": 0.014
+        },
+        "mouth": {
+          "x": 0.141,
+          "y": 0.399
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-triangle.webp",
+      "variants": {
+        "red": "assets/noodle/noodle-sit-happy-triangle-red.webp",
+        "blue": "assets/noodle/noodle-sit-happy-triangle-blue.webp",
+        "yellow": "assets/noodle/noodle-sit-happy-triangle-yellow.webp",
+        "green": "assets/noodle/noodle-sit-happy-triangle-green.webp",
+        "orange": "assets/noodle/noodle-sit-happy-triangle-orange.webp",
+        "purple": "assets/noodle/noodle-sit-happy-triangle-purple.webp",
+        "pink": "assets/noodle/noodle-sit-happy-triangle-pink.webp"
+      }
+    },
+    {
+      "id": "noodle-sit-happy-square",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "square-toy",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-square.webp",
+      "width": 606,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.58,
+          "y": 0.4
+        },
+        "collarBox": [
+          0.51,
+          0.36,
+          0.658,
+          0.431
+        ],
+        "headTop": {
+          "x": 0.63,
+          "y": 0.014
+        },
+        "mouth": {
+          "x": 0.794,
+          "y": 0.392
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-square.webp",
+      "variants": {
+        "red": "assets/noodle/noodle-sit-happy-square-red.webp",
+        "blue": "assets/noodle/noodle-sit-happy-square-blue.webp",
+        "yellow": "assets/noodle/noodle-sit-happy-square-yellow.webp",
+        "green": "assets/noodle/noodle-sit-happy-square-green.webp",
+        "orange": "assets/noodle/noodle-sit-happy-square-orange.webp",
+        "purple": "assets/noodle/noodle-sit-happy-square-purple.webp",
+        "pink": "assets/noodle/noodle-sit-happy-square-pink.webp"
+      }
+    },
+    {
+      "id": "noodle-sit-happy-circle",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "circle-toy",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-circle.webp",
+      "width": 643,
+      "height": 889,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.522,
+          "y": 0.405
+        },
+        "collarBox": [
+          0.474,
+          0.37,
+          0.579,
+          0.436
+        ],
+        "headTop": {
+          "x": 0.566,
+          "y": 0.021
+        },
+        "mouth": {
+          "x": 0.772,
+          "y": 0.408
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-circle.webp",
+      "variants": {
+        "red": "assets/noodle/noodle-sit-happy-circle-red.webp",
+        "blue": "assets/noodle/noodle-sit-happy-circle-blue.webp",
+        "yellow": "assets/noodle/noodle-sit-happy-circle-yellow.webp",
+        "green": "assets/noodle/noodle-sit-happy-circle-green.webp",
+        "orange": "assets/noodle/noodle-sit-happy-circle-orange.webp",
+        "purple": "assets/noodle/noodle-sit-happy-circle-purple.webp",
+        "pink": "assets/noodle/noodle-sit-happy-circle-pink.webp"
+      }
+    },
+    {
+      "id": "noodle-sit-happy-apple",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "apple",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-apple.webp",
+      "width": 599,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.619,
+          "y": 0.403
+        },
+        "collarBox": [
+          0.516,
+          0.359,
+          0.725,
+          0.431
+        ],
+        "headTop": {
+          "x": 0.652,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-apple.webp"
+    },
+    {
+      "id": "noodle-sit-happy-banana",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "banana",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-banana.webp",
+      "width": 604,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.669,
+          "y": 0.417
+        },
+        "collarBox": [
+          0.603,
+          0.399,
+          0.715,
+          0.432
+        ],
+        "headTop": {
+          "x": 0.645,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-banana.webp"
+    },
+    {
+      "id": "noodle-sit-happy-carrot",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "carrot",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-carrot.webp",
+      "width": 675,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.548,
+          "y": 0.405
+        },
+        "collarBox": [
+          0.456,
+          0.361,
+          0.64,
+          0.433
+        ],
+        "headTop": {
+          "x": 0.58,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-carrot.webp"
+    },
+    {
+      "id": "noodle-sit-happy-cookie",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "cookie",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-cookie.webp",
+      "width": 594,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.575,
+          "y": 0.397
+        },
+        "collarBox": [
+          0.515,
+          0.36,
+          0.646,
+          0.428
+        ],
+        "headTop": {
+          "x": 0.622,
+          "y": 0.017
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-cookie.webp"
+    },
+    {
+      "id": "noodle-sit-happy-bowl",
+      "pose": "sit",
+      "expression": "excited",
+      "item": "bowl",
+      "hold": "paws",
+      "file": "assets/noodle/noodle-sit-happy-bowl.webp",
+      "width": 781,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.488,
+          "y": 0.413
+        },
+        "collarBox": [
+          0.406,
+          0.369,
+          0.569,
+          0.44
+        ],
+        "headTop": {
+          "x": 0.505,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-bowl.webp"
+    },
+    {
+      "id": "noodle-sit-happy-gift",
+      "pose": "sit",
+      "expression": "excited",
+      "item": "gift",
+      "hold": "paws",
+      "file": "assets/noodle/noodle-sit-happy-gift.webp",
+      "width": 686,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.546,
+          "y": 0.419
+        },
+        "collarBox": [
+          0.45,
+          0.372,
+          0.644,
+          0.448
+        ],
+        "headTop": {
+          "x": 0.595,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-gift.webp"
+    },
+    {
+      "id": "noodle-sit-happy-trophy",
+      "pose": "sit",
+      "expression": "proud",
+      "item": "trophy",
+      "hold": "paws",
+      "file": "assets/noodle/noodle-sit-happy-trophy.webp",
+      "width": 858,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.455,
+          "y": 0.418
+        },
+        "collarBox": [
+          0.379,
+          0.373,
+          0.531,
+          0.448
+        ],
+        "headTop": {
+          "x": 0.483,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-trophy.webp"
+    },
+    {
+      "id": "noodle-sit-happy-sign",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "blank-sign",
+      "hold": "paws",
+      "file": "assets/noodle/noodle-sit-happy-sign.webp",
+      "width": 714,
+      "height": 900,
+      "displayHeight": 1.0,
+      "anchors": {
+        "neck": {
+          "x": 0.501,
+          "y": 0.408
+        },
+        "collarBox": [
+          0.434,
+          0.371,
+          0.611,
+          0.427
+        ],
+        "headTop": {
+          "x": 0.552,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-sign.webp"
+    }
+  ]
+}
