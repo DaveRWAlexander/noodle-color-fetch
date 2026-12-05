@@ -1,51 +1,95 @@
 import { createGame } from './game.js';
 import { colorsMode } from './modes/colors.js';
 import { createSpeaker } from './speech.js';
-import { noodleSvg, boneSvg } from './noodle.js';
+import { noodleSvg, starSvg, handSvg, nextArrowSvg, MOUTH } from './noodle.js';
+import { roomSvg } from './room.js';
 
 const params = new URLSearchParams(location.search);
-// ?fast is for automated tests. Reduced motion skips the running animation
-// but keeps the pauses, so a child still has time to hear the praise.
+// ?fast is for automated tests: no speech, no waiting, no auto-advance.
+// Reduced motion only skips animations; Noodle still finishes every sentence.
 const testMode = params.has('fast');
-const fast = testMode || matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ms = (value) => (fast ? 1 : value);
-const wait = (value) =>
-  new Promise((resolve) => setTimeout(resolve, testMode ? 600 : value));
+const reduced = testMode || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ms = (value) => (reduced ? 1 : value);
+const AUTO_NEXT_MS = 6000;
+const PER_STAR = 5;
 
-const mode = colorsMode; // future: pick shapes or numbers here
-const game = createGame(mode);
+const mode = colorsMode; // future: shapes, numbers, letters
+const game = createGame(mode, { levelUpEvery: PER_STAR });
 const speaker = createSpeaker();
+if (testMode) speaker.setMuted(true);
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
+const taskText = $('task-text');
 const bubble = $('bubble');
 const tray = $('tray');
 const noodle = $('noodle');
-const bones = $('bones');
+const hand = $('hand');
+const nextBtn = $('next');
 
+$('room').innerHTML = roomSvg('tall') + roomSvg('wide');
 noodle.innerHTML = noodleSvg();
-$('start-noodle').innerHTML = noodleSvg();
+$('start-noodle').innerHTML = noodleSvg({ withIds: false });
+$('star').innerHTML = starSvg();
+hand.innerHTML = handSvg();
+nextBtn.innerHTML = nextArrowSvg();
 const mouthBall = noodle.querySelector('#noodle-mouth-ball');
 
 let busy = false;
 let currentPrompt = '';
+let autoNext = null;
 
-function say(text) {
-  bubble.textContent = text;
-  bubble.classList.remove('pop');
-  void bubble.offsetWidth; // restart the pop animation
-  bubble.classList.add('pop');
-  speaker.speak(text);
+function restart(el, cls) {
+  el.classList.remove(cls);
+  void el.offsetWidth; // restart the CSS animation
+  el.classList.add(cls);
 }
 
-function renderBones(score) {
-  const shown = score % 10;
-  bones.innerHTML = Array.from({ length: shown }, () => `<span class="bone">${boneSvg()}</span>`).join('');
-  bones.setAttribute('aria-label', `Balls found: ${score}`);
-  bones.dataset.score = String(score);
+/** Noodle says a line in the bubble. Resolves when the line has been spoken. */
+function noodleSays(text) {
+  bubble.textContent = text;
+  restart(bubble, 'pop');
+  return speaker.speak(text);
+}
+
+function showHand(el, where = 'below') {
+  const r = el.getBoundingClientRect();
+  const size = hand.offsetWidth || 74;
+  hand.hidden = false;
+  const x = where === 'below' ? r.left + r.width / 2 : r.left + r.width * 0.2;
+  hand.style.left = `${x - size * 0.42}px`;
+  hand.style.top = where === 'below' ? `${r.bottom - r.height * 0.15}px` : `${r.top + r.height * 0.35}px`;
+  hand.dataset.for = el.dataset.item ?? el.id;
+}
+
+function hideHand() {
+  hand.hidden = true;
+  delete hand.dataset.for;
+}
+
+function renderProgress(score, { celebrate = false } = {}) {
+  const inSet = score % PER_STAR;
+  const full = celebrate && score > 0 && inSet === 0;
+  $('bar-fill').style.width = `${full ? 100 : (inSet / PER_STAR) * 100}%`;
+  const stars = Math.floor(score / PER_STAR);
+  const count = $('star-count');
+  count.hidden = stars === 0;
+  count.textContent = String(stars);
+  const progress = $('progress');
+  progress.dataset.score = String(score);
+  progress.setAttribute('aria-label', `Balls found: ${score}`);
+  if (full) restart($('star'), 'pop');
 }
 
 function startRound() {
+  clearTimeout(autoNext);
+  hideHand();
+  nextBtn.disabled = true;
+  noodle.classList.remove('happy');
+  mouthBall.setAttribute('visibility', 'hidden');
+  bubble.textContent = '';
+  renderProgress(game.getState().score);
+
   const { choices, target } = game.nextRound();
   app.dataset.target = target.id;
   tray.dataset.count = String(choices.length);
@@ -61,60 +105,61 @@ function startRound() {
     tray.append(button);
   }
   currentPrompt = mode.prompt(target);
-  say(currentPrompt);
+  taskText.innerHTML = mode.promptHtml(target);
+  speaker.speak(currentPrompt);
   busy = false;
 }
 
-function centerOf(el) {
-  const r = el.getBoundingClientRect();
-  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-}
+/** The ball arcs into Noodle's mouth while he hops toward it. */
+async function fetchBall(button) {
+  const b = button.getBoundingClientRect();
+  const n = noodle.getBoundingClientRect();
+  const mouth = { x: n.left + n.width * MOUTH.x, y: n.top + n.height * MOUTH.y };
+  const dx = mouth.x - (b.left + b.width / 2);
+  const dy = mouth.y - (b.top + b.height / 2);
+  const scale = (n.width * 0.135) / b.width;
+  const lean = dx > 0 ? -1 : 1;
 
-async function fetchBall(button, item) {
-  const from = centerOf(noodle);
-  const to = centerOf(button);
-  const dx = to.x - from.x;
-  const dy = to.y - from.y - noodle.offsetHeight * 0.25;
-  const face = dx < 0 ? -1 : 1;
-
-  noodle.classList.add('running');
-  const go = noodle.animate(
-    [
-      { transform: 'translate(0,0) scaleX(1)' },
-      { transform: `translate(${dx}px, ${dy}px) scaleX(${face})` },
-    ],
-    { duration: ms(650), easing: 'ease-in', fill: 'forwards' },
-  );
-  await go.finished;
-
+  const flyer = button.querySelector('svg').cloneNode(true);
+  flyer.classList.add('flyer');
+  Object.assign(flyer.style, { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` });
+  document.body.append(flyer);
   button.classList.add('taken');
-  mouthBall.setAttribute('fill', mode.carryColor(item));
-  mouthBall.setAttribute('visibility', 'visible');
 
-  const back = noodle.animate(
+  const hop = noodle.animate(
     [
-      { transform: `translate(${dx}px, ${dy}px) scaleX(${-face})` },
-      { transform: 'translate(0,0) scaleX(1)' },
+      { transform: 'translate(0, 0) rotate(0)' },
+      { transform: `translate(${lean * 6}%, -9%) rotate(${lean * 5}deg)` },
+      { transform: 'translate(0, 0) rotate(0)' },
     ],
-    { duration: ms(650), easing: 'ease-out', fill: 'forwards' },
+    { duration: ms(800), easing: 'ease-in-out' },
   );
-  await back.finished;
-  noodle.classList.remove('running');
-  go.cancel();
-  back.cancel();
+  const fly = flyer.animate(
+    [
+      { transform: 'translate(0, 0) scale(1) rotate(0)' },
+      { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - Math.max(80, Math.abs(dx) * 0.4)}px) scale(${(1 + scale) / 2}) rotate(200deg)` },
+      { transform: `translate(${dx}px, ${dy}px) scale(${scale}) rotate(360deg)` },
+    ],
+    { duration: ms(800), easing: 'ease-in-out', fill: 'forwards' },
+  );
+  await Promise.all([fly.finished, hop.finished]);
+  flyer.remove();
+  mouthBall.setAttribute('visibility', 'visible');
 }
 
 function party(colorHex) {
-  if (fast) return;
+  if (reduced) return;
   const layer = $('party');
-  for (let i = 0; i < 18; i++) {
+  const shapes = ['50%', '4px'];
+  for (let i = 0; i < 24; i++) {
     const bit = document.createElement('span');
     bit.className = 'confetti';
     bit.style.left = `${Math.random() * 100}%`;
-    bit.style.background = i % 2 ? colorHex : '#ffd54f';
-    bit.style.animationDelay = `${Math.random() * 300}ms`;
+    bit.style.background = ['#ffd84d', colorHex, '#86d6cf', '#f4b3c6'][i % 4];
+    bit.style.borderRadius = shapes[i % 2];
+    bit.style.animationDelay = `${Math.random() * 400}ms`;
     layer.append(bit);
-    setTimeout(() => bit.remove(), 1800);
+    setTimeout(() => bit.remove(), 2400);
   }
 }
 
@@ -124,40 +169,51 @@ async function onPick(button, item) {
   if (!result) return;
 
   if (!result.correct) {
-    button.classList.remove('wiggle');
-    void button.offsetWidth;
-    button.classList.add('wiggle');
-    noodle.classList.remove('tilt');
-    void noodle.offsetWidth;
-    noodle.classList.add('tilt');
-    say(mode.retry(result.guessed, result.target));
+    restart(button, 'wiggle');
+    restart(noodle, 'tilt');
+    noodleSays(mode.retry(result.guessed, result.target));
     if (result.showHint) {
-      tray.querySelector(`[data-item="${result.target.id}"]`)?.classList.add('hint');
+      showHand(tray.querySelector(`[data-item="${result.target.id}"]`));
     }
     return;
   }
 
   busy = true;
-  tray.querySelectorAll('.ball').forEach((b) => b.classList.remove('hint'));
-  await fetchBall(button, item);
-  renderBones(result.score);
+  hideHand();
+  mouthBall.setAttribute('fill', mode.carryColor(item));
+  await fetchBall(button);
+  renderProgress(result.score, { celebrate: true });
   noodle.classList.add('happy');
   party(mode.carryColor(item));
-  say(result.milestone ? mode.milestone(result.score) : mode.praise(item));
-  await wait(result.milestone ? 3200 : 2200);
-  noodle.classList.remove('happy');
-  mouthBall.setAttribute('visibility', 'hidden');
-  startRound();
+  // Wait for the whole sentence before offering the next round.
+  await noodleSays(result.milestone ? mode.milestone(result.score) : mode.praise(item));
+  nextBtn.disabled = false;
+  showHand(nextBtn, 'over');
+  if (!testMode) autoNext = setTimeout(startRound, AUTO_NEXT_MS);
 }
+
+nextBtn.addEventListener('click', () => {
+  if (!nextBtn.disabled) startRound();
+});
 
 $('play').addEventListener('click', () => {
   app.dataset.state = 'playing';
-  renderBones(0);
   startRound();
 });
 
 $('replay').addEventListener('click', () => {
-  if (currentPrompt) say(currentPrompt);
+  if (currentPrompt) {
+    bubble.textContent = '';
+    speaker.speak(currentPrompt);
+    restart(taskText, 'pop');
+  }
+});
+
+addEventListener('resize', () => {
+  const owner = hand.dataset.for;
+  if (!owner || hand.hidden) return;
+  const el = owner === 'next' ? nextBtn : tray.querySelector(`[data-item="${owner}"]`);
+  if (el) showHand(el, owner === 'next' ? 'over' : 'below');
 });
 
 fetch('version.json')

@@ -20,6 +20,13 @@ describe('colors mode', () => {
     expect(colorsMode.label(red)).toBe('red ball');
   });
 
+  it('shows the prompt with the color word in its color', () => {
+    const html = colorsMode.promptHtml(COLORS[0]);
+    expect(html).toContain('>Red</span>');
+    expect(html).toContain(COLORS[0].hex);
+    expect(html.replace(/<[^>]+>/g, '').toLowerCase()).toBe(colorsMode.prompt(COLORS[0]).toLowerCase());
+  });
+
   it('names both balls on a wrong try, and stays encouraging', () => {
     const [red, blue] = COLORS;
     const line = colorsMode.retry(blue, red);
