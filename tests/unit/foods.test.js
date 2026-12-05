@@ -19,7 +19,10 @@ describe('kitchen foods', () => {
     expect(foodsMode.prompt(apple)).toBe('Bring me the apple!');
     expect(foodsMode.prompt(apple, 1)).toBe('Can you find the apple?');
     expect(foodsMode.promptHtml(banana)).toContain('Banana');
-    expect(foodsMode.praise(apple, () => 0)).toBe('Yes! The apple! Good job!');
+    expect(foodsMode.praise(apple, () => 0)).toBe("Yes! The apple! That's my favorite food!");
+    for (const food of FOODS.filter((f) => f.id !== 'apple')) {
+      for (const v of [0, 0.5, 0.9999]) expect(foodsMode.praise(food, () => v)).not.toContain('favorite');
+    }
     expect(foodsMode.retry(banana, apple)).toBe("That's the banana. Good try! Can you find the apple?");
     expect(foodsMode.milestone()).toContain('foods');
   });

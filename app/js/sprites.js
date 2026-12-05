@@ -126,7 +126,6 @@ export const HAT_FIT = {
   'hat-party': { w: 0.18, dx: 0.01, dy: 0.09, anchor: 'bottom', tilt: 12 },
   'hat-bow': { w: 0.2, dx: 0, dy: 0.05, anchor: 'center', tilt: 8 },
   'hat-flowers': { w: 0.34, dx: 0.01, dy: 0.12, anchor: 'bottom', tilt: 4 },
-  'hat-sunglasses': { w: 0.22, dx: 0.02, dy: 0.165, anchor: 'center', tilt: 0 },
   'hat-crown': { w: 0.2, dx: 0, dy: 0.09, anchor: 'bottom', tilt: 6 },
   'hat-chef': { w: 0.25, dx: 0, dy: 0.1, anchor: 'bottom', tilt: 6 },
 };

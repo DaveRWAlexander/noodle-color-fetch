@@ -9,7 +9,7 @@ export const NUMBERS = ['One!', 'Two!', 'Three!', 'Four!', 'Five!', 'Six!', 'Sev
 
 export const TRUNK_LINES = {
   full: "My treat jar is full! Let's count the bones!",
-  present: 'Ten bones! A present for you! Tap it to open it!',
+  present: 'A present for you! Tap it to open it!',
   pick: 'Which one do you like?',
   surprise: 'Surprise! A happy spin, just for you!',
   keepGoing: "Let's keep going!",

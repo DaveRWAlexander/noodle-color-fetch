@@ -22,6 +22,12 @@ export const PRAISE = [
   "That's my favorite ball!",
 ];
 
+// Noodle's favorite ball is always the purple one. She only says so about
+// the purple ball; every other find gets one of the other cheers.
+export const FAVORITE_COLOR = 'purple';
+export const FAVORITE_LINE = "That's my favorite ball!";
+export const CHEERS = PRAISE.filter((line) => line !== FAVORITE_LINE);
+
 // Ways Noodle asks for a ball. [before, after] the color word.
 export const PROMPTS = [
   ['Bring me the ', ' ball!'],
@@ -77,7 +83,7 @@ export const colorsMode = {
     return `${before}<span class="word" style="--word:${target.hex}">${capitalize(target.name)}</span>${after}`;
   },
   praise: (target, rng = Math.random) =>
-    `Yes! You brought me the ${target.name} ball! ${pick(PRAISE, rng)}`,
+    `Yes! You brought me the ${target.name} ball! ${target.id === FAVORITE_COLOR ? FAVORITE_LINE : pick(CHEERS, rng)}`,
   retry: (guessed, target) =>
     `Oops! That's the ${guessed.name} ball. Let's try again! Can you find the ${target.name} ball?`,
   milestone: (score) =>

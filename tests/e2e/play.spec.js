@@ -175,14 +175,15 @@ test('the kitchen asks for foods, and Noodle holds the one she fetched', async (
   expect(pose === `noodle-sit-happy-${target}` || held === 1).toBe(true);
 });
 
-test('a full jar opens a present: pick one of the gifts and Noodle wears it', async ({ page }) => {
-  await seed(page, { bones: 9 });
+test('the first jar fills after 5 bones and opens a present; the next jar holds 10', async ({ page }) => {
+  await seed(page, { bones: 4 });
   const target = await start(page);
-  await expect(jar(page)).toHaveAttribute('data-bones', '9');
+  await expect(jar(page)).toHaveAttribute('data-bones', '4');
+  await expect(jar(page)).toHaveAttribute('data-size', '5');
   await item(page, target).click();
 
   await expect(page.locator('#app')).toHaveAttribute('data-state', 'present');
-  await expect(page.locator('#present-bubble')).toHaveText('Ten bones! A present for you! Tap it to open it!');
+  await expect(page.locator('#present-bubble')).toHaveText('A present for you! Tap it to open it!');
   const box = page.getByRole('button', { name: 'Open the present' });
   await expect(box).toBeInViewport({ ratio: 1 });
   await box.click();
@@ -202,6 +203,7 @@ test('a full jar opens a present: pick one of the gifts and Noodle wears it', as
   await page.getByRole('button', { name: 'Keep going' }).click();
   await expect(page.locator('#app')).toHaveAttribute('data-state', 'playing');
   await expect(jar(page)).toHaveAttribute('data-bones', '0');
+  await expect(jar(page)).toHaveAttribute('data-size', '10');
   // The next stop: four balls, and she still wears it.
   await expect(page.locator('#app')).toHaveAttribute('data-stop', '1');
   await expect(page.locator('#tray .ball')).toHaveCount(4);
@@ -213,7 +215,7 @@ test('a full jar opens a present: pick one of the gifts and Noodle wears it', as
 });
 
 test('finishing a place gives its prize, then the map shows three paw prints', async ({ page }) => {
-  await seed(page, { bones: 9, stops: { kitchen: 2 } });
+  await seed(page, { bones: 9, presents: 1, stops: { kitchen: 2 } });
   const target = await start(page, 'kitchen');
   await item(page, target).click();
   await page.getByRole('button', { name: 'Open the present' }).click();

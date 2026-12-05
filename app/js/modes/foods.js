@@ -2,7 +2,11 @@
  * Kitchen: foods by name. "Bring me the banana!" Each food is a painted
  * sticker from the kitchen scene set.
  */
-import { PRAISE } from './colors.js';
+import { PRAISE, CHEERS } from './colors.js';
+
+// Noodle's favorite food is always the apple. She only says so about the apple.
+export const FAVORITE_FOOD = 'apple';
+export const FAVORITE_FOOD_LINE = "That's my favorite food!";
 
 // No grapes or chocolate here: they are bad for real dogs.
 export const FOODS = [
@@ -42,7 +46,8 @@ export const foodsMode = {
     const [before, after] = FOOD_PROMPTS[variant % FOOD_PROMPTS.length];
     return `${before}<span class="word" style="--word:${target.hex}">${capitalize(target.name)}</span>${after}`;
   },
-  praise: (target, rng = Math.random) => `Yes! The ${target.name}! ${pick(PRAISE, rng)}`,
+  praise: (target, rng = Math.random) =>
+    `Yes! The ${target.name}! ${target.id === FAVORITE_FOOD ? FAVORITE_FOOD_LINE : pick(CHEERS, rng)}`,
   retry: (guessed, target) => `That's the ${guessed.name}. Good try! Can you find the ${target.name}?`,
   milestone: () => 'Wow! You found so many foods! Noodle is so happy!',
   art: foodArt,

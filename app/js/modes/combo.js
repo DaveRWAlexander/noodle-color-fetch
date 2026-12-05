@@ -3,7 +3,7 @@
  * share either the color or the shape with the one Noodle wants, so the
  * child has to listen for both words.
  */
-import { COLORS, PRAISE, MAX_COUNTED } from './colors.js';
+import { COLORS, CHEERS, MAX_COUNTED } from './colors.js';
 import { SHAPES, shapeSvg } from './shapes.js';
 import { shuffle } from '../game.js';
 
@@ -57,7 +57,7 @@ export const comboMode = {
     `<span class="word shape-word">${capitalize(target.shape.name)}</span>!`,
   // Praise and retries are said as two recorded lines in a row. Whole
   // sentences would need over a thousand recordings for 35 toys.
-  praise: (target, rng = Math.random) => [`Yes! The ${target.name}!`, pick(PRAISE, rng)],
+  praise: (target, rng = Math.random) => [`Yes! The ${target.name}!`, pick(CHEERS, rng)],
   retry: (guessed, target) => [`That's the ${guessed.name}.`, `Good try! Can you find the ${target.name}?`],
   milestone: (score) =>
     score <= MAX_COUNTED
@@ -69,7 +69,7 @@ export const comboMode = {
 
 /** Every line Noodle can say in this mode, so each can be recorded. */
 export function allLines({ perMilestone = 5 } = {}) {
-  const lines = new Set(PRAISE);
+  const lines = new Set(CHEERS);
   for (const item of COMBOS) {
     lines.add(comboMode.prompt(item));
     lines.add(comboMode.praise(item, () => 0)[0]);

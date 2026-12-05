@@ -51,7 +51,6 @@ export const GIFTS = [
   hat('party', 'party hat'),
   hat('bow', 'pink bow'),
   hat('flowers', 'flower crown'),
-  hat('sunglasses', 'pair of sunglasses'),
   hat('crown', 'crown'),
   hat('chef', 'chef hat'),
 ];

@@ -6,11 +6,11 @@ import { createNarrator } from './narrator.js';
 import { loadClips } from './voice.js';
 import { noodleHtml, handSvg, nextArrowSvg } from './noodle.js';
 import { POSE, MOUTH, HAT_FIT, spriteUrl, collarUrl, baseSprite, fetchSprite, collarPaint, giftPicture, hatPlacement } from './sprites.js';
-import { jarSvg, jarShineSvg, presentSvg, closetSvg, pawSvg, BONE_SPOTS } from './drawings.js';
+import { jarSvg, jarShineSvg, presentSvg, closetSvg, pawSvg, boneLayout, JAR_INSIDE } from './drawings.js';
 import { PLACES, STOPS_PER_PLACE, MAP_LINES, placeById, prizeLine } from './places.js';
 import { GIFTS, giftById } from './gifts.js';
 import {
-  JAR_SIZE,
+  jarSize,
   addBone,
   currentStop,
   stopsDone,
@@ -209,26 +209,41 @@ function hideHand() {
 }
 
 // ---------- Treat jar ----------
-jar.innerHTML = `${jarSvg()}<span class="bones">${BONE_SPOTS.map(
-  ([x, y, r], i) =>
-    `<img class="bone" data-i="${i}" src="assets/scenes/items/food-bone.webp" alt="" draggable="false" style="left:${x}%;top:${y}%;--r:${r}deg">`,
-).join('')}</span>${jarShineSvg()}`;
-const bones = [...jar.querySelectorAll('.bone')];
+let bones = [];
+let jarBuiltFor = 0;
+
+/** Draws the jar for its current size: 5 big bones for the first present, then 10. */
+function buildJar(size) {
+  const { width, spots } = boneLayout(size);
+  jar.innerHTML = `${jarSvg()}<span class="jar-fill" style="bottom:${JAR_INSIDE.bottom}%"></span><span class="bones">${spots
+    .map(
+      ([x, y, r], i) =>
+        `<img class="bone" data-i="${i}" src="assets/scenes/items/food-bone.webp" alt="" draggable="false" style="left:${x}%;top:${y}%;width:${width}%;--r:${r}deg">`,
+    )
+    .join('')}</span>${jarShineSvg()}`;
+  bones = [...jar.querySelectorAll('.bone')];
+  jarBuiltFor = size;
+}
 
 function renderJar({ drop = false } = {}) {
-  const n = save.bones;
+  const size = jarSize(save);
+  if (size !== jarBuiltFor) buildJar(size);
+  const n = Math.min(save.bones, size);
   bones.forEach((bone, i) => bone.classList.toggle('in', i < n));
   if (drop && n > 0) restart(bones[n - 1], 'drop');
+  // The treats rise with every bone, so progress is easy to see.
+  jar.querySelector('.jar-fill').style.height = `${(JAR_INSIDE.height * n) / size}%`;
   jar.dataset.bones = String(n);
-  jar.setAttribute('aria-label', `Bones in the treat jar: ${n}`);
-  jar.classList.toggle('full', n >= JAR_SIZE);
+  jar.dataset.size = String(size);
+  jar.setAttribute('aria-label', `Bones in the treat jar: ${n} of ${size}`);
+  jar.classList.toggle('full', n >= size);
 }
 
 /** A bone hops from Noodle into the jar. */
 async function boneToJar() {
   if (reduced) return;
   const from = noodle.getBoundingClientRect();
-  const to = bones[Math.min(save.bones, JAR_SIZE - 1)].getBoundingClientRect();
+  const to = bones[Math.min(save.bones, bones.length - 1)].getBoundingClientRect();
   const bone = document.createElement('img');
   bone.src = 'assets/scenes/items/food-bone.webp';
   bone.className = 'flyer flying-bone';
@@ -437,7 +452,7 @@ async function countBones(thisRound) {
   setPose('main', POSE.count);
   jar.classList.add('counting');
   await sayBriefly(TRUNK_LINES.full, 'main', 3000);
-  for (let i = 0; i < JAR_SIZE; i++) {
+  for (let i = 0; i < bones.length; i++) {
     if (thisRound !== roundId) return;
     restart(bones[i], 'count');
     FIGURES.main.bubble.textContent = NUMBERS[i];
