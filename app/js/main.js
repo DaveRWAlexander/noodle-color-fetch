@@ -212,6 +212,7 @@ function hideHand() {
 
 // ---------- Treat jar ----------
 let bones = [];
+let boneNums = [];
 let jarBuiltFor = 0;
 
 /** Draws the jar for its current size: 5 big bones for the first present, then 10. */
@@ -222,8 +223,11 @@ function buildJar(size) {
       ([x, y, r], i) =>
         `<img class="bone" data-i="${i}" src="assets/scenes/items/food-bone.webp" alt="" draggable="false" style="left:${x}%;top:${y}%;width:${width}%;--r:${r}deg">`,
     )
-    .join('')}</span>${jarShineSvg()}`;
+    .join('')}</span>${jarShineSvg()}<span class="bone-nums" data-size="${size}" aria-hidden="true">${spots
+    .map(([x, y], i) => `<span class="bone-num" style="left:${x}%;top:${y}%">${i + 1}</span>`)
+    .join('')}</span>`;
   bones = [...jar.querySelectorAll('.bone')];
+  boneNums = [...jar.querySelectorAll('.bone-num')];
   jarBuiltFor = size;
 }
 
@@ -232,6 +236,7 @@ function renderJar({ drop = false } = {}) {
   if (size !== jarBuiltFor) buildJar(size);
   const n = Math.min(save.bones, size);
   bones.forEach((bone, i) => bone.classList.toggle('in', i < n));
+  boneNums.forEach((num) => num.classList.remove('shown'));
   if (drop && n > 0) restart(bones[n - 1], 'drop');
   // The treats rise with every bone, so progress is easy to see.
   jar.querySelector('.jar-fill').style.height = `${(JAR_INSIDE.height * n) / size}%`;
@@ -284,6 +289,7 @@ function startRound() {
   wakeQuietly();
   setPose('main', POSE.sit);
   FIGURES.main.bubble.textContent = '';
+  delete jar.dataset.counted;
   renderJar();
 
   const { choices, target } = game.nextRound();
@@ -538,6 +544,9 @@ async function countBones(thisRound) {
   for (let i = 0; i < bones.length; i++) {
     if (thisRound !== roundId) return;
     restart(bones[i], 'count');
+    // The number pops up over the bone as she says it, and stays.
+    boneNums[i].classList.add('shown');
+    jar.dataset.counted = String(i + 1);
     FIGURES.main.bubble.textContent = NUMBERS[i];
     await Promise.all([Promise.race([say(NUMBERS[i]), sleep(ms(1000))]), sleep(ms(550))]);
   }

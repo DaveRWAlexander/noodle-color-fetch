@@ -15,7 +15,7 @@ The child taps the right thing, it bounces into Noodle's mouth while she hops, a
 ## Noodle's Treasure Trunk
 
 - **Treat jar.** Every find drops one bone in Noodle's treat jar, the same bone whether or not the hint was needed. Nothing is ever taken away. Noodle's favorite ball is always the purple one, and her favorite food is the apple.
-- **Presents.** The first jar fills after 5 bones, so the first present comes quickly; every jar after that holds 10. The honey level rises with each bone, and a full jar glows. Noodle counts them out loud, a present bounces in, and the child opens it and picks one of three gifts. Noodle puts it on straight away.
+- **Presents.** The first jar fills after 5 bones, so the first present comes quickly; every jar after that holds 10. The honey level rises with each bone, and a full jar glows. Noodle counts them out loud and each number pops up over its bone, then a present bounces in, and the child opens it and picks one of three gifts. Noodle puts it on straight away.
 - **Paw prints.** Each place has three stops (paw prints) that get a little harder. One full jar finishes a stop. Finishing all three earns that place's special prize.
 - **Closet.** The wardrobe button on the map shows every gift. Tap to put one on, tap again to take it off. Noodle wears her collar and toy in every game.
 - **Map.** All three places are open from the start, and the hand points to the one with the fewest paw prints. (The proposal also allows opening places in order; open-from-the-start is the gentler default.)
@@ -23,7 +23,7 @@ The child taps the right thing, it bounces into Noodle's mouth while she hops, a
 - **Grown-up corner.** Press and hold the version number in the bottom corner for 3 seconds to start over.
 - **Noodle is alive.** She runs in when a place starts, play bows if nobody taps for a while, then gets sleepy and curls up for a nap; any tap wakes her. Tap her for a trick (wink, roll over, wiggle). After a miss she tilts her head, then gives an encouraging look. Her size and footing are tuned per scene (`--dog` and `--dog-wide-drop` in `app/styles.css`). The painted poses holding a red ball are left unused, since her favorite ball is purple.
 
-Gifts are 6 collars (painted onto her collar layer in code), 5 painted hats (party hat, pink bow, flower crown, crown, chef hat; placed on her head with each sprite's headTop anchor, see `HAT_FIT` in `app/js/sprites.js`) and 8 toys. The place prizes are the flower crown, the crown and the chef hat. (The sunglasses were dropped: they never sat right over her eyes. A save that owned them just loses them quietly.)
+Gifts are 5 collars (painted onto her collar layer in code), 5 painted hats (party hat, pink bow, flower crown, crown, chef hat; placed on her head with each sprite's headTop anchor, see `HAT_FIT` in `app/js/sprites.js`) and 8 toys. The place prizes are the flower crown, the crown and the chef hat. (The sunglasses were dropped: they never sat right over her eyes. A save that owned them just loses them quietly. The blue collar is also out for now.)
 
 ## How it plays
 

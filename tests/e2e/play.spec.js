@@ -183,6 +183,8 @@ test('the first jar fills after 5 bones and opens a present; the next jar holds 
   await item(page, target).click();
 
   await expect(page.locator('#app')).toHaveAttribute('data-state', 'present');
+  // She counted every bone, and each one shows its number.
+  await expect(jar(page)).toHaveAttribute('data-counted', '5');
   await expect(page.locator('#present-bubble')).toHaveText('A present for you! Tap it to open it!');
   const box = page.getByRole('button', { name: 'Open the present' });
   await expect(box).toBeInViewport({ ratio: 1 });
@@ -204,6 +206,8 @@ test('the first jar fills after 5 bones and opens a present; the next jar holds 
   await expect(page.locator('#app')).toHaveAttribute('data-state', 'playing');
   await expect(jar(page)).toHaveAttribute('data-bones', '0');
   await expect(jar(page)).toHaveAttribute('data-size', '10');
+  await expect(jar(page)).not.toHaveAttribute('data-counted', /.*/);
+  await expect(page.locator('#jar .bone-num.shown')).toHaveCount(0);
   // The next stop: four balls, and she still wears it.
   await expect(page.locator('#app')).toHaveAttribute('data-stop', '1');
   await expect(page.locator('#tray .ball')).toHaveCount(4);
@@ -233,7 +237,7 @@ test('finishing a place gives its prize, then the map shows three paw prints', a
 });
 
 test('the closet shows every gift, and tapping one puts it on or takes it off', async ({ page }) => {
-  await seed(page, { gifts: ['collar-blue', 'toy-duck', 'hat-crown'], wearing: { collar: 'collar-blue', hat: 'hat-crown' } });
+  await seed(page, { gifts: ['collar-pink', 'toy-duck', 'hat-crown'], wearing: { collar: 'collar-pink', hat: 'hat-crown' } });
   await page.goto('/?fast');
   await page.getByRole('button', { name: 'Play' }).click();
   await page.getByRole('button', { name: 'Dress up Noodle' }).click();
@@ -244,7 +248,7 @@ test('the closet shows every gift, and tapping one puts it on or takes it off', 
   await expect(page.locator('#closet-noodle .worn-hat')).toBeVisible();
   await expect(page.locator('#closet-noodle .worn-hat')).toHaveAttribute('data-hat', 'hat-crown');
 
-  const collar = page.getByRole('button', { name: 'blue collar' });
+  const collar = page.getByRole('button', { name: 'pink collar' });
   await expect(collar).toHaveAttribute('aria-pressed', 'true');
   await collar.click();
   await expect(page.locator('#closet-bubble')).toHaveText('Okay! Off it comes!');
