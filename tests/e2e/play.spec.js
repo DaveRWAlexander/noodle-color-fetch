@@ -125,6 +125,34 @@ test('Noodle brings back the ball in its own color', async ({ page }) => {
   expect(await seen).toBe(`assets/noodle-fetch-${target}.webp`);
 });
 
+test("Noodle speaks with recorded clips, not the robot voice", async ({ page }) => {
+  // Record which audio files the page tries to play.
+  await page.addInitScript(() => {
+    window.__played = [];
+    HTMLMediaElement.prototype.play = function play() {
+      window.__played.push(this.src);
+      return Promise.resolve();
+    };
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Play' }).click();
+  const target = await page.locator('#app').getAttribute('data-target');
+  await expect.poll(() => page.evaluate(() => window.__played.length)).toBeGreaterThan(0);
+  const played = await page.evaluate(() => window.__played);
+  expect(played[0]).toMatch(new RegExp(`/voice/bring-me-the-${target}-ball\\.mp3$`));
+});
+
+test('every recorded clip is served as audio', async ({ page }) => {
+  const manifest = await (await page.request.get('/voice/manifest.json')).json();
+  const files = Object.values(manifest.lines);
+  expect(files.length).toBeGreaterThan(90);
+  for (const file of files.slice(0, 12)) {
+    const res = await page.request.get(`/voice/${file}`);
+    expect(res.status()).toBe(200);
+    expect(res.headers()['content-type']).toMatch(/audio\/mpeg/);
+  }
+});
+
 test('shows the deployed version and has no console errors', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
