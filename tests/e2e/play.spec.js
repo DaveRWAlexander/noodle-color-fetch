@@ -52,7 +52,7 @@ test('the right ball is fetched, fills the star bar, and Next starts a new round
   await findIt(page, target);
   await expect(page.locator('#bubble')).toContainText(`Yes! The ${target} ball!`);
   await expect(score(page)).toHaveAttribute('data-score', '1');
-  await expect(page.locator('#bar-fill')).toHaveAttribute('style', /width: 20%/);
+  await expect(page.locator('#bar-fill')).toHaveAttribute('data-fill', '0.2');
   await expect(page.locator('#noodle-img')).toHaveAttribute('data-pose', 'happy');
   await expect(page.locator('#hand')).toBeVisible();
 
@@ -101,6 +101,39 @@ test('five balls earn a star, then there are four to choose from', async ({ page
     const box = await b.boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(88);
   }
+});
+
+/** How much of the bar's track, from the star's edge to the end, looks filled (0 to 1). */
+const visibleFill = (page) => page.evaluate(() => {
+  const box = (sel) => document.querySelector(sel).getBoundingClientRect();
+  const star = box('#star');
+  const bar = box('.bar');
+  const fill = box('#bar-fill');
+  const inner = getComputedStyle(document.querySelector('.bar'));
+  const trackEnd = bar.right - parseFloat(inner.borderRightWidth) - parseFloat(inner.paddingRight);
+  if (fill.width === 0) return 0;
+  return (Math.min(fill.right, trackEnd) - star.right) / (trackEnd - star.right);
+});
+
+test('the star bar visibly fills one fifth per ball, right out of the star', async ({ page }) => {
+  let target = await start(page);
+  expect(await visibleFill(page)).toBe(0);
+  for (let i = 1; i <= 5; i++) {
+    await findIt(page, target);
+    await expect.poll(() => visibleFill(page)).toBeCloseTo(i / 5, 1);
+    // No empty gap between the star and the fill.
+    const [fillLeft, starRight] = await page.evaluate(() => [
+      document.getElementById('bar-fill').getBoundingClientRect().left,
+      document.getElementById('star').getBoundingClientRect().right,
+    ]);
+    expect(fillLeft).toBeLessThan(starRight);
+    await next(page).click();
+    await expect(page.locator('#app')).not.toHaveAttribute('data-target', target);
+    target = await page.locator('#app').getAttribute('data-target');
+  }
+  // A new star starts with an empty bar.
+  await expect.poll(() => visibleFill(page)).toBe(0);
+  await expect(page.locator('#star-count')).toHaveText('1');
 });
 
 test('the replay button clears the bubble and keeps the task', async ({ page }) => {

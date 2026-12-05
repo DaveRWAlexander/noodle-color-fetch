@@ -5,6 +5,7 @@ import { createNarrator } from './narrator.js';
 import { loadClips } from './voice.js';
 import { noodleHtml, starSvg, handSvg, nextArrowSvg, MOUTH, allPoseUrls, poseUrl } from './noodle.js';
 import { roomSvg } from './room.js';
+import { progressFor } from './progress.js';
 
 const params = new URLSearchParams(location.search);
 // ?fast is for automated tests: no speech, no waiting, no auto-advance.
@@ -86,10 +87,10 @@ function hideHand() {
 }
 
 function renderProgress(score, { celebrate = false } = {}) {
-  const inSet = score % PER_STAR;
-  const full = celebrate && score > 0 && inSet === 0;
-  $('bar-fill').style.width = `${full ? 100 : (inSet / PER_STAR) * 100}%`;
-  const stars = Math.floor(score / PER_STAR);
+  const { fill, stars, full } = progressFor(score, PER_STAR, { celebrate });
+  const barFill = $('bar-fill');
+  barFill.style.setProperty('--fill', String(fill));
+  barFill.dataset.fill = String(fill);
   const count = $('star-count');
   count.hidden = stars === 0;
   count.textContent = String(stars);
