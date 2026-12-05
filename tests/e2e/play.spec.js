@@ -171,7 +171,7 @@ test("Noodle speaks with recorded clips, not the robot voice", async ({ page }) 
   await page.goto('/');
   await page.getByRole('button', { name: 'Play' }).click();
   await expect.poll(() => page.evaluate(() => window.__played.length)).toBeGreaterThan(0);
-  expect((await page.evaluate(() => window.__played))[0]).toMatch(/\/voice\/what-should-we-play\.mp3$/);
+  expect((await page.evaluate(() => window.__played))[0]).toMatch(/\/voice\/woof-woof-what-should-we-play\.mp3$/);
 
   await page.getByRole('button', { name: 'Colors', exact: true }).click();
   const target = await page.locator('#app').getAttribute('data-target');
@@ -208,7 +208,7 @@ test('Play opens a menu of three big picture buttons', async ({ page }) => {
   await page.goto('/?fast');
   await page.getByRole('button', { name: 'Play' }).click();
   await expect(page.locator('#app')).toHaveAttribute('data-state', 'menu');
-  await expect(page.locator('#menu-bubble')).toHaveText('What should we play?');
+  await expect(page.locator('#menu-bubble')).toHaveText('Woof woof! What should we play?');
   for (const name of ['Colors', 'Shapes', 'Colors and shapes']) {
     const card = page.getByRole('button', { name, exact: true });
     await expect(card).toBeInViewport({ ratio: 1 });

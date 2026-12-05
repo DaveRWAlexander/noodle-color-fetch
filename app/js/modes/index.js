@@ -16,7 +16,7 @@ export const modeById = (id) => MODES.find((mode) => mode.id === id) ?? colorsMo
 
 /** What Noodle says on the menu. Each card pops while its name is said. */
 export const MENU_LINES = {
-  question: 'What should we play?',
+  question: 'Woof woof! What should we play?',
   colors: 'Colors?',
   shapes: 'Shapes?',
   combo: 'Or colors and shapes?',
