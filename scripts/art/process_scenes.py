@@ -107,6 +107,7 @@ def main():
         cut_out(Image.open(f)).save(dest, 'WEBP', quality=88, method=6)
         manifest['items'].setdefault(set_name, {})[item] = f'assets/scenes/items/{dest.name}'
         print(f'items/{dest.name}: {dest.stat().st_size // 1024} KB')
+    manifest['scenes'] = {k: manifest['scenes'][k] for k in SCENES if k in manifest['scenes']}
     (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
 
 

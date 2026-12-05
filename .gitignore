@@ -4,3 +4,5 @@ coverage/
 playwright-report/
 test-results/
 .voice-cache/
+art/scenes/raw/
+.env

@@ -1,0 +1,118 @@
+{
+  "layout": {
+    "wide": {
+      "title": [
+        0.0,
+        0.0,
+        1.0,
+        0.2
+      ],
+      "noodle": [
+        0.2,
+        0.3,
+        0.5,
+        0.9
+      ],
+      "items": [
+        0.52,
+        0.4,
+        0.9,
+        0.78
+      ],
+      "bar": [
+        0.0,
+        0.88,
+        1.0,
+        1.0
+      ]
+    },
+    "tall": {
+      "title": [
+        0.0,
+        0.0,
+        1.0,
+        0.22
+      ],
+      "noodle": [
+        0.2,
+        0.28,
+        0.8,
+        0.68
+      ],
+      "items": [
+        0.05,
+        0.7,
+        0.95,
+        0.88
+      ],
+      "bar": [
+        0.0,
+        0.9,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "scenes": {
+    "backyard": {
+      "name": "Sunny backyard",
+      "items": "balls",
+      "tall": "assets/scenes/backyard-tall.webp",
+      "wide": "assets/scenes/backyard-wide.webp"
+    },
+    "playroom": {
+      "name": "Cosy playroom",
+      "items": "toys",
+      "tall": "assets/scenes/playroom-tall.webp",
+      "wide": "assets/scenes/playroom-wide.webp"
+    },
+    "toyroom": {
+      "name": "Toy room",
+      "items": "toys",
+      "tall": "assets/scenes/toyroom-tall.webp",
+      "wide": "assets/scenes/toyroom-wide.webp"
+    },
+    "kitchen": {
+      "name": "Family kitchen",
+      "items": "food",
+      "tall": "assets/scenes/kitchen-tall.webp",
+      "wide": "assets/scenes/kitchen-wide.webp"
+    },
+    "bathtime": {
+      "name": "Bath time",
+      "items": "bath",
+      "tall": "assets/scenes/bathtime-tall.webp",
+      "wide": "assets/scenes/bathtime-wide.webp"
+    },
+    "park": {
+      "name": "Park picnic",
+      "items": "park",
+      "tall": "assets/scenes/park-tall.webp",
+      "wide": "assets/scenes/park-wide.webp"
+    },
+    "bedroom": {
+      "name": "Bedtime",
+      "items": "toys",
+      "tall": "assets/scenes/bedroom-tall.webp",
+      "wide": "assets/scenes/bedroom-wide.webp"
+    }
+  },
+  "items": {
+    "balls": {
+      "blue": "assets/scenes/items/balls-blue.webp",
+      "green": "assets/scenes/items/balls-green.webp",
+      "orange": "assets/scenes/items/balls-orange.webp",
+      "pink": "assets/scenes/items/balls-pink.webp",
+      "purple": "assets/scenes/items/balls-purple.webp",
+      "red": "assets/scenes/items/balls-red.webp",
+      "yellow": "assets/scenes/items/balls-yellow.webp"
+    },
+    "bath": {
+      "blue": "assets/scenes/items/bath-blue.webp",
+      "green": "assets/scenes/items/bath-green.webp",
+      "orange": "assets/scenes/items/bath-orange.webp",
+      "red": "assets/scenes/items/bath-red.webp",
+      "yellow": "assets/scenes/items/bath-yellow.webp"
+    }
+  }
+}
