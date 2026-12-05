@@ -51,11 +51,15 @@ export function createGame(mode, options = {}) {
     // Never ask for the same thing twice in a row.
     const pool = mode.items.filter((item) => item.id !== lastTargetId);
     target = pickDistinct(pool, 1, rng)[0];
-    const others = pickDistinct(
-      mode.items.filter((item) => item.id !== target.id),
-      choiceCount() - 1,
-      rng,
-    );
+    // A mode may choose its own look-alikes (combo mode offers toys that
+    // share a color or a shape with the target, so both words matter).
+    const others = mode.pickOthers
+      ? mode.pickOthers(target, choiceCount() - 1, rng)
+      : pickDistinct(
+          mode.items.filter((item) => item.id !== target.id),
+          choiceCount() - 1,
+          rng,
+        );
     choices = shuffle([target, ...others], rng);
     lastTargetId = target.id;
     return { round, choices: [...choices], target };

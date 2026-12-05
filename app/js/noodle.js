@@ -17,6 +17,10 @@ export const NOODLE = { src: POSES.sit, width: 570, height: 867 };
 // thrown ball flies here, then the picture swaps to the fetch pose.
 export const MOUTH = { x: 0.869, y: 0.366, size: 0.24 };
 
+// Where Noodle holds a toy that has no painted fetch picture (shapes), in
+// the happy pose, as fractions of the picture.
+export const HOLD = { x: 0.81, y: 0.35, size: 0.24 };
+
 /** Every picture the game may show, so they can be loaded up front. */
 export function allPoseUrls(colorIds) {
   return [POSES.sit, POSES.happy, POSES.tilt, ...colorIds.map((c) => POSES.fetch(c))];

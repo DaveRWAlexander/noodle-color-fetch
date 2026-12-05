@@ -113,4 +113,12 @@ describe('createNarrator', () => {
     narrator.preload(fetch);
     expect(fetch).toHaveBeenCalledTimes(2);
   });
+
+  it('can preload just the lines of one game', () => {
+    const fetch = vi.fn(() => Promise.resolve());
+    const narrator = createNarrator({ speaker: fakeSpeaker(), clips: new Map([['a', 'x.mp3'], ['b', 'y.mp3']]) });
+    narrator.preload(fetch, ['b', 'missing']);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledWith('y.mp3');
+  });
 });

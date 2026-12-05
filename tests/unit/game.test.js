@@ -118,4 +118,21 @@ describe('createGame', () => {
     const game = createGame(tiny, { startChoices: 3 });
     expect(game.nextRound().choices).toHaveLength(2);
   });
+
+  it('lets a mode choose the other choices', () => {
+    const items = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
+    const calls = [];
+    const mode = {
+      items,
+      pickOthers: (target, count) => {
+        calls.push(count);
+        return items.filter((i) => i.id !== target.id).slice(0, count);
+      },
+    };
+    const game = createGame(mode, { rng: seeded(6) });
+    const { choices, target } = game.nextRound();
+    expect(calls).toEqual([2]);
+    expect(choices).toHaveLength(3);
+    expect(choices).toContain(target);
+  });
 });
