@@ -29,16 +29,16 @@ async function start(page, place = 'backyard') {
 
 const item = (page, id) => page.locator(`#tray [data-item="${id}"]`);
 const jar = (page) => page.locator('#jar');
-const next = (page) => page.getByRole('button', { name: 'Next' });
 const noodleImg = (page) => page.locator('#noodle-img');
 
 async function findIt(page, target) {
   await item(page, target).click();
-  await expect(next(page)).toBeEnabled();
+  await expect(page.locator('#app')).toHaveAttribute('data-found', target);
 }
 
+// No Next button: the next ask comes by itself after a find.
 async function nextRound(page, target) {
-  await next(page).click();
+  await expect(page.locator('#app')).not.toHaveAttribute('data-found', /.*/, { timeout: 5000 });
   await expect(page.locator('#app')).not.toHaveAttribute('data-target', target);
   return page.locator('#app').getAttribute('data-target');
 }
@@ -80,7 +80,7 @@ test('the backyard asks for a color that is one of the balls on screen', async (
   await expect(page.locator('#tray .ball')).toHaveCount(3);
   await expect(page.locator('#task-text')).toHaveText(new RegExp(`^(Bring me|Can you find|Where's) the ${target} ball`, 'i'));
   await expect(item(page, target)).toBeVisible();
-  await expect(next(page)).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Next' })).toHaveCount(0);
   for (const b of await page.locator('#tray .ball').all()) {
     const box = await b.boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(88);
@@ -89,18 +89,16 @@ test('the backyard asks for a color that is one of the balls on screen', async (
   }
 });
 
-test('a find puts Noodle holding the ball, drops a bone in the jar, and Next starts a new round', async ({ page }) => {
+test('a find puts Noodle holding the ball, drops a bone in the jar, and the next ask comes by itself', async ({ page }) => {
   const target = await start(page);
   await findIt(page, target);
   await expect(page.locator('#bubble')).toContainText(`Yes! You brought me the ${target} ball!`);
   await expect(jar(page)).toHaveAttribute('data-bones', '1');
   await expect(jar(page).locator('.bone.in')).toHaveCount(1);
-  await expect(page.locator('#hand')).toBeVisible();
 
   const second = await nextRound(page, target);
   await expect(page.locator('#task-text')).toHaveText(/^(Bring me|Can you find|Where's) the \w+ ball/i);
   await expect(noodleImg(page)).toHaveAttribute('data-pose', 'noodle-sit-happy');
-  await expect(next(page)).toBeDisabled();
   await findIt(page, second);
   await expect(jar(page)).toHaveAttribute('data-bones', '2');
   // The bones are kept for next time.
