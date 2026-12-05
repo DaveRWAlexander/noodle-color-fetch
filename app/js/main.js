@@ -5,7 +5,7 @@ import { createSpeaker } from './speech.js';
 import { createNarrator } from './narrator.js';
 import { loadClips } from './voice.js';
 import { noodleHtml, handSvg, nextArrowSvg } from './noodle.js';
-import { POSE, MOUTH, HAT_FIT, spriteUrl, collarUrl, baseSprite, fetchSprite, collarPaint, giftPicture, hatPlacement } from './sprites.js';
+import { POSE, TAP_POSES, nextTapPose, idleTimes, MOUTH, HAT_FIT, spriteUrl, collarUrl, baseSprite, fetchSprite, collarPaint, giftPicture, hatPlacement } from './sprites.js';
 import { jarSvg, jarShineSvg, presentSvg, closetSvg, pawSvg, boneLayout, JAR_INSIDE } from './drawings.js';
 import { PLACES, STOPS_PER_PLACE, MAP_LINES, placeById, prizeLine } from './places.js';
 import { GIFTS, giftById } from './gifts.js';
@@ -29,6 +29,8 @@ const testMode = params.has('fast');
 const reduced = testMode || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ms = (value) => (reduced ? 1 : value);
 const AUTO_NEXT_MS = 6000;
+// ?idle makes her nap quickly, so tests can see it. Otherwise tests never nap.
+const IDLE = params.has('idle') ? idleTimes(0.02) : testMode ? null : idleTimes();
 const sleep = (t) => new Promise((resolve) => setTimeout(resolve, t));
 
 const speaker = createSpeaker(); // browser voice, for lines not recorded yet
@@ -279,6 +281,7 @@ function startRound() {
   noodle.querySelector('.held')?.remove();
   nextBtn.disabled = true;
   noodle.classList.remove('happy');
+  wakeQuietly();
   setPose('main', POSE.sit);
   FIGURES.main.bubble.textContent = '';
   renderJar();
@@ -308,6 +311,79 @@ function startRound() {
   taskText.innerHTML = mode.promptHtml(target, variant);
   say(currentPrompt);
   busy = false;
+  startIdle();
+}
+
+// ---------- Noodle's moods while she waits ----------
+let idleTimers = [];
+let sleeping = false;
+let lastTap = null;
+let wokeAt = 0;
+function clearIdle() {
+  idleTimers.forEach(clearTimeout);
+  idleTimers = [];
+}
+/** Waiting too long? She play bows, then gets sleepy, then curls up for a nap. */
+function startIdle() {
+  clearIdle();
+  if (!IDLE) return;
+  const later = (t, fn) =>
+    idleTimers.push(setTimeout(() => app.dataset.state === 'playing' && !busy && fn(), t));
+  later(IDLE.bow, () => {
+    setPose('main', POSE.bow);
+    restart(noodle, 'bounce');
+    poseTimer = setTimeout(() => setPose('main', POSE.sit), IDLE.bow / 4);
+  });
+  later(IDLE.sleepy, () => setPose('main', POSE.sleepy));
+  later(IDLE.sleep, () => {
+    setPose('main', POSE.sleep);
+    sleeping = true;
+    noodle.classList.add('asleep');
+  });
+}
+function wakeQuietly() {
+  sleeping = false;
+  noodle.classList.remove('asleep');
+}
+/** Any tap wakes her up with a surprised little jump, and she asks again. */
+function wakeUp(event) {
+  if (!sleeping || app.dataset.state !== 'playing') return;
+  wakeQuietly();
+  wokeAt = Date.now();
+  setPose('main', POSE.surprised);
+  restart(noodle, 'bounce');
+  poseTimer = setTimeout(() => setPose('main', POSE.sit), ms(900));
+  if (!event.target.closest('button')) say(currentPrompt);
+  startIdle();
+}
+app.addEventListener('pointerdown', wakeUp, true);
+
+/** Tap Noodle while she waits: she winks, rolls over or wiggles, then sits again. */
+noodle.addEventListener('click', () => {
+  if (app.dataset.state !== 'playing' || busy || sleeping || Date.now() - wokeAt < 400) return;
+  lastTap = nextTapPose(lastTap);
+  setPose('main', lastTap);
+  restart(noodle, 'bounce');
+  poseTimer = setTimeout(() => setPose('main', POSE.sit), testMode ? 50 : 1600);
+  startIdle();
+});
+
+/** She runs in from the side when a place starts. */
+function runIn() {
+  if (reduced) return;
+  setPose('main', POSE.run);
+  noodle
+    .animate([{ transform: 'translateX(-75vw)' }, { transform: 'translateX(0)' }], {
+      duration: 1100,
+      easing: 'cubic-bezier(.2, .7, .3, 1)',
+    })
+    .finished.then(() => {
+      if (noodleImg.dataset.pose === POSE.run) {
+        setPose('main', POSE.sit);
+        restart(noodle, 'bounce');
+      }
+    })
+    .catch(() => {});
 }
 
 /** Where the picture actually sits inside its box (it is scaled to fit, feet at the bottom). */
@@ -404,8 +480,13 @@ async function onPick(button, item, paint) {
   if (!result.correct) {
     restart(button, 'wiggle');
     restart(noodle, 'tilt');
+    // A puzzled tilt, then a kind, encouraging look: try again!
     setPose('main', POSE.tilt);
-    poseTimer = setTimeout(() => setPose('main', POSE.sit), testMode ? 50 : 2200);
+    poseTimer = setTimeout(() => {
+      setPose('main', POSE.encourage);
+      poseTimer = setTimeout(() => setPose('main', POSE.sit), testMode ? 50 : 2600);
+    }, testMode ? 50 : 1100);
+    startIdle();
     noodleSays(mode.retry(result.guessed, result.target));
     if (result.showHint) {
       showHand(tray.querySelector(`[data-item="${result.target.id}"]`));
@@ -414,6 +495,8 @@ async function onPick(button, item, paint) {
   }
 
   busy = true;
+  clearIdle();
+  wakeQuietly();
   hideHand();
   const thisRound = roundId;
   await fetchToy(button, item, paint);
@@ -611,6 +694,7 @@ function startStop() {
   app.dataset.stop = String(currentStop(save, place.id));
   app.dataset.state = 'playing';
   startRound();
+  runIn();
 }
 
 async function choosePlace(id) {
@@ -677,7 +761,7 @@ function renderWardrobe() {
       persist();
       dress();
       renderWardrobe();
-      setPose('closet', wasOn ? POSE.sit : POSE.proud);
+      setPose('closet', wasOn ? POSE.smile : POSE.proud);
       noodleSays(wasOn ? TRUNK_LINES.takeOff : gift.happy, 'closet');
     });
     wardrobe.append(card);
@@ -715,7 +799,17 @@ $('play').addEventListener('click', async () => {
 $('home').addEventListener('click', showMap);
 
 $('map-noodle').addEventListener('click', () => {
-  if (app.dataset.state === 'map') noodleSays(MAP_LINES.question, 'map');
+  if (app.dataset.state !== 'map') return;
+  setPose('map', POSE.wink);
+  setTimeout(() => app.dataset.state === 'map' && setPose('map', POSE.map), testMode ? 50 : 1400);
+  noodleSays(MAP_LINES.question, 'map');
+});
+
+// On the start screen she says hello with a play bow now and then.
+$('start-noodle').addEventListener('click', () => {
+  setPose('start', POSE.bow);
+  restart($('start-noodle'), 'bounce');
+  setTimeout(() => setPose('start', POSE.sit), testMode ? 50 : 1400);
 });
 
 $('replay').addEventListener('click', () => {
