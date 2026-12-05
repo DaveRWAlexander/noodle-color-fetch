@@ -4,24 +4,33 @@
  * and Next arrow.
  */
 
-export const NOODLE = {
-  src: 'assets/noodle-sit.webp',
-  width: 570,
-  height: 867,
-  // Where a fetched ball sits in his mouth, as fractions of the picture.
-  mouth: { x: 446 / 570, y: 272 / 867, size: 86 / 570 },
+export const POSES = {
+  sit: 'assets/noodle-sit.webp',
+  happy: 'assets/noodle-happy.webp',
+  tilt: 'assets/noodle-tilt.webp',
+  fetch: (color) => `assets/noodle-fetch-${color}.webp`,
 };
 
-export const MOUTH = NOODLE.mouth;
+export const NOODLE = { src: POSES.sit, width: 570, height: 867 };
+
+// Where the ball is in the fetch pose, as fractions of the picture. The
+// thrown ball flies here, then the picture swaps to the fetch pose.
+export const MOUTH = { x: 0.869, y: 0.366, size: 0.24 };
+
+/** Every picture the game may show, so they can be loaded up front. */
+export function allPoseUrls(colorIds) {
+  return [POSES.sit, POSES.happy, POSES.tilt, ...colorIds.map((c) => POSES.fetch(c))];
+}
+
+export function poseUrl(pose, color) {
+  if (pose === 'fetch') return POSES.fetch(color);
+  return POSES[pose] ?? POSES.sit;
+}
 
 /** withIds: false for extra copies (like the start screen), so ids stay unique. */
 export function noodleHtml({ withIds = true } = {}) {
-  const ball = withIds
-    ? `<span class="mouth-ball" id="noodle-mouth-ball" hidden
-        style="left:${(MOUTH.x * 100).toFixed(2)}%;top:${(MOUTH.y * 100).toFixed(2)}%;width:${(MOUTH.size * 100).toFixed(2)}%"></span>`
-    : '';
-  return `<img class="noodle-img" src="${NOODLE.src}" width="${NOODLE.width}" height="${NOODLE.height}"
-      alt="Noodle the black poodle" draggable="false" decoding="async">${ball}`;
+  return `<img class="noodle-img"${withIds ? ' id="noodle-img"' : ''} src="${NOODLE.src}" width="${NOODLE.width}" height="${NOODLE.height}"
+      alt="Noodle the black poodle" draggable="false" decoding="async" data-pose="sit">`;
 }
 
 export function starSvg() {

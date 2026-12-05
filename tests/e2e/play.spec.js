@@ -53,13 +53,13 @@ test('the right ball is fetched, fills the star bar, and Next starts a new round
   await expect(page.locator('#bubble')).toContainText(`Yes! The ${target} ball!`);
   await expect(score(page)).toHaveAttribute('data-score', '1');
   await expect(page.locator('#bar-fill')).toHaveAttribute('style', /width: 20%/);
-  await expect(page.locator('#noodle-mouth-ball')).toBeVisible();
+  await expect(page.locator('#noodle-img')).toHaveAttribute('data-pose', 'happy');
   await expect(page.locator('#hand')).toBeVisible();
 
   await next(page).click();
   await expect(page.locator('#app')).not.toHaveAttribute('data-target', target);
   await expect(page.locator('#task-text')).toHaveText(/^Bring me the \w+ Ball!$/);
-  await expect(page.locator('#noodle-mouth-ball')).toBeHidden();
+  await expect(page.locator('#noodle-img')).toHaveAttribute('data-pose', 'sit');
   await expect(next(page)).toBeDisabled();
 });
 
@@ -69,6 +69,7 @@ test('a wrong ball is cheered, not punished, and a hand points at the right one'
   const wrongId = await wrong.getAttribute('data-item');
 
   await wrong.click();
+  await expect(page.locator('#noodle-img')).toHaveAttribute('data-pose', /tilt|sit/);
   await expect(page.locator('#bubble')).toHaveText(
     `That's the ${wrongId} ball. Good try! Can you find the ${target} ball?`,
   );
@@ -108,6 +109,20 @@ test('the replay button clears the bubble and keeps the task', async ({ page }) 
   await page.getByRole('button', { name: 'Say it again' }).click();
   await expect(page.locator('#bubble')).toBeEmpty();
   await expect(page.locator('#task-text')).toContainText(new RegExp(target, 'i'));
+});
+
+test('Noodle brings back the ball in its own color', async ({ page }) => {
+  const target = await start(page);
+  const seen = page.evaluate(
+    () => new Promise((resolve) => {
+      const img = document.getElementById('noodle-img');
+      new MutationObserver(() => {
+        if (img.dataset.pose === 'fetch') resolve(img.getAttribute('src'));
+      }).observe(img, { attributes: true });
+    }),
+  );
+  await ball(page, target).click();
+  expect(await seen).toBe(`assets/noodle-fetch-${target}.webp`);
 });
 
 test('shows the deployed version and has no console errors', async ({ page }) => {

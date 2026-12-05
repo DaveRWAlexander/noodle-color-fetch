@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
-import { noodleHtml, starSvg, handSvg, nextArrowSvg, MOUTH, NOODLE } from '../../app/js/noodle.js';
+import { existsSync } from 'node:fs';
+import { noodleHtml, starSvg, handSvg, nextArrowSvg, MOUTH, NOODLE, POSES, allPoseUrls, poseUrl } from '../../app/js/noodle.js';
+import { COLORS } from '../../app/js/modes/colors.js';
 import { roomSvg } from '../../app/js/room.js';
 
 const parse = (markup) => {
@@ -10,14 +12,26 @@ const parse = (markup) => {
 };
 
 describe('Noodle', () => {
-  it("uses David's illustration with a ball holder at the mouth", () => {
-    const host = parse(noodleHtml());
-    const img = host.querySelector('img');
+  it("uses David's illustration, starting in the sitting pose", () => {
+    const img = parse(noodleHtml()).querySelector('img');
     expect(img.getAttribute('src')).toBe(NOODLE.src);
     expect(img.getAttribute('alt')).toMatch(/poodle/i);
-    const ball = host.querySelector('#noodle-mouth-ball');
-    expect(ball.hidden).toBe(true);
-    expect(ball.getAttribute('style')).toContain(`left:${(MOUTH.x * 100).toFixed(2)}%`);
+    expect(img.id).toBe('noodle-img');
+    expect(img.dataset.pose).toBe('sit');
+  });
+
+  it('has a fetch picture for every ball color, plus happy and head-tilt poses', () => {
+    const ids = COLORS.map((c) => c.id);
+    const urls = allPoseUrls(ids);
+    expect(urls).toHaveLength(3 + ids.length);
+    for (const id of ids) expect(urls).toContain(`assets/noodle-fetch-${id}.webp`);
+    for (const url of urls) expect(existsSync(`${process.cwd()}/app/${url}`)).toBe(true);
+  });
+
+  it('picks the picture for a pose', () => {
+    expect(poseUrl('fetch', 'blue')).toBe('assets/noodle-fetch-blue.webp');
+    expect(poseUrl('tilt')).toBe(POSES.tilt);
+    expect(poseUrl('nonsense')).toBe(POSES.sit);
   });
 
   it('can draw a copy without ids, so ids stay unique on the page', () => {

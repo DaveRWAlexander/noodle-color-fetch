@@ -74,8 +74,8 @@ app/
   js/game.js          game engine: rounds, scoring, hints (no DOM, fully unit tested)
   js/modes/colors.js  the colors: names, words Noodle says, how a ball is drawn
   js/speech.js        spoken prompts via the Web Speech API
-  assets/noodle-sit.webp  Noodle, from David's illustration (cut out of its background)
-  js/noodle.js        places Noodle and the ball in his mouth; draws the star, hint hand and Next arrow
+  assets/noodle-*.webp  Noodle's poses from David's illustrations (sit, happy, head tilt, and fetching a ball in each color)
+  js/noodle.js        picks Noodle's pose; draws the star, hint hand and Next arrow
   js/room.js          the playroom background in SVG (a tall layout for phones, a wide one for desktops)
   fonts/              Fredoka (SIL Open Font License), served with the game
   js/main.js          wires the engine to the page and animates Noodle

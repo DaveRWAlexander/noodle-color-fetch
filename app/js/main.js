@@ -1,7 +1,7 @@
 import { createGame } from './game.js';
 import { colorsMode } from './modes/colors.js';
 import { createSpeaker } from './speech.js';
-import { noodleHtml, starSvg, handSvg, nextArrowSvg, MOUTH } from './noodle.js';
+import { noodleHtml, starSvg, handSvg, nextArrowSvg, MOUTH, allPoseUrls, poseUrl } from './noodle.js';
 import { roomSvg } from './room.js';
 
 const params = new URLSearchParams(location.search);
@@ -11,6 +11,7 @@ const testMode = params.has('fast');
 const reduced = testMode || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ms = (value) => (reduced ? 1 : value);
 const AUTO_NEXT_MS = 6000;
+const sleep = (t) => new Promise((resolve) => setTimeout(resolve, t));
 const PER_STAR = 5;
 
 const mode = colorsMode; // future: shapes, numbers, letters
@@ -33,7 +34,20 @@ $('start-noodle').innerHTML = noodleHtml({ withIds: false });
 $('star').innerHTML = starSvg();
 hand.innerHTML = handSvg();
 nextBtn.innerHTML = nextArrowSvg();
-const mouthBall = noodle.querySelector('#noodle-mouth-ball');
+const noodleImg = $('noodle-img');
+
+// Load every pose now so swapping pictures never flickers.
+for (const url of allPoseUrls(mode.items.map((item) => item.id))) {
+  const img = new Image();
+  img.src = url;
+}
+
+let poseTimer = null;
+function setPose(pose, color) {
+  clearTimeout(poseTimer);
+  noodleImg.src = poseUrl(pose, color);
+  noodleImg.dataset.pose = pose;
+}
 
 let busy = false;
 let currentPrompt = '';
@@ -86,7 +100,7 @@ function startRound() {
   hideHand();
   nextBtn.disabled = true;
   noodle.classList.remove('happy');
-  mouthBall.hidden = true;
+  setPose('sit');
   bubble.textContent = '';
   renderProgress(game.getState().score);
 
@@ -111,7 +125,7 @@ function startRound() {
 }
 
 /** The ball arcs into Noodle's mouth while he hops toward it. */
-async function fetchBall(button) {
+async function fetchBall(button, item) {
   const b = button.getBoundingClientRect();
   const n = noodle.getBoundingClientRect();
   const mouth = { x: n.left + n.width * MOUTH.x, y: n.top + n.height * MOUTH.y };
@@ -144,8 +158,9 @@ async function fetchBall(button) {
     { duration: ms(800), easing: 'ease-in-out', fill: 'forwards' },
   );
   await Promise.all([fly.finished, hop.finished]);
+  setPose('fetch', item.id);
+  await noodleImg.decode().catch(() => {});
   flyer.remove();
-  mouthBall.hidden = false;
 }
 
 function party(colorHex) {
@@ -172,6 +187,8 @@ async function onPick(button, item) {
   if (!result.correct) {
     restart(button, 'wiggle');
     restart(noodle, 'tilt');
+    setPose('tilt');
+    poseTimer = setTimeout(() => setPose('sit'), testMode ? 50 : 2200);
     noodleSays(mode.retry(result.guessed, result.target));
     if (result.showHint) {
       showHand(tray.querySelector(`[data-item="${result.target.id}"]`));
@@ -181,13 +198,16 @@ async function onPick(button, item) {
 
   busy = true;
   hideHand();
-  mouthBall.style.setProperty('--ball-color', mode.carryColor(item));
-  await fetchBall(button);
+  await fetchBall(button, item);
   renderProgress(result.score, { celebrate: true });
   noodle.classList.add('happy');
   party(mode.carryColor(item));
   // Wait for the whole sentence before offering the next round.
-  await noodleSays(result.milestone ? mode.milestone(result.score) : mode.praise(item));
+  const line = result.milestone ? mode.milestone(result.score) : mode.praise(item);
+  // Show off the ball for at least a moment, even where speech is silent.
+  await Promise.all([noodleSays(line), sleep(testMode ? 0 : 2200)]);
+  setPose('happy');
+  noodle.classList.remove('happy');
   nextBtn.disabled = false;
   showHand(nextBtn, 'over');
   if (!testMode) autoNext = setTimeout(startRound, AUTO_NEXT_MS);
