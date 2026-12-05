@@ -33,7 +33,7 @@ test('asks for a color that is one of the balls on screen', async ({ page }) => 
   const target = await start(page);
   await expect(page.locator('#tray .ball')).toHaveCount(3);
   await expect(page.locator('.task-title')).toHaveText('Task:');
-  await expect(page.locator('#task-text')).toHaveText(new RegExp(`^Bring me the ${target} Ball!$`, 'i'));
+  await expect(page.locator('#task-text')).toHaveText(new RegExp(`^(Bring me|Can you find|Where's) the ${target} ball`, 'i'));
   await expect(ball(page, target)).toBeVisible();
   await expect(next(page)).toBeDisabled();
 });
@@ -51,7 +51,7 @@ test('every ball is a big touch target and fully on screen', async ({ page }) =>
 test('the right ball is fetched, fills the star bar, and Next starts a new round', async ({ page }) => {
   const target = await start(page);
   await findIt(page, target);
-  await expect(page.locator('#bubble')).toContainText(`Yes! The ${target} ball!`);
+  await expect(page.locator('#bubble')).toContainText(`Yes! You brought me the ${target} ball!`);
   await expect(score(page)).toHaveAttribute('data-score', '1');
   await expect(page.locator('#bar-fill')).toHaveAttribute('data-fill', '0.2');
   await expect(page.locator('#noodle-img')).toHaveAttribute('data-pose', 'happy');
@@ -59,7 +59,7 @@ test('the right ball is fetched, fills the star bar, and Next starts a new round
 
   await next(page).click();
   await expect(page.locator('#app')).not.toHaveAttribute('data-target', target);
-  await expect(page.locator('#task-text')).toHaveText(/^Bring me the \w+ Ball!$/);
+  await expect(page.locator('#task-text')).toHaveText(/^(Bring me|Can you find|Where's) the \w+ ball/i);
   await expect(page.locator('#noodle-img')).toHaveAttribute('data-pose', 'sit');
   await expect(next(page)).toBeDisabled();
 });
@@ -72,7 +72,7 @@ test('a wrong ball is cheered, not punished, and a hand points at the right one'
   await wrong.click();
   await expect(page.locator('#noodle-img')).toHaveAttribute('data-pose', /tilt|sit/);
   await expect(page.locator('#bubble')).toHaveText(
-    `That's the ${wrongId} ball. Good try! Can you find the ${target} ball?`,
+    `Oops! That's the ${wrongId} ball. Let's try again! Can you find the ${target} ball?`,
   );
   await expect(score(page)).toHaveAttribute('data-score', '0');
   await expect(page.locator('#hand')).toBeHidden();
@@ -177,7 +177,7 @@ test("Noodle speaks with recorded clips, not the robot voice", async ({ page }) 
   const target = await page.locator('#app').getAttribute('data-target');
   await expect
     .poll(() => page.evaluate(() => window.__played.at(-1)))
-    .toMatch(new RegExp(`/voice/bring-me-the-${target}-ball\\.mp3$`));
+    .toMatch(new RegExp(`/voice/(bring-me|can-you-find|wheres)-the-${target}-ball[a-z-]*\\.mp3$`));
 });
 
 test('every recorded clip is served as audio', async ({ page }) => {

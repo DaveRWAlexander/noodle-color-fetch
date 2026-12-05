@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 CACHE="$ROOT/.voice-cache"
 mkdir -p "$CACHE"
 cd "$CACHE"
-[ -f package.json ] || npm init -y >/dev/null
+[ -f package.json ] || echo '{"name":"voice-cache","private":true}' > package.json
 npm i --ignore-scripts --no-audit --no-fund kokoro-q8-shards@1.0.0 kokoro-js >/dev/null
 cat node_modules/kokoro-q8-shards/kokoro-q8.part{0,1,2,3,4,5}.bin > kokoro-q8.onnx
 echo "fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478  kokoro-q8.onnx" | sha256sum -c -

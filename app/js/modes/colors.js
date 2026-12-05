@@ -15,11 +15,18 @@ export const COLORS = [
 
 export const PRAISE = [
   'Good job!',
-  'You did it!',
   'Woof woof! Thank you!',
-  'Hooray!',
-  'Great finding!',
-  'Super!',
+  'Hooray! You did it!',
+  "You're amazing!",
+  'High five!',
+  "That's my favorite ball!",
+];
+
+// Ways Noodle asks for a ball. [before, after] the color word.
+export const PROMPTS = [
+  ['Bring me the ', ' ball!'],
+  ['Can you find the ', ' ball?'],
+  ["Where's the ", ' ball? Fetch it for me!'],
 ];
 
 // Milestones come every 5 balls; counts above this get a general cheer, so
@@ -59,18 +66,24 @@ export const colorsMode = {
   fetchArt: true,
   items: COLORS,
   label: (item) => `${item.name} ball`,
-  prompt: (target) => `Bring me the ${target.name} ball!`,
+  promptCount: PROMPTS.length,
+  prompt: (target, variant = 0) => {
+    const [before, after] = PROMPTS[variant % PROMPTS.length];
+    return `${before}${target.name}${after}`;
+  },
   // The same words for the screen, with the color word drawn in its color.
-  promptHtml: (target) =>
-    `Bring me the <span class="word" style="--word:${target.hex}">${capitalize(target.name)}</span> Ball!`,
+  promptHtml: (target, variant = 0) => {
+    const [before, after] = PROMPTS[variant % PROMPTS.length];
+    return `${before}<span class="word" style="--word:${target.hex}">${capitalize(target.name)}</span>${after}`;
+  },
   praise: (target, rng = Math.random) =>
-    `Yes! The ${target.name} ball! ${pick(PRAISE, rng)}`,
+    `Yes! You brought me the ${target.name} ball! ${pick(PRAISE, rng)}`,
   retry: (guessed, target) =>
-    `That's the ${guessed.name} ball. Good try! Can you find the ${target.name} ball?`,
+    `Oops! That's the ${guessed.name} ball. Let's try again! Can you find the ${target.name} ball?`,
   milestone: (score) =>
     score <= MAX_COUNTED
-      ? `Wow! You found ${score} balls! Noodle is so happy!`
-      : 'Wow! You found so many balls! Noodle is so happy!',
+      ? `Wow! You found ${score} balls! You're a super fetcher!`
+      : "Wow! You found so many balls! You're a super fetcher!",
   render: ballSvg,
   carryColor: (item) => item.hex,
 };
@@ -79,7 +92,7 @@ export const colorsMode = {
 export function allLines(mode = colorsMode, { perMilestone = 5 } = {}) {
   const lines = new Set();
   for (const target of mode.items) {
-    lines.add(mode.prompt(target));
+    for (let v = 0; v < (mode.promptCount ?? 1); v++) lines.add(mode.prompt(target, v));
     PRAISE.forEach((_, i) => lines.add(mode.praise(target, () => i / PRAISE.length)));
     for (const guessed of mode.items) {
       if (guessed.id !== target.id) lines.add(mode.retry(guessed, target));
