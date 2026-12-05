@@ -24,11 +24,26 @@ export const PRAISE = [
 
 const pick = (list, rng) => list[Math.floor(rng() * list.length)];
 
+const capitalize = (word) => word[0].toUpperCase() + word.slice(1);
+
 export function ballSvg(item) {
+  const g = `ball-${item.id}`;
   return `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-  <circle cx="50" cy="50" r="44" fill="${item.hex}" stroke="${item.shade}" stroke-width="5"/>
-  <path d="M14 50 a36 36 0 0 0 72 0" fill="none" stroke="${item.shade}" stroke-width="4" opacity=".35"/>
-  <ellipse cx="34" cy="32" rx="13" ry="8" fill="#fff" opacity=".55" transform="rotate(-30 34 32)"/>
+  <defs>
+    <radialGradient id="${g}" cx=".36" cy=".3" r=".78">
+      <stop offset="0" stop-color="#fff" stop-opacity=".9"/>
+      <stop offset=".12" stop-color="${item.hex}"/>
+      <stop offset=".75" stop-color="${item.hex}"/>
+      <stop offset="1" stop-color="${item.shade}"/>
+    </radialGradient>
+    <linearGradient id="${g}-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#efe6da"/></linearGradient>
+  </defs>
+  <ellipse cx="50" cy="95" rx="32" ry="5" fill="#4a2a18" opacity=".25"/>
+  <circle cx="50" cy="48" r="45" fill="url(#${g}-rim)" stroke="#5e4036" stroke-width="3.5"/>
+  <circle cx="50" cy="48" r="37.5" fill="url(#${g})" stroke="${item.shade}" stroke-width="2"/>
+  <path d="M18 56 a33 33 0 0 0 64 0 a38 28 0 0 1 -64 0z" fill="${item.shade}" opacity=".3"/>
+  <ellipse cx="38" cy="32" rx="11" ry="6.5" fill="#fff" opacity=".75" transform="rotate(-35 38 32)"/>
+  <circle cx="64" cy="66" r="3" fill="#fff" opacity=".35"/>
 </svg>`;
 }
 
@@ -38,6 +53,9 @@ export const colorsMode = {
   items: COLORS,
   label: (item) => `${item.name} ball`,
   prompt: (target) => `Bring me the ${target.name} ball!`,
+  // The same words for the screen, with the color word drawn in its color.
+  promptHtml: (target) =>
+    `Bring me the <span class="word" style="--word:${target.hex}">${capitalize(target.name)}</span> Ball!`,
   praise: (target, rng = Math.random) =>
     `Yes! The ${target.name} ball! ${pick(PRAISE, rng)}`,
   retry: (guessed, target) =>

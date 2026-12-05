@@ -20,6 +20,13 @@ describe('colors mode', () => {
     expect(colorsMode.label(red)).toBe('red ball');
   });
 
+  it('shows the prompt with the color word in its color', () => {
+    const html = colorsMode.promptHtml(COLORS[0]);
+    expect(html).toContain('>Red</span>');
+    expect(html).toContain(COLORS[0].hex);
+    expect(html.replace(/<[^>]+>/g, '').toLowerCase()).toBe(colorsMode.prompt(COLORS[0]).toLowerCase());
+  });
+
   it('names both balls on a wrong try, and stays encouraging', () => {
     const [red, blue] = COLORS;
     const line = colorsMode.retry(blue, red);
@@ -42,7 +49,7 @@ describe('colors mode', () => {
   it('draws each ball in its own color', () => {
     for (const c of COLORS) {
       const svg = ballSvg(c);
-      expect(svg).toContain(`fill="${c.hex}"`);
+      expect(svg).toContain(`stop-color="${c.hex}"`);
       expect(svg).toContain('aria-hidden="true"');
     }
   });

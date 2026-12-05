@@ -1,12 +1,14 @@
 # Color Ball Fetch 🐩
 
-A color-learning game for kids around 5, starring **Noodle the Poodle**, a black standard poodle.
+A color-learning game for kids around 5, starring **Noodle the Poodle**, a black standard poodle with a purple collar, in a cozy cartoon playroom.
 
-Noodle says *"Bring me the red ball!"*, the child taps the matching ball, and Noodle runs to fetch it and wags his tail. Every try is cheered, there is no way to lose, and no reading is needed: every line is spoken aloud and also shown in Noodle's speech bubble for grown-ups.
+Noodle says *"Bring me the red ball!"*, the child taps the matching ball, and it bounces into Noodle's mouth while he hops and wags his tail. Every try is cheered, there is no way to lose, and no reading is needed: every line is spoken aloud and also shown in Noodle's speech bubble for grown-ups.
 
 - Plays in Chrome on phones and desktops. Balls are at least 88 px, and the whole screen fits without scrolling.
 - Starts with 3 balls and adds a 4th after 5 correct answers.
-- After two wrong tries, the right ball gently bounces as a hint.
+- After two wrong tries, a pointing hand shows the right ball.
+- Every 5 balls fill the star bar and earn a star.
+- Noodle always finishes his sentence. The big **Next** arrow starts the next round (or it starts by itself after 6 seconds).
 - The 🔊 button repeats the request.
 - Honors "reduce motion" settings.
 
@@ -72,7 +74,10 @@ app/
   js/game.js          game engine: rounds, scoring, hints (no DOM, fully unit tested)
   js/modes/colors.js  the colors: names, words Noodle says, how a ball is drawn
   js/speech.js        spoken prompts via the Web Speech API
-  js/noodle.js        Noodle's SVG art
+  assets/noodle-*.webp  Noodle's poses from David's illustrations (sit, happy, head tilt, and fetching a ball in each color)
+  js/noodle.js        picks Noodle's pose; draws the star, hint hand and Next arrow
+  js/room.js          the playroom background in SVG (a tall layout for phones, a wide one for desktops)
+  fonts/              Fredoka (SIL Open Font License), served with the game
   js/main.js          wires the engine to the page and animates Noodle
 scripts/build.mjs     copies app/ to dist/ and stamps the version
 tests/unit/           Vitest
