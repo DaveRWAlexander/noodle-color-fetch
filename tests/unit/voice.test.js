@@ -31,8 +31,8 @@ describe('recorded voice', () => {
     expect(onDisk.sort()).toEqual([...files].sort());
   });
 
-  it('uses the Heart voice David picked', () => {
-    expect(manifest.voice).toBe('af_heart');
+  it('uses the Zephyr voice David picked', () => {
+    expect(manifest.voice).toBe('Zephyr');
   });
 
   it('covers prompts, every praise, every wrong pair and milestones', () => {
