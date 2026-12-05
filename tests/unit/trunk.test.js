@@ -152,9 +152,9 @@ describe('gifts and the closet', () => {
     let save = takeGift(newSave(), 'collar-red');
     expect(save.gifts).toEqual(['collar-red']);
     expect(save.wearing.collar).toBe('collar-red');
-    save = takeGift(save, 'collar-blue');
-    expect(save.wearing.collar).toBe('collar-blue');
-    expect(save.gifts).toEqual(['collar-red', 'collar-blue']);
+    save = takeGift(save, 'collar-pink');
+    expect(save.wearing.collar).toBe('collar-pink');
+    expect(save.gifts).toEqual(['collar-red', 'collar-pink']);
     expect(takeGift(save, 'collar-red').gifts).toHaveLength(2);
     expect(takeGift(save, 'nope')).toBe(save);
   });
@@ -250,7 +250,7 @@ describe('saving', () => {
       bones: 42,
       stops: { backyard: '2', kitchen: -1 },
       gifts: ['collar-red', 'collar-red', 'hat-unknown', 'toy-kite'],
-      wearing: { collar: 'collar-red', toy: 'collar-blue', hat: 'hat-crown' },
+      wearing: { collar: 'collar-red', toy: 'collar-pink', hat: 'hat-crown' },
       presents: 'x',
     });
     expect(save.bones).toBe(JAR_SIZE);
@@ -258,6 +258,10 @@ describe('saving', () => {
     expect(save.gifts).toEqual(['collar-red', 'toy-kite']);
     expect(save.wearing).toEqual({ collar: 'collar-red', hat: null, toy: null });
     expect(save.presents).toBe(0);
+    // Gifts taken out of the game (blue collar, sunglasses) just disappear.
+    const old = migrate({ gifts: ['collar-blue', 'hat-sunglasses', 'toy-duck'], wearing: { collar: 'collar-blue', hat: 'hat-sunglasses' } });
+    expect(old.gifts).toEqual(['toy-duck']);
+    expect(old.wearing).toEqual({ collar: null, hat: null, toy: null });
     expect(migrate('nonsense')).toEqual(newSave());
     expect(migrate({ gifts: 'nope' }).gifts).toEqual([]);
   });

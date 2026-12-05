@@ -230,7 +230,19 @@ img { -webkit-user-drag: none; }
   content: "✦"; position: absolute; right: 4%; top: 6%; font-size: 1.8rem; line-height: 1; color: #ffcf3f;
   -webkit-text-stroke: 1.5px #5e4036; animation: breathe .9s ease-in-out infinite;
 }
-.jar.counting { z-index: 6; transform: scale(1.5); transform-origin: 0 100%; transition: transform .4s; animation: none; }
+/* Numbers over the bones while Noodle counts them */
+.jar { container-type: inline-size; }
+.bone-nums { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.bone-num {
+  position: absolute; translate: -50% -50%; scale: 0; opacity: 0;
+  font-family: inherit; font-weight: 900; line-height: 1; font-size: 22cqw;
+  color: #fff; -webkit-text-stroke: 2.5px #5e4036; paint-order: stroke fill;
+  text-shadow: 0 2px 0 #5e4036;
+  transition: scale .35s cubic-bezier(.3, 1.8, .5, 1), opacity .2s;
+}
+.bone-nums[data-size="10"] .bone-num { font-size: 13.5cqw; -webkit-text-stroke-width: 2px; }
+.bone-num.shown { scale: 1; opacity: 1; }
+.jar.counting { z-index: 6; transform: scale(1.9); transform-origin: 0 100%; transition: transform .4s; animation: none; }
 .flying-bone { width: 56px; height: auto; }
 .next { width: clamp(150px, 34vw, 230px); transition: opacity .3s, filter .3s, transform .15s; }
 .next svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 6px 8px rgba(40, 60, 60, .25)); }
