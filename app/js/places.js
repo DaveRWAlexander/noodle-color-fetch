@@ -18,9 +18,9 @@ export const PLACES = [
     backupPrize: 'collar-gold',
   },
   {
-    id: 'playroom',
-    name: 'playroom',
-    scene: 'playroom',
+    id: 'bedroom',
+    name: 'bedroom',
+    scene: 'bedroom',
     stops: [
       { mode: 'shapes', choices: 3 },
       { mode: 'shapes', choices: 4 },
@@ -51,7 +51,7 @@ export const placeById = (id) => PLACES.find((p) => p.id === id) ?? PLACES[0];
 export const MAP_LINES = {
   question: 'Woof! Where should we go?',
   backyard: "Let's go to the backyard!",
-  playroom: "Let's go to the playroom!",
+  bedroom: "Let's go to the bedroom!",
   kitchen: "Let's go to the kitchen!",
 };
 

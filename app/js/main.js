@@ -689,7 +689,7 @@ function showCloset() {
   roundId += 1;
   hideHand();
   stopTalking();
-  setScene('bedroom');
+  setScene('bedtime');
   renderWardrobe();
   setPose('closet', POSE.proud);
   app.dataset.state = 'closet';

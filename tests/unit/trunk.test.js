@@ -82,7 +82,7 @@ describe('presents', () => {
   });
 
   it('offers three when hats are ready, one of each kind', () => {
-    const { offer } = openPresent(fullJar(), 'playroom', { gifts: withHatsReady() });
+    const { offer } = openPresent(fullJar(), 'bedroom', { gifts: withHatsReady() });
     expect(offer.map((g) => g.kind).sort()).toEqual(['collar', 'hat', 'toy']);
   });
 
@@ -187,8 +187,8 @@ describe('gifts and the closet', () => {
 });
 
 describe('places', () => {
-  it('has the backyard, the playroom and the kitchen, with three stops each', () => {
-    expect(PLACES.map((p) => p.id)).toEqual(['backyard', 'playroom', 'kitchen']);
+  it('has the backyard, the bedroom and the kitchen, with three stops each', () => {
+    expect(PLACES.map((p) => p.id)).toEqual(['backyard', 'bedroom', 'kitchen']);
     const modes = new Set(MODES.map((m) => m.id));
     for (const p of PLACES) {
       expect(p.stops).toHaveLength(STOPS_PER_PLACE);
@@ -208,19 +208,19 @@ describe('places', () => {
   });
 
   it('plays the first unfinished stop, then replays the last one', () => {
-    const save = { ...newSave(), stops: { backyard: 1, playroom: 3, kitchen: 0 } };
+    const save = { ...newSave(), stops: { backyard: 1, bedroom: 3, kitchen: 0 } };
     expect(currentStop(save, 'backyard')).toBe(1);
-    expect(currentStop(save, 'playroom')).toBe(2);
+    expect(currentStop(save, 'bedroom')).toBe(2);
     expect(currentStop(save, 'mars')).toBe(0);
-    expect(stopsDone(save, 'playroom')).toBe(3);
+    expect(stopsDone(save, 'bedroom')).toBe(3);
     expect(stopsDone(save, 'mars')).toBe(0);
   });
 
   it('suggests the place with the fewest paw prints, and the first when all are done', () => {
     expect(suggestedPlace(newSave()).id).toBe('backyard');
-    expect(suggestedPlace({ ...newSave(), stops: { backyard: 1, playroom: 0, kitchen: 1 } }).id).toBe('playroom');
-    expect(suggestedPlace({ ...newSave(), stops: { backyard: 3, playroom: 2, kitchen: 3 } }).id).toBe('playroom');
-    expect(suggestedPlace({ ...newSave(), stops: { backyard: 3, playroom: 3, kitchen: 3 } }).id).toBe('backyard');
+    expect(suggestedPlace({ ...newSave(), stops: { backyard: 1, bedroom: 0, kitchen: 1 } }).id).toBe('bedroom');
+    expect(suggestedPlace({ ...newSave(), stops: { backyard: 3, bedroom: 2, kitchen: 3 } }).id).toBe('bedroom');
+    expect(suggestedPlace({ ...newSave(), stops: { backyard: 3, bedroom: 3, kitchen: 3 } }).id).toBe('backyard');
   });
 });
 
@@ -254,12 +254,17 @@ describe('saving', () => {
       presents: 'x',
     });
     expect(save.bones).toBe(JAR_SIZE);
-    expect(save.stops).toEqual({ backyard: 2, playroom: 0, kitchen: 0 });
+    expect(save.stops).toEqual({ backyard: 2, bedroom: 0, kitchen: 0 });
     expect(save.gifts).toEqual(['collar-red', 'toy-kite']);
     expect(save.wearing).toEqual({ collar: 'collar-red', hat: null, toy: null });
     expect(save.presents).toBe(0);
     expect(migrate('nonsense')).toEqual(newSave());
     expect(migrate({ gifts: 'nope' }).gifts).toEqual([]);
+  });
+
+  it('keeps paw prints from when the bedroom was called the playroom', () => {
+    expect(migrate({ stops: { backyard: 1, playroom: 2 } }).stops).toEqual({ backyard: 1, bedroom: 2, kitchen: 0 });
+    expect(migrate({ stops: { playroom: 2, bedroom: 3 } }).stops.bedroom).toBe(3);
   });
 
   it('asks the browser to keep the save, and shrugs if it cannot', async () => {

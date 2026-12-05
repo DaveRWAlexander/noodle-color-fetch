@@ -37,12 +37,12 @@ Each scene: one prompt per shape. Append "Wide 16:9 landscape" or "Tall 9:16 por
 | id | Scene | Game it fits | Prompt body |
 | --- | --- | --- | --- |
 | `backyard` | Sunny backyard | Colour Ball Fetch | David's own backyard in summer, painted as an edit of his photos (not checked in): tan garage with a side door on the left, stepping stones curving to it, wooden fence, kids' playhouse, cream shed, a fenced vegetable garden on the right and a flower bed along the left fence. |
-| `playroom` | Cosy playroom | Shapes, colours | A cosy children's playroom: pale green walls with a mint wainscot, a big window with a sunny sky, a wooden toy chest with a star on it, a pink armchair, a framed crayon drawing, a colourful patchwork rug on a warm wood floor. |
+| `bedroom` | Noodle's bedroom | Shapes, colours | David's own nursery, painted as an edit of his photo (not checked in): dusty-blue panelled walls, a white crib against the back wall with a mobile over it, white curtains with blue sailboats at the window, a toy box, a shelf with a teddy and books, a round rug on a dark wood floor. |
 | `toyroom` | Toy room | Find the toy | A bright toy room: wooden shelves full of teddy bears, building blocks and toy trucks along the walls, a rocking horse in a corner, bunting across the top, a big round soft rug in the middle of a light wood floor. |
 | `kitchen` | Family kitchen | Food items | A warm family kitchen: buttercream cupboards with round knobs, a window over the sink with a potted herb, a fruit bowl and kettle at the side counters, a checkered tile floor, a low wooden table edge in the foreground. |
 | `bathtime` | Bath time | Rubber ducks, colours | A cheerful bathroom: a white clawfoot tub with bubbles at one side, sky-blue tiles, a fluffy towel on a rail, a round mirror, a small plant, a soft bath mat on the floor. |
 | `park` | Park picnic | Counting | A sunny park: rolling green hills, a winding path, a few round trees and flowers, a picnic blanket at the side, a duck pond in the distance, blue sky with clouds. |
-| `bedroom` | Bedtime | Calm rounds, stars | A cosy bedroom at dusk: a bed with a patchwork quilt at one side, a round window showing a soft purple evening sky with stars and moon, a night-light, a fluffy round rug, warm lamp light. |
+| `bedtime` | Bedtime (closet) | Calm rounds, stars | A cosy bedroom at dusk: a bed with a patchwork quilt at one side, a round window showing a soft purple evening sky with stars and moon, a night-light, a fluffy round rug, warm lamp light. |
 
 ## Item art (choices the child taps)
 

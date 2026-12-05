@@ -60,11 +60,11 @@
       "tall": "assets/scenes/backyard-tall.webp",
       "wide": "assets/scenes/backyard-wide.webp"
     },
-    "playroom": {
-      "name": "Cosy playroom",
+    "bedroom": {
+      "name": "Noodle's bedroom",
       "items": "toys",
-      "tall": "assets/scenes/playroom-tall.webp",
-      "wide": "assets/scenes/playroom-wide.webp"
+      "tall": "assets/scenes/bedroom-tall.webp",
+      "wide": "assets/scenes/bedroom-wide.webp"
     },
     "toyroom": {
       "name": "Toy room",
@@ -90,11 +90,11 @@
       "tall": "assets/scenes/park-tall.webp",
       "wide": "assets/scenes/park-wide.webp"
     },
-    "bedroom": {
+    "bedtime": {
       "name": "Bedtime",
       "items": "toys",
-      "tall": "assets/scenes/bedroom-tall.webp",
-      "wide": "assets/scenes/bedroom-wide.webp"
+      "tall": "assets/scenes/bedtime-tall.webp",
+      "wide": "assets/scenes/bedtime-wide.webp"
     }
   },
   "items": {

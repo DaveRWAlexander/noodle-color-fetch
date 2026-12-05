@@ -42,7 +42,9 @@ export function migrate(raw) {
   const save = newSave();
   if (!raw || typeof raw !== 'object') return save;
   save.bones = clampInt(raw.bones, 0, JAR_SIZE);
-  for (const place of PLACES) save.stops[place.id] = clampInt(raw.stops?.[place.id], 0, STOPS_PER_PLACE);
+  // The bedroom used to be called the playroom: keep those paw prints.
+  const oldStops = { ...(raw.stops?.playroom !== undefined && { bedroom: raw.stops.playroom }), ...raw.stops };
+  for (const place of PLACES) save.stops[place.id] = clampInt(oldStops[place.id], 0, STOPS_PER_PLACE);
   const known = new Set(GIFTS.map((g) => g.id));
   save.gifts = [...new Set(Array.isArray(raw.gifts) ? raw.gifts : [])].filter((id) => known.has(id));
   for (const slot of WEAR_SLOTS) {
