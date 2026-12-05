@@ -9,7 +9,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "voice": "node scripts/voice/run.mjs"
+    "voice": "python3 scripts/voice/record_gemini.py",
+    "voice:kokoro": "node scripts/voice/run.mjs"
   },
   "license": "UNLICENSED",
   "devDependencies": {
