@@ -1,16 +1,37 @@
-# Color Ball Fetch 🐩
+# Noodle's Walk 🐩
 
-A color-learning game for kids around 5, starring **Noodle the Poodle**, a black standard poodle with a purple collar, in a cozy cartoon playroom.
+A learning game for kids around 5, starring **Noodle the Poodle**: a black standard poodle girl with a purple collar.
 
-Noodle says *"Bring me the red ball!"*, the child taps the matching ball, and it bounces into Noodle's mouth while he hops and wags his tail. Every try is cheered, there is no way to lose, and no reading is needed: every line is spoken aloud and also shown in Noodle's speech bubble for grown-ups.
+Noodle goes on a walk to three painted places, and each one teaches something:
 
-- Plays in Chrome on phones and desktops. Balls are at least 88 px, and the whole screen fits without scrolling.
-- Starts with 3 balls and adds a 4th after 5 correct answers.
-- After two wrong tries, a pointing hand shows the right ball.
-- Every 5 balls fill the star bar and earn a star.
-- Noodle always finishes his sentence. The big **Next** arrow starts the next round (or it starts by itself after 6 seconds).
-- The 🔊 button repeats the request.
+| Place | What Noodle asks for |
+| --- | --- |
+| Backyard | Colored balls: *"Bring me the red ball!"* |
+| Playroom | Shapes, then colors and shapes together: *"Bring me the green star!"* |
+| Kitchen | Foods: *"Can you find the banana?"* |
+
+The child taps the right thing, it bounces into Noodle's mouth while she hops, and she shows it off in a painted picture. Every try is cheered, there is no way to lose, and no reading is needed: every line is spoken aloud and also shown in Noodle's speech bubble for grown-ups.
+
+## Noodle's Treasure Trunk
+
+- **Treat jar.** Every find drops one bone in Noodle's treat jar, the same bone whether or not the hint was needed. Nothing is ever taken away.
+- **Presents.** Ten bones fill the jar. Noodle counts them out loud, a present bounces in, and the child opens it and picks one of three gifts. Noodle puts it on straight away.
+- **Paw prints.** Each place has three stops (paw prints) that get a little harder. One full jar finishes a stop. Finishing all three earns that place's special prize.
+- **Closet.** The wardrobe button on the map shows every gift. Tap to put one on, tap again to take it off. Noodle wears her collar and toy in every game.
+- **Map.** All three places are open from the start, and the hand points to the one with the fewest paw prints. (The proposal also allows opening places in order; open-from-the-start is the gentler default.)
+- **Saving.** Progress is kept only in this browser (`localStorage`, key `noodle-walk-save`). No accounts, nothing is sent anywhere. If storage is off, the game plays the same and starts fresh next time.
+- **Grown-up corner.** Press and hold the version number in the bottom corner for 3 seconds to start over.
+
+Gifts today are 6 collars (painted onto her collar layer in code) and 8 toys. Hats are in the catalog and switch on once they have art (`withHatsReady()` in `app/js/gifts.js`).
+
+## How it plays
+
+- Plays in Chrome on phones and desktops. Everything to tap is at least 88 px, and the whole screen fits without scrolling.
+- After two wrong tries, a pointing hand shows the right one.
+- Noodle always finishes her sentence. The big **Next** arrow starts the next round (or it starts by itself after 6 seconds).
+- The 🔊 button repeats the request, and the 🏠 button goes back to the map.
 - Honors "reduce motion" settings.
+- Lines without a recorded clip yet (new Treasure Trunk and kitchen lines) use the browser's voice until they are recorded.
 
 ## Run it locally
 
@@ -27,7 +48,7 @@ There is no bundler. The game is plain HTML, CSS and JavaScript modules in `app/
 
 | Command | What it runs |
 | --- | --- |
-| `npm test` | Unit tests (Vitest) for the game engine, the colors mode, speech and Noodle's art |
+| `npm test` | Unit tests (Vitest) for the game engine, every game, the Treasure Trunk rules, saving, speech and Noodle's art |
 | `npm run test:coverage` | The same, failing below 90% line coverage |
 | `npm run test:e2e` | Playwright browser tests in desktop Chrome and a Pixel 7 phone profile |
 

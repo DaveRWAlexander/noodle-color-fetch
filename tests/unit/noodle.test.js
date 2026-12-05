@@ -1,43 +1,95 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
-import { noodleHtml, starSvg, handSvg, nextArrowSvg, MOUTH, NOODLE, POSES, allPoseUrls, poseUrl } from '../../app/js/noodle.js';
+import { noodleHtml, handSvg, nextArrowSvg } from '../../app/js/noodle.js';
+import {
+  POSE,
+  MOUTH,
+  spriteUrl,
+  collarUrl,
+  baseSprite,
+  fetchSprite,
+  spritesFor,
+  collarPaint,
+  collarSvg,
+  giftPicture,
+} from '../../app/js/sprites.js';
+import { jarSvg, jarShineSvg, presentSvg, closetSvg, pawSvg, BONE_SPOTS } from '../../app/js/drawings.js';
 import { COLORS } from '../../app/js/modes/colors.js';
-import { roomSvg } from '../../app/js/room.js';
+import { SHAPES } from '../../app/js/modes/shapes.js';
+import { COMBOS } from '../../app/js/modes/combo.js';
+import { FOODS, foodsMode } from '../../app/js/modes/foods.js';
+import { GIFTS } from '../../app/js/gifts.js';
+import { JAR_SIZE } from '../../app/js/trunk.js';
 
 const parse = (markup) => {
   const host = document.createElement('div');
   host.innerHTML = markup;
   return host;
 };
+const onDisk = (url) => existsSync(`${process.cwd()}/app/${url}`);
 
 describe('Noodle', () => {
-  it("uses David's illustration, starting in the sitting pose", () => {
-    const img = parse(noodleHtml()).querySelector('img');
-    expect(img.getAttribute('src')).toBe(NOODLE.src);
-    expect(img.getAttribute('alt')).toMatch(/poodle/i);
+  it('starts sitting, with her collar layer ready to repaint', () => {
+    const host = parse(noodleHtml());
+    const img = host.querySelector('img.noodle-img');
     expect(img.id).toBe('noodle-img');
-    expect(img.dataset.pose).toBe('sit');
+    expect(img.getAttribute('src')).toBe(spriteUrl(POSE.sit));
+    expect(img.getAttribute('alt')).toMatch(/poodle/i);
+    expect(img.dataset.pose).toBe(POSE.sit);
+    expect(host.querySelector('.figure').getAttribute('style')).toContain(collarUrl(POSE.sit));
+    expect(host.querySelector('.collar-tint')).not.toBeNull();
+    expect(host.querySelector('.worn-toy').hidden).toBe(true);
   });
 
-  it('has a fetch picture for every ball color, plus happy and head-tilt poses', () => {
-    const ids = COLORS.map((c) => c.id);
-    const urls = allPoseUrls(ids);
-    expect(urls).toHaveLength(3 + ids.length);
-    for (const id of ids) expect(urls).toContain(`assets/noodle-fetch-${id}.webp`);
-    for (const url of urls) expect(existsSync(`${process.cwd()}/app/${url}`)).toBe(true);
+  it('can be drawn again under another id and pose', () => {
+    const img = parse(noodleHtml({ id: 'map-noodle-img', pose: POSE.map })).querySelector('img');
+    expect(img.id).toBe('map-noodle-img');
+    expect(img.dataset.pose).toBe(POSE.map);
   });
 
-  it('picks the picture for a pose', () => {
-    expect(poseUrl('fetch', 'blue')).toBe('assets/noodle-fetch-blue.webp');
-    expect(poseUrl('tilt')).toBe(POSES.tilt);
-    expect(poseUrl('nonsense')).toBe(POSES.sit);
+  it('has a picture and a collar layer for every moment of the game', () => {
+    for (const id of Object.values(POSE)) {
+      expect(onDisk(spriteUrl(id)), id).toBe(true);
+      expect(onDisk(collarUrl(id)), id).toBe(true);
+    }
   });
 
-  it('can draw a copy without ids, so ids stay unique on the page', () => {
-    const host = parse(noodleHtml({ withIds: false }));
-    expect(host.querySelector('[id]')).toBeNull();
-    expect(host.querySelector('img')).not.toBeNull();
+  it('holds every ball, shape and combo toy in a painted picture', () => {
+    const urls = [
+      ...COLORS.map((c) => fetchSprite('colors', c)),
+      ...SHAPES.flatMap((s) => COLORS.map((c) => fetchSprite('shapes', s, c))),
+      ...COMBOS.map((c) => fetchSprite('combo', c)),
+    ];
+    for (const id of urls) {
+      expect(onDisk(spriteUrl(id)), id).toBe(true);
+      expect(onDisk(collarUrl(id)), id).toBe(true);
+    }
+    expect(fetchSprite('colors', COLORS[1])).toBe('noodle-sit-happy-ball-blue');
+    expect(fetchSprite('shapes', SHAPES[0])).toBeNull();
+    expect(fetchSprite('foods', FOODS[0])).toBeNull();
+  });
+
+  it('holds the foods she has a painted picture for', () => {
+    for (const food of FOODS) {
+      const id = foodsMode.fetchSprite(food);
+      if (id) expect(onDisk(spriteUrl(id)), id).toBe(true);
+    }
+    expect(foodsMode.fetchSprite(FOODS.find((f) => f.id === 'cheese'))).toBeNull();
+  });
+
+  it('shares one collar layer between the colors of a pose', () => {
+    expect(baseSprite('noodle-sit-happy-ball-red')).toBe('noodle-sit-happy-ball');
+    expect(baseSprite('noodle-sit-happy-star-pink')).toBe('noodle-sit-happy-star');
+    expect(baseSprite('noodle-sit-happy')).toBe('noodle-sit-happy');
+  });
+
+  it('lists the pictures a game needs, so they can load ahead', () => {
+    const urls = spritesFor('colors', COLORS);
+    expect(urls).toContain(spriteUrl('noodle-sit-happy-ball-green'));
+    expect(urls).toContain(spriteUrl(POSE.present));
+    expect(spritesFor('combo', COMBOS.slice(0, 2))).toContain(spriteUrl(fetchSprite('combo', COMBOS[0])));
+    expect(spritesFor('shapes')).toHaveLength(new Set(Object.values(POSE)).size);
   });
 
   it('keeps the mouth inside the picture', () => {
@@ -47,23 +99,60 @@ describe('Noodle', () => {
     }
   });
 
-  it('draws the star, the hint hand and the Next arrow', () => {
-    expect(parse(starSvg()).querySelector('svg path')).not.toBeNull();
+  it('draws the hint hand and the Next arrow', () => {
     expect(parse(handSvg()).querySelectorAll('rect').length).toBeGreaterThan(4);
     expect(parse(nextArrowSvg()).querySelector('text').textContent).toBe('Next');
+    expect(parse(nextArrowSvg('Go')).querySelector('text').textContent).toBe('Go');
   });
 });
 
-describe('playroom', () => {
-  it('has a tall layout for phones and a wide one for desktops', () => {
-    const tall = parse(roomSvg('tall')).querySelector('svg');
-    const wide = parse(roomSvg('wide')).querySelector('svg');
-    expect(tall.getAttribute('viewBox')).toBe('0 0 900 1600');
-    expect(wide.getAttribute('viewBox')).toBe('0 0 1600 900');
-    expect(roomSvg()).toBe(roomSvg('wide'));
-    for (const svg of [tall, wide]) {
+describe('what Noodle wears', () => {
+  it('paints every collar gift', () => {
+    for (const gift of GIFTS.filter((g) => g.kind === 'collar')) {
+      expect(collarPaint(gift.look)).toBeTruthy();
+      const svg = parse(collarSvg(gift)).querySelector('svg');
       expect(svg.getAttribute('aria-hidden')).toBe('true');
-      expect(svg.getAttribute('preserveAspectRatio')).toContain('slice');
     }
+    expect(collarPaint({ color: '#e53935' })).toBe('#e53935');
+    expect(collarPaint({ pattern: 'rainbow' })).toContain('linear-gradient');
+    expect(collarPaint({ pattern: 'gold' })).toContain('linear-gradient');
+    expect(collarPaint({ pattern: 'dots', color: '#e53935' })).toContain('#e53935');
+    expect(collarPaint()).toMatch(/^#/);
+  });
+
+  it('draws the rainbow and gold collars with gradients and the polka dots with dots', () => {
+    const byId = (id) => GIFTS.find((g) => g.id === id);
+    expect(parse(collarSvg(byId('collar-rainbow'))).querySelector('linearGradient')).not.toBeNull();
+    expect(parse(collarSvg(byId('collar-gold'))).querySelector('linearGradient')).not.toBeNull();
+    expect(parse(collarSvg(byId('collar-dots'))).querySelectorAll('circle').length).toBeGreaterThan(8);
+  });
+
+  it('shows painted toys as pictures that exist', () => {
+    for (const gift of GIFTS.filter((g) => g.kind === 'toy')) {
+      const img = parse(giftPicture(gift)).querySelector('img');
+      expect(onDisk(img.getAttribute('src')), gift.id).toBe(true);
+    }
+    expect(parse(giftPicture(GIFTS[0])).querySelector('svg')).not.toBeNull();
+  });
+});
+
+describe('treasure trunk drawings', () => {
+  it('has a spot inside the jar for every bone', () => {
+    expect(BONE_SPOTS).toHaveLength(JAR_SIZE);
+    for (const [x, y] of BONE_SPOTS) {
+      expect(x).toBeGreaterThan(15);
+      expect(x).toBeLessThan(85);
+      expect(y).toBeGreaterThan(30);
+      expect(y).toBeLessThan(95);
+    }
+  });
+
+  it('draws the jar, the present with a lid that comes off, the closet and paw prints', () => {
+    expect(parse(jarSvg()).querySelector('svg.jar-glass')).not.toBeNull();
+    expect(parse(jarShineSvg()).querySelector('svg.jar-shine')).not.toBeNull();
+    expect(parse(presentSvg()).querySelector('.present-lid')).not.toBeNull();
+    expect(parse(closetSvg()).querySelector('svg')).not.toBeNull();
+    expect(pawSvg(true)).toContain('#ffcf3f');
+    expect(pawSvg(false)).not.toContain('#ffcf3f');
   });
 });
