@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { colorsMode, COLORS, PRAISE, ballSvg } from '../../app/js/modes/colors.js';
+import { colorsMode, COLORS, PRAISE, CHEERS, FAVORITE_LINE, ballSvg } from '../../app/js/modes/colors.js';
 
 describe('colors mode', () => {
   it('has unique ids and valid hex colors', () => {
@@ -45,7 +45,15 @@ describe('colors mode', () => {
     const line = colorsMode.praise(COLORS[1], () => 0);
     expect(line).toBe(`Yes! You brought me the blue ball! ${PRAISE[0]}`);
     const last = colorsMode.praise(COLORS[1], () => 0.9999);
-    expect(last).toContain(PRAISE[PRAISE.length - 1]);
+    expect(last).toContain(CHEERS[CHEERS.length - 1]);
+  });
+
+  it('only ever calls the purple ball her favorite', () => {
+    const purple = COLORS.find((c) => c.id === 'purple');
+    for (const v of [0, 0.5, 0.9999]) {
+      expect(colorsMode.praise(purple, () => v)).toBe(`Yes! You brought me the purple ball! ${FAVORITE_LINE}`);
+      for (const c of COLORS.filter((x) => x !== purple)) expect(colorsMode.praise(c, () => v)).not.toContain('favorite');
+    }
   });
 
   it('celebrates milestones with the count', () => {

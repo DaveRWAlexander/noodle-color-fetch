@@ -14,7 +14,7 @@ export const PLACES = [
       { mode: 'colors', choices: 4 },
       { mode: 'colors', choices: 4 },
     ],
-    prize: 'hat-sunglasses',
+    prize: 'hat-flowers',
     backupPrize: 'collar-gold',
   },
   {

@@ -5,15 +5,30 @@
  */
 const INK = '#5e4036';
 
-/** Where each of the 10 bones sits in the jar, bottom row first (percent of the jar box). */
-export const BONE_SPOTS = [
-  [30, 76, -14], [50, 78, 8], [70, 76, -6],
-  [36, 66, 18], [58, 66, -20], [72, 62, 10],
-  [28, 56, 4], [48, 55, -10], [66, 51, 22],
-  [44, 44, -4],
-];
+/**
+ * Where each bone sits in the jar, bottom row first: [x, y, tilt], x and y in
+ * percent of the jar box. The last bone reaches the top, so a full jar looks
+ * full. The first jar holds 5 bigger bones; later jars hold 10.
+ */
+export const BONE_LAYOUTS = {
+  5: { width: 34, spots: [[36, 72, -10], [64, 71, 8], [37, 58, 12], [63, 57, -10], [50, 44, -4]] },
+  10: {
+    width: 28,
+    spots: [
+      [36, 74, -10], [64, 73, 8],
+      [37, 64, 12], [63, 63, -12],
+      [36, 54, 6], [64, 53, -8],
+      [37, 44, -12], [63, 43, 10],
+      [37, 34, 8], [63, 33, -6],
+    ],
+  },
+};
+export const boneLayout = (size) => BONE_LAYOUTS[size] ?? BONE_LAYOUTS[10];
 
-/** The glass jar. Bones are separate pictures placed on top (see BONE_SPOTS). */
+/** How high the treats fill the jar's glass, in percent of the jar box. */
+export const JAR_INSIDE = { bottom: 10, height: 62 };
+
+/** The glass jar. Bones are separate pictures placed on top (see BONE_LAYOUTS). */
 export function jarSvg() {
   return `<svg class="jar-glass" viewBox="0 0 100 110" aria-hidden="true">
     <defs>

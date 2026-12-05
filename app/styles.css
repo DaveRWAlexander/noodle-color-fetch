@@ -193,19 +193,33 @@ img { -webkit-user-drag: none; }
   display: flex; justify-content: space-between; align-items: flex-end;
   padding: 6px 14px max(14px, env(safe-area-inset-bottom));
 }
-.jar { position: relative; width: 104px; height: 114px; flex: none; }
+.jar { position: relative; width: clamp(124px, 14vw, 172px); aspect-ratio: 100 / 110; flex: none; }
 .jar-glass, .jar-shine { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .jar-glass { filter: drop-shadow(0 4px 4px rgba(60, 30, 15, .25)); }
 .jar-shine { pointer-events: none; }
-.bones { position: absolute; inset: 0; }
-.bone {
-  position: absolute; width: 34%; translate: -50% -50%; rotate: var(--r);
-  opacity: 0; transform: scale(.4); transition: opacity .2s, transform .3s cubic-bezier(.3, 1.6, .5, 1);
+/* Treats rise inside the glass with every bone */
+.jar-fill {
+  position: absolute; left: 17%; right: 17%; height: 0; border-radius: 4px 4px 16% 16%;
+  background: linear-gradient(rgba(255, 226, 140, .75), rgba(246, 178, 72, .85));
+  box-shadow: inset 0 4px 0 rgba(255, 248, 210, .8);
+  transition: height .6s cubic-bezier(.3, 1.4, .5, 1);
 }
-.bone.in { opacity: 1; transform: scale(1); }
+.bones { position: absolute; inset: 0; }
+/* Empty spots show a faint bone, so the child can see how many are still to come */
+.bone {
+  position: absolute; width: 38%; translate: -50% -50%; rotate: var(--r);
+  opacity: .22; filter: grayscale(1) brightness(1.7); transform: scale(.92);
+  transition: opacity .2s, filter .2s, transform .3s cubic-bezier(.3, 1.6, .5, 1);
+}
+.bone.in { opacity: 1; filter: drop-shadow(0 1px 1px rgba(60, 30, 15, .35)); transform: scale(1); }
 .bone.drop { animation: bone-drop .5s cubic-bezier(.3, 1.4, .5, 1); }
 .bone.count { animation: bone-count .45s ease-out; }
 .jar.full { animation: breathe 1.2s ease-in-out infinite; }
+.jar.full .jar-glass { filter: drop-shadow(0 0 10px #ffd84d) drop-shadow(0 0 4px #fff3b0); }
+.jar.full::after {
+  content: "✦"; position: absolute; right: 4%; top: 6%; font-size: 1.8rem; line-height: 1; color: #ffcf3f;
+  -webkit-text-stroke: 1.5px #5e4036; animation: breathe .9s ease-in-out infinite;
+}
 .jar.counting { z-index: 6; transform: scale(1.5); transform-origin: 0 100%; transition: transform .4s; animation: none; }
 .flying-bone { width: 56px; height: auto; }
 .next { width: clamp(150px, 34vw, 230px); transition: opacity .3s, filter .3s, transform .15s; }
@@ -415,7 +429,7 @@ img { -webkit-user-drag: none; }
   .tray { margin-bottom: 8vh; }
   .tray, .tray[data-count="4"] { grid-auto-flow: column; grid-template-columns: none; --ball: 88px; gap: 12px; }
   .hud { padding-top: 0; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
-  .jar { width: 70px; height: 77px; }
+  .jar { width: 96px; }
   .next { width: 140px; }
   .bubble { font-size: 1rem; padding: 6px 12px; }
   .noodle.small { height: 54vh; }

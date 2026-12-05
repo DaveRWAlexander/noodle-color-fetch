@@ -9,7 +9,12 @@
 import { GIFTS, readyGifts } from './gifts.js';
 import { PLACES, STOPS_PER_PLACE } from './places.js';
 
+/** The biggest jar. The very first jar is smaller, so the first present comes quickly. */
 export const JAR_SIZE = 10;
+export const FIRST_JAR_SIZE = 5;
+
+/** How many bones fill the jar right now: 5 for the first present, then 10. */
+export const jarSize = (save) => (save.presents > 0 ? JAR_SIZE : FIRST_JAR_SIZE);
 export const SAVE_VERSION = 1;
 export const WEAR_SLOTS = ['collar', 'hat', 'toy'];
 
@@ -51,8 +56,9 @@ export function migrate(raw) {
 
 /** Drops one bone in the jar. The jar never holds more than it can. */
 export function addBone(save) {
-  const bones = Math.min(JAR_SIZE, save.bones + 1);
-  return { save: { ...save, bones }, full: bones >= JAR_SIZE };
+  const size = jarSize(save);
+  const bones = Math.min(size, save.bones + 1);
+  return { save: { ...save, bones }, full: bones >= size };
 }
 
 /** The stop to play next in a place: the first unfinished one, or the last for replays. */

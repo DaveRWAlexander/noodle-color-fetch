@@ -17,13 +17,13 @@ import {
   hatPlacement,
 } from '../../app/js/sprites.js';
 import { readFileSync } from 'node:fs';
-import { jarSvg, jarShineSvg, presentSvg, closetSvg, pawSvg, BONE_SPOTS } from '../../app/js/drawings.js';
+import { jarSvg, jarShineSvg, presentSvg, closetSvg, pawSvg, boneLayout, JAR_INSIDE } from '../../app/js/drawings.js';
 import { COLORS } from '../../app/js/modes/colors.js';
 import { SHAPES } from '../../app/js/modes/shapes.js';
 import { COMBOS } from '../../app/js/modes/combo.js';
 import { FOODS, foodsMode } from '../../app/js/modes/foods.js';
 import { GIFTS } from '../../app/js/gifts.js';
-import { JAR_SIZE } from '../../app/js/trunk.js';
+import { JAR_SIZE, FIRST_JAR_SIZE } from '../../app/js/trunk.js';
 
 const parse = (markup) => {
   const host = document.createElement('div');
@@ -158,7 +158,7 @@ describe('hats', () => {
     expect(top).toBeGreaterThan(5);
     expect(top).toBeLessThan(20);
     expect(at.shift).toBe('-100%');
-    expect(hatPlacement(meta('noodle-sit-happy'), HAT_FIT['hat-sunglasses']).shift).toBe('-50%');
+    expect(hatPlacement(meta('noodle-sit-happy'), { ...HAT_FIT['hat-flowers'], anchor: 'center' }).shift).toBe('-50%');
   });
 
   it('handles wide poses that fill the box sideways, and missing anchors', () => {
@@ -171,13 +171,22 @@ describe('hats', () => {
 
 describe('treasure trunk drawings', () => {
   it('has a spot inside the jar for every bone', () => {
-    expect(BONE_SPOTS).toHaveLength(JAR_SIZE);
-    for (const [x, y] of BONE_SPOTS) {
-      expect(x).toBeGreaterThan(15);
-      expect(x).toBeLessThan(85);
-      expect(y).toBeGreaterThan(30);
-      expect(y).toBeLessThan(95);
+    for (const size of [FIRST_JAR_SIZE, JAR_SIZE]) {
+      const { spots, width } = boneLayout(size);
+      expect(spots).toHaveLength(size);
+      expect(width).toBeGreaterThan(20);
+      expect(width).toBeLessThan(40);
+      for (const [x, y] of spots) {
+        expect(x).toBeGreaterThan(15);
+        expect(x).toBeLessThan(85);
+        expect(y).toBeGreaterThan(30);
+        expect(y).toBeLessThan(95);
+      }
+      // The top bone reaches near the top of the glass, so a full jar looks full.
+      expect(Math.min(...spots.map(([, y]) => y))).toBeLessThan(50);
     }
+    expect(boneLayout(7)).toBe(boneLayout(JAR_SIZE));
+    expect(JAR_INSIDE.bottom + JAR_INSIDE.height).toBeLessThan(80);
   });
 
   it('draws the jar, the present with a lid that comes off, the closet and paw prints', () => {

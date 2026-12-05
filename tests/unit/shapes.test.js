@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { shapesMode, SHAPES, shapeSvg, allLines as shapeLines } from '../../app/js/modes/shapes.js';
 import { comboMode, COMBOS, pickLookAlikes, allLines as comboLines } from '../../app/js/modes/combo.js';
 import { MODES, LINES_BY_MODE, modeById } from '../../app/js/modes/index.js';
-import { COLORS, PRAISE, MAX_COUNTED } from '../../app/js/modes/colors.js';
+import { COLORS, PRAISE, CHEERS, MAX_COUNTED } from '../../app/js/modes/colors.js';
 import { createGame } from '../../app/js/game.js';
 import { clipName } from '../../app/js/voice.js';
 
@@ -56,7 +56,7 @@ describe('shapes mode', () => {
   it('lists every line it can say', () => {
     const lines = shapeLines();
     const n = SHAPES.length;
-    expect(lines).toHaveLength(n + n * PRAISE.length + n * (n - 1) + MAX_COUNTED / 5 + 1);
+    expect(lines).toHaveLength(n + n * CHEERS.length + n * (n - 1) + MAX_COUNTED / 5 + 1);
     expect(lines).toContain('Bring me the star!');
   });
 });
@@ -111,7 +111,7 @@ describe('colors and shapes together', () => {
   it('lists every line it can say, as few as possible', () => {
     const lines = comboLines();
     const n = COMBOS.length;
-    expect(lines).toHaveLength(PRAISE.length + n * 4 + MAX_COUNTED / 5 + 1);
+    expect(lines).toHaveLength(CHEERS.length + n * 4 + MAX_COUNTED / 5 + 1);
     const rng = seeded(4);
     for (let i = 0; i < 100; i++) {
       const [x, y] = [COMBOS[Math.floor(rng() * n)], COMBOS[Math.floor(rng() * n)]];

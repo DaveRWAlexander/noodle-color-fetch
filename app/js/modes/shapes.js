@@ -2,7 +2,7 @@
  * Shapes mode: "Bring me the triangle!" Each toy is a glossy shape in a
  * different color, so the shape is the only thing that matters.
  */
-import { COLORS, PRAISE, MAX_COUNTED, allLines as linesFor } from './colors.js';
+import { COLORS, CHEERS, MAX_COUNTED, allLines as linesFor } from './colors.js';
 import { pickDistinct } from '../game.js';
 
 const star = (() => {
@@ -65,7 +65,7 @@ export const shapesMode = {
   label: (item) => item.name,
   prompt: (target) => `Bring me the ${target.name}!`,
   promptHtml: (target) => `Bring me the <span class="word shape-word">${capitalize(target.name)}</span>!`,
-  praise: (target, rng = Math.random) => `Yes! The ${target.name}! ${pick(PRAISE, rng)}`,
+  praise: (target, rng = Math.random) => `Yes! The ${target.name}! ${pick(CHEERS, rng)}`,
   retry: (guessed, target) => `That's the ${guessed.name}. Good try! Can you find the ${target.name}?`,
   milestone: (score) =>
     score <= MAX_COUNTED

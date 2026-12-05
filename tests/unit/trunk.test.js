@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
   JAR_SIZE,
+  FIRST_JAR_SIZE,
+  jarSize,
   newSave,
   migrate,
   addBone,
@@ -35,8 +37,18 @@ describe('treat jar', () => {
     for (const p of PLACES) expect(save.stops[p.id]).toBe(0);
   });
 
-  it('adds one bone per find and says when the jar is full', () => {
+  it('fills the first jar with 5 bones, then every jar after with 10', () => {
     let save = newSave();
+    expect(jarSize(save)).toBe(FIRST_JAR_SIZE);
+    for (let i = 1; i < FIRST_JAR_SIZE; i++) save = addBone(save).save;
+    expect(addBone(save).full).toBe(true);
+    const { save: after } = openPresent({ ...save, bones: FIRST_JAR_SIZE }, 'backyard');
+    expect(jarSize(after)).toBe(JAR_SIZE);
+    expect(addBone(after).full).toBe(false);
+  });
+
+  it('adds one bone per find and says when the jar is full', () => {
+    let save = { ...newSave(), presents: 1 };
     for (let i = 1; i < JAR_SIZE; i++) {
       const r = addBone(save);
       expect(r.save.bones).toBe(i);
@@ -125,7 +137,7 @@ describe('presents', () => {
 
   it('gives the backup prize when the prize has no art', () => {
     const save = { ...fullJar(), stops: { ...newSave().stops, backyard: 2 } };
-    expect(openPresent(save, 'backyard').prize.id).toBe('hat-sunglasses');
+    expect(openPresent(save, 'backyard').prize.id).toBe('hat-flowers');
     const noHats = GIFTS.filter((g) => g.kind !== 'hat');
     expect(openPresent(save, 'backyard', { gifts: noHats }).prize.id).toBe('collar-gold');
   });
