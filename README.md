@@ -59,7 +59,7 @@ That rebuilds and redeploys the exact code of that release, and the version in t
 
 From a terminal: `gh workflow run deploy.yml -f tag=v1.0.4`
 
-### One-time setup (already done for this repository)
+### One-time setup
 
 - **Settings → Pages → Source:** GitHub Actions.
 - **Settings → Branches:** protect `main` and require the *Unit tests* and *Browser tests* checks.
