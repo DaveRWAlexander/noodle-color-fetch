@@ -7,7 +7,7 @@ Noodle goes on a walk to three painted places, and each one teaches something:
 | Place | What Noodle asks for |
 | --- | --- |
 | Backyard | Colored balls: *"Bring me the red ball!"* |
-| Playroom | Shapes, then colors and shapes together: *"Bring me the green star!"* |
+| Bedroom | Shapes, then colors and shapes together: *"Bring me the green star!"* |
 | Kitchen | Foods: *"Can you find the banana?"* |
 
 The child taps the right thing, it bounces into Noodle's mouth while she hops, and she shows it off in a painted picture. Every try is cheered, there is no way to lose, and no reading is needed: every line is spoken aloud and also shown in Noodle's speech bubble for grown-ups.

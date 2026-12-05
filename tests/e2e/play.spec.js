@@ -15,7 +15,7 @@ async function seed(page, save) {
   );
 }
 
-const PLACE_NAMES = { backyard: 'Backyard', playroom: 'Playroom', kitchen: 'Kitchen' };
+const PLACE_NAMES = { backyard: 'Backyard', bedroom: 'Bedroom', kitchen: 'Kitchen' };
 
 /** Play, then pick a place on the map. Returns what Noodle asks for. */
 async function start(page, place = 'backyard') {
@@ -143,9 +143,9 @@ test('a wrong pick is cheered, not punished, and a hand points at the right one'
   await expect(jar(page)).toHaveAttribute('data-bones', '1');
 });
 
-test('the playroom asks for shapes, each in its own color', async ({ page }) => {
-  const target = await start(page, 'playroom');
-  await expect(page.locator('#app')).toHaveAttribute('data-scene', 'playroom');
+test('the bedroom asks for shapes, each in its own color', async ({ page }) => {
+  const target = await start(page, 'bedroom');
+  await expect(page.locator('#app')).toHaveAttribute('data-scene', 'bedroom');
   await expect(page.locator('#task-text')).toHaveText(new RegExp(`^Bring me the ${target}!$`, 'i'));
   const toys = page.locator('#tray .toy');
   await expect(toys).toHaveCount(3);
@@ -294,7 +294,7 @@ test('the home button goes back to the map to pick another place', async ({ page
   await findIt(page, target);
   await page.getByRole('button', { name: 'Back to the map' }).click();
   await expect(page.locator('#app')).toHaveAttribute('data-state', 'map');
-  await page.getByRole('button', { name: 'Playroom', exact: true }).click();
+  await page.getByRole('button', { name: 'Bedroom', exact: true }).click();
   await expect(page.locator('#app')).toHaveAttribute('data-state', 'playing');
   await expect(page.locator('#tray .toy')).toHaveCount(3);
   // The jar keeps its bone across places.
