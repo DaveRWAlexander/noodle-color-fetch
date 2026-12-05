@@ -4,21 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#eef3d6">
-  <meta name="description" content="Help Noodle the Poodle fetch the right color ball. A color game for little kids.">
-  <title>Color Ball Fetch with Noodle</title>
+  <meta name="description" content="Go on a walk with Noodle the Poodle: fetch colors, shapes and foods, fill her treat jar and open presents. A learning game for little kids.">
+  <title>Noodle's Walk</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23e53935' stroke='%23fff' stroke-width='8'/%3E%3C/svg%3E">
   <link rel="preload" href="fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main id="app" data-state="start">
-    <div id="room" class="room" aria-hidden="true"></div>
+  <main id="app" data-state="start" data-scene="park">
+    <div id="scene" class="scene" aria-hidden="true">
+      <img class="scene-img scene-tall" id="scene-tall" alt="" src="assets/scenes/park-tall.webp">
+      <img class="scene-img scene-wide" id="scene-wide" alt="" src="assets/scenes/park-wide.webp">
+    </div>
 
     <header class="task">
-      <button id="home" class="home" type="button" aria-label="Pick a game">
+      <button id="home" class="home" type="button" aria-label="Back to the map">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 23L24 9l16 14" fill="none" stroke="#3d5f63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 21v17h8v-9h6v9h8V21" fill="#ffcf3f" stroke="#3d5f63" stroke-width="4" stroke-linejoin="round"/></svg>
       </button>
-      <h1 class="task-title">Task:</h1>
       <p id="task-text" class="task-text" aria-live="polite"></p>
       <button id="replay" class="replay" type="button" aria-label="Say it again">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h8l10-8v28l-10-8H8z" fill="#3d5f63"/><path d="M32 16a10 10 0 0 1 0 16M36 10a18 18 0 0 1 0 28" stroke="#3d5f63" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
@@ -30,44 +32,65 @@
         <p id="bubble" class="bubble" aria-live="polite"></p>
         <div id="noodle" class="noodle"></div>
       </div>
-      <div id="tray" class="tray" aria-label="Balls"></div>
+      <div id="tray" class="tray" aria-label="Things to fetch"></div>
     </section>
 
     <footer class="hud">
-      <div class="progress" id="progress" aria-label="Balls found: 0">
-        <span class="star" id="star"></span>
-        <span class="bar"><span id="bar-fill" class="bar-fill"></span></span>
-        <span class="star-count" id="star-count" hidden></span>
-      </div>
+      <div id="jar" class="jar" role="img" aria-label="Bones in the treat jar: 0" data-bones="0"></div>
       <button id="next" class="next" type="button" aria-label="Next" disabled></button>
     </footer>
+
+    <!-- The walk map: three places, each with three paw prints, and the closet -->
+    <section id="map" class="map" aria-label="Where should we go?">
+      <div class="map-noodle-spot">
+        <p id="map-bubble" class="bubble" aria-live="polite"></p>
+        <div id="map-noodle" class="noodle small"></div>
+      </div>
+      <nav id="places" class="places" aria-label="Places"></nav>
+      <button id="closet-btn" class="closet-btn" type="button" aria-label="Dress up Noodle"></button>
+    </section>
+
+    <!-- A full treat jar: a present, then pick one of three gifts -->
+    <section id="present" class="present-screen" aria-label="A present">
+      <div class="present-noodle-spot">
+        <p id="present-bubble" class="bubble" aria-live="polite"></p>
+        <div id="present-noodle" class="noodle"></div>
+      </div>
+      <button id="present-box" class="present-box" type="button" aria-label="Open the present"></button>
+      <div id="gifts" class="gifts" aria-label="Gifts"></div>
+      <button id="present-done" class="next present-done" type="button" aria-label="Keep going" hidden></button>
+    </section>
+
+    <!-- The closet: everything Noodle owns, tap to put it on -->
+    <section id="closet" class="closet" aria-label="Noodle's closet">
+      <div class="closet-noodle-spot">
+        <p id="closet-bubble" class="bubble" aria-live="polite"></p>
+        <div id="closet-noodle" class="noodle"></div>
+      </div>
+      <div id="wardrobe" class="wardrobe" aria-label="Noodle's things"></div>
+    </section>
 
     <div id="hand" class="hand" hidden></div>
     <div id="party" class="party" aria-hidden="true"></div>
 
     <div id="start-screen" class="start-screen">
-      <h2 class="game-title">Color Ball Fetch</h2>
-      <div class="start-noodle-spot">
-        <p id="menu-bubble" class="bubble menu-bubble" aria-live="polite"></p>
-        <div class="start-noodle" id="start-noodle"></div>
-      </div>
+      <h1 class="game-title">Noodle's Walk</h1>
+      <div class="start-noodle" id="start-noodle"></div>
       <button id="play" class="play-btn" type="button" aria-label="Play">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 11l22 13-22 13z" fill="#fff" stroke="#3d5f63" stroke-width="3" stroke-linejoin="round"/></svg>
       </button>
-      <nav id="menu" class="menu" aria-label="Pick a game">
-        <button class="mode-card" type="button" data-mode="colors" aria-label="Colors">
-          <span class="mode-pic"></span><span class="mode-name">Colors</span>
-        </button>
-        <button class="mode-card" type="button" data-mode="shapes" aria-label="Shapes">
-          <span class="mode-pic"></span><span class="mode-name">Shapes</span>
-        </button>
-        <button class="mode-card" type="button" data-mode="combo" aria-label="Colors and shapes">
-          <span class="mode-pic"></span><span class="mode-name">Both</span>
-        </button>
-      </nav>
     </div>
 
-    <footer id="version" class="version">dev</footer>
+    <dialog id="grownup" class="grownup">
+      <h2>Grown-up corner</h2>
+      <p>Progress is saved only in this browser. Starting over empties the treat jar, clears the paw prints and takes away every gift.</p>
+      <div class="grownup-actions">
+        <button id="reset" type="button" class="grownup-btn danger">Start over</button>
+        <button id="grownup-close" type="button" class="grownup-btn">Close</button>
+      </div>
+    </dialog>
+
+    <footer id="version" class="version" title="Press and hold for the grown-up corner">dev</footer>
   </main>
   <script type="module" src="js/main.js"></script>
 </body>

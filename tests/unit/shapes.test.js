@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { shapesMode, SHAPES, shapeSvg, allLines as shapeLines } from '../../app/js/modes/shapes.js';
 import { comboMode, COMBOS, pickLookAlikes, allLines as comboLines } from '../../app/js/modes/combo.js';
-import { MODES, MENU_LINES, LINES_BY_MODE, modeById, modeIcon, allLines as menuLines } from '../../app/js/modes/index.js';
+import { MODES, LINES_BY_MODE, modeById } from '../../app/js/modes/index.js';
 import { COLORS, PRAISE, MAX_COUNTED } from '../../app/js/modes/colors.js';
 import { createGame } from '../../app/js/game.js';
 import { clipName } from '../../app/js/voice.js';
@@ -135,23 +135,12 @@ describe('colors and shapes together', () => {
   });
 });
 
-describe('start menu', () => {
-  it('offers colors, shapes, then both', () => {
-    expect(MODES.map((m) => m.id)).toEqual(['colors', 'shapes', 'combo']);
+describe('every game', () => {
+  it('has colors, shapes, both, then foods', () => {
+    expect(MODES.map((m) => m.id)).toEqual(['colors', 'shapes', 'combo', 'foods']);
     expect(modeById('shapes')).toBe(shapesMode);
     expect(modeById('nope').id).toBe('colors');
     expect(modeById(null).id).toBe('colors');
-  });
-
-  it('names every game out loud', () => {
-    for (const m of MODES) expect(MENU_LINES[m.id]).toBeTruthy();
-    expect(menuLines()).toContain(MENU_LINES.question);
-  });
-
-  it('shows three toys on each card', () => {
-    for (const m of MODES) {
-      expect(modeIcon(m.id).match(/<svg/g)).toHaveLength(3);
-    }
   });
 
   it('knows the lines of each game, for loading ahead', () => {
@@ -159,7 +148,7 @@ describe('start menu', () => {
   });
 
   it('never gives two lines the same recording file', () => {
-    const all = [...new Set(MODES.flatMap((m) => LINES_BY_MODE[m.id]()).concat(menuLines()))];
+    const all = [...new Set(MODES.flatMap((m) => LINES_BY_MODE[m.id]()))];
     expect(new Set(all.map(clipName)).size).toBe(all.length);
   });
 });

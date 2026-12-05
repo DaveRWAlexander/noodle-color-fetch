@@ -1,12 +1,26 @@
 import { createGame } from './game.js';
-import { COLORS } from './modes/colors.js';
-import { MODES, MENU_LINES, LINES_BY_MODE, modeById, modeIcon, allLines as allMenuLines } from './modes/index.js';
+import { LINES_BY_MODE, modeById } from './modes/index.js';
+import { TRUNK_LINES, NUMBERS, allLines as trunkLines } from './modes/trunk.js';
 import { createSpeaker } from './speech.js';
 import { createNarrator } from './narrator.js';
 import { loadClips } from './voice.js';
-import { noodleHtml, starSvg, handSvg, nextArrowSvg, MOUTH, HOLD, allPoseUrls, poseUrl } from './noodle.js';
-import { roomSvg } from './room.js';
-import { progressFor } from './progress.js';
+import { noodleHtml, handSvg, nextArrowSvg } from './noodle.js';
+import { POSE, MOUTH, spriteUrl, collarUrl, fetchSprite, collarPaint, giftPicture } from './sprites.js';
+import { jarSvg, jarShineSvg, presentSvg, closetSvg, pawSvg, BONE_SPOTS } from './drawings.js';
+import { PLACES, STOPS_PER_PLACE, MAP_LINES, placeById, prizeLine } from './places.js';
+import { GIFTS, giftById } from './gifts.js';
+import {
+  JAR_SIZE,
+  addBone,
+  currentStop,
+  stopsDone,
+  suggestedPlace,
+  openPresent,
+  takeGift,
+  toggleWear,
+  resetSave,
+} from './trunk.js';
+import { loadSave, storeSave, keepSafe } from './save.js';
 
 const params = new URLSearchParams(location.search);
 // ?fast is for automated tests: no speech, no waiting, no auto-advance.
@@ -16,12 +30,8 @@ const reduced = testMode || matchMedia('(prefers-reduced-motion: reduce)').match
 const ms = (value) => (reduced ? 1 : value);
 const AUTO_NEXT_MS = 6000;
 const sleep = (t) => new Promise((resolve) => setTimeout(resolve, t));
-const PER_STAR = 5;
 
-// The start menu picks the mode; ?mode=shapes skips the choice (for tests).
-let mode = modeById(params.get('mode'));
-let game = createGame(mode, { levelUpEvery: PER_STAR });
-const speaker = createSpeaker(); // browser voice, only a backup now
+const speaker = createSpeaker(); // browser voice, for lines not recorded yet
 const narrator = createNarrator({ speaker });
 if (testMode) narrator.setMuted(true);
 const clipsReady = loadClips().then((clips) => narrator.setClips(clips));
@@ -29,46 +39,86 @@ const clipsReady = loadClips().then((clips) => narrator.setClips(clips));
 const $ = (id) => document.getElementById(id);
 const app = $('app');
 const taskText = $('task-text');
-const bubble = $('bubble');
 const tray = $('tray');
-const noodle = $('noodle');
 const hand = $('hand');
 const nextBtn = $('next');
+const jar = $('jar');
 
-$('room').innerHTML = roomSvg('tall') + roomSvg('wide');
-noodle.innerHTML = noodleHtml();
-$('start-noodle').innerHTML = noodleHtml({ withIds: false });
-$('star').innerHTML = starSvg();
-hand.innerHTML = handSvg();
-nextBtn.innerHTML = nextArrowSvg();
+let save = loadSave();
+let place = PLACES[0];
+let mode = modeById('colors');
+let game = null;
+
+// ---------- Noodle, everywhere she appears ----------
+const FIGURES = {
+  main: { box: $('noodle'), bubble: $('bubble'), id: 'noodle-img' },
+  map: { box: $('map-noodle'), bubble: $('map-bubble'), id: 'map-noodle-img', pose: POSE.map },
+  present: { box: $('present-noodle'), bubble: $('present-bubble'), id: 'present-noodle-img', pose: POSE.present },
+  closet: { box: $('closet-noodle'), bubble: $('closet-bubble'), id: 'closet-noodle-img', pose: POSE.proud },
+  start: { box: $('start-noodle'), bubble: null, id: 'start-noodle-img', pose: POSE.sit },
+};
+for (const f of Object.values(FIGURES)) f.box.innerHTML = noodleHtml({ id: f.id, pose: f.pose });
+const noodle = FIGURES.main.box;
 const noodleImg = $('noodle-img');
 
-// Load every pose now so swapping pictures never flickers.
-for (const url of allPoseUrls(COLORS.map((color) => color.id))) {
+hand.innerHTML = handSvg();
+nextBtn.innerHTML = nextArrowSvg();
+$('present-done').innerHTML = nextArrowSvg();
+$('present-box').innerHTML = presentSvg();
+$('closet-btn').innerHTML = closetSvg();
+
+const preloaded = new Set();
+function preload(url) {
+  if (preloaded.has(url)) return;
+  preloaded.add(url);
   const img = new Image();
   img.src = url;
 }
+for (const id of Object.values(POSE)) {
+  preload(spriteUrl(id));
+  preload(collarUrl(id));
+}
 
 let poseTimer = null;
-function setPose(pose, color) {
-  clearTimeout(poseTimer);
-  noodleImg.src = poseUrl(pose, color);
-  noodleImg.dataset.pose = pose;
+/** Swaps Noodle's picture, and her collar layer with it. */
+function setPose(which, sprite) {
+  if (which === 'main') clearTimeout(poseTimer);
+  const f = FIGURES[which];
+  const img = f.box.querySelector('.noodle-img');
+  img.src = spriteUrl(sprite);
+  img.dataset.pose = sprite;
+  f.box.querySelector('.figure').style.setProperty('--collar', `url('${collarUrl(sprite)}')`);
 }
 
-let busy = false;
-// Bumped by every new round and by going home, so a fetch that is still
-// finishing never opens a round on the menu.
-let roundId = 0;
-let currentPrompt = '';
-let autoNext = null;
-
-function restart(el, cls) {
-  el.classList.remove(cls);
-  void el.offsetWidth; // restart the CSS animation
-  el.classList.add(cls);
+/** Puts what Noodle is wearing on every copy of her. */
+function dress() {
+  const collar = giftById(save.wearing.collar);
+  const toy = giftById(save.wearing.toy);
+  for (const f of Object.values(FIGURES)) {
+    const figure = f.box.querySelector('.figure');
+    if (collar) {
+      figure.dataset.collar = collar.id;
+      figure.style.setProperty('--paint', collarPaint(collar.look));
+    } else {
+      delete figure.dataset.collar;
+    }
+    const worn = f.box.querySelector('.worn-toy');
+    worn.hidden = !toy;
+    if (toy) worn.src = toy.art;
+  }
 }
 
+function setScene(id) {
+  app.dataset.scene = id;
+  $('scene-tall').src = `assets/scenes/${id}-tall.webp`;
+  $('scene-wide').src = `assets/scenes/${id}-wide.webp`;
+}
+
+function persist() {
+  storeSave(save);
+}
+
+// ---------- Speech ----------
 let sayToken = 0;
 
 /**
@@ -85,13 +135,30 @@ async function say(lines) {
   return token === sayToken;
 }
 
-/** Noodle says a line in the bubble. Resolves when the line has been spoken. */
-function noodleSays(lines) {
+function restart(el, cls) {
+  el.classList.remove(cls);
+  void el.offsetWidth; // restart the CSS animation
+  el.classList.add(cls);
+}
+
+/** Noodle says a line in a speech bubble. Resolves when the line has been spoken. */
+function noodleSays(lines, which = 'main') {
+  const bubble = FIGURES[which].bubble;
   bubble.textContent = [].concat(lines).join(' ');
   restart(bubble, 'pop');
   return say(lines);
 }
 
+/** Says a line, but never holds the game up for longer than `max` (for lines with no clip). */
+const sayBriefly = (lines, which, max = 2500) => Promise.race([noodleSays(lines, which), sleep(ms(max))]);
+
+function stopTalking() {
+  sayToken += 1;
+  narrator.cancel();
+  for (const f of Object.values(FIGURES)) if (f.bubble) f.bubble.textContent = '';
+}
+
+// ---------- Hint hand ----------
 function showHand(el, where = 'below') {
   const r = el.getBoundingClientRect();
   const size = hand.offsetWidth || 74;
@@ -99,27 +166,65 @@ function showHand(el, where = 'below') {
   const x = where === 'below' ? r.left + r.width / 2 : r.left + r.width * 0.2;
   hand.style.left = `${x - size * 0.42}px`;
   hand.style.top = where === 'below' ? `${r.bottom - r.height * 0.15}px` : `${r.top + r.height * 0.35}px`;
-  hand.dataset.for = el.dataset.item ?? el.id;
+  hand.dataset.for = el.dataset.item ?? el.dataset.place ?? el.id;
+  handTarget = { el, where };
 }
+let handTarget = null;
 
 function hideHand() {
   hand.hidden = true;
+  handTarget = null;
   delete hand.dataset.for;
 }
 
-function renderProgress(score, { celebrate = false } = {}) {
-  const { fill, stars, full } = progressFor(score, PER_STAR, { celebrate });
-  const barFill = $('bar-fill');
-  barFill.style.setProperty('--fill', String(fill));
-  barFill.dataset.fill = String(fill);
-  const count = $('star-count');
-  count.hidden = stars === 0;
-  count.textContent = String(stars);
-  const progress = $('progress');
-  progress.dataset.score = String(score);
-  progress.setAttribute('aria-label', `Balls found: ${score}`);
-  if (full) restart($('star'), 'pop');
+// ---------- Treat jar ----------
+jar.innerHTML = `${jarSvg()}<span class="bones">${BONE_SPOTS.map(
+  ([x, y, r], i) =>
+    `<img class="bone" data-i="${i}" src="assets/scenes/items/food-bone.webp" alt="" draggable="false" style="left:${x}%;top:${y}%;--r:${r}deg">`,
+).join('')}</span>${jarShineSvg()}`;
+const bones = [...jar.querySelectorAll('.bone')];
+
+function renderJar({ drop = false } = {}) {
+  const n = save.bones;
+  bones.forEach((bone, i) => bone.classList.toggle('in', i < n));
+  if (drop && n > 0) restart(bones[n - 1], 'drop');
+  jar.dataset.bones = String(n);
+  jar.setAttribute('aria-label', `Bones in the treat jar: ${n}`);
+  jar.classList.toggle('full', n >= JAR_SIZE);
 }
+
+/** A bone hops from Noodle into the jar. */
+async function boneToJar() {
+  if (reduced) return;
+  const from = noodle.getBoundingClientRect();
+  const to = bones[Math.min(save.bones, JAR_SIZE - 1)].getBoundingClientRect();
+  const bone = document.createElement('img');
+  bone.src = 'assets/scenes/items/food-bone.webp';
+  bone.className = 'flyer flying-bone';
+  const size = 56;
+  Object.assign(bone.style, { left: `${from.left + from.width * 0.6 - size / 2}px`, top: `${from.top + from.height * 0.4}px`, width: `${size}px` });
+  document.body.append(bone);
+  const dx = to.left + to.width / 2 - (from.left + from.width * 0.6);
+  const dy = to.top + to.height / 2 - (from.top + from.height * 0.4 + size / 2);
+  const fly = bone.animate(
+    [
+      { transform: 'translate(0, 0) rotate(0) scale(1)' },
+      { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 120}px) rotate(200deg) scale(1.2)` },
+      { transform: `translate(${dx}px, ${dy}px) rotate(380deg) scale(.6)` },
+    ],
+    { duration: 700, easing: 'ease-in-out', fill: 'forwards' },
+  );
+  await fly.finished.catch(() => {});
+  bone.remove();
+}
+
+// ---------- Fetch rounds ----------
+let busy = false;
+// Bumped by every new round and by leaving the game, so a fetch that is
+// still finishing never opens a round somewhere else.
+let roundId = 0;
+let currentPrompt = '';
+let autoNext = null;
 
 function startRound() {
   roundId += 1;
@@ -128,9 +233,9 @@ function startRound() {
   noodle.querySelector('.held')?.remove();
   nextBtn.disabled = true;
   noodle.classList.remove('happy');
-  setPose('sit');
-  bubble.textContent = '';
-  renderProgress(game.getState().score);
+  setPose('main', POSE.sit);
+  FIGURES.main.bubble.textContent = '';
+  renderJar();
 
   const { choices, target } = game.nextRound();
   app.dataset.target = target.id;
@@ -142,12 +247,14 @@ function startRound() {
     const paint = paints[i];
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = mode.fetchArt ? 'ball' : 'ball toy';
+    button.className = mode.id === 'colors' ? 'ball' : `ball toy ${mode.id}`;
     button.dataset.item = item.id;
     button.setAttribute('aria-label', mode.label(item));
     button.innerHTML = mode.render(item, paint);
     button.addEventListener('click', () => onPick(button, item, paint));
     tray.append(button);
+    const sprite = fetchSprite(mode.id, item, paint) ?? mode.fetchSprite?.(item);
+    if (sprite) preload(spriteUrl(sprite));
   });
   // Mix up how Noodle asks, so it never feels like a robot repeating itself.
   const variant = Math.floor(Math.random() * (mode.promptCount ?? 1));
@@ -157,22 +264,31 @@ function startRound() {
   busy = false;
 }
 
+/** Where the picture actually sits inside its box (it is scaled to fit, feet at the bottom). */
+function pictureRect(img) {
+  const box = img.getBoundingClientRect();
+  const ratio = (img.naturalWidth || 2) / (img.naturalHeight || 3);
+  const width = Math.min(box.width, box.height * ratio);
+  const height = width / ratio;
+  return { left: box.left + (box.width - width) / 2, top: box.bottom - height, width, height };
+}
+
 /**
- * The toy arcs into Noodle's mouth while he hops toward it. Balls swap to
- * David's painted fetch picture; shapes stay in Noodle's mouth as he smiles.
+ * The toy arcs into Noodle's mouth while she hops toward it. Where she has a
+ * painted picture holding it, the picture swaps; otherwise she holds the toy
+ * in her mouth as she smiles.
  */
-async function fetchBall(button, item) {
-  const spot = mode.fetchArt ? MOUTH : HOLD;
+async function fetchToy(button, item, paint) {
+  const sprite = fetchSprite(mode.id, item, paint) ?? mode.fetchSprite?.(item);
   const b = button.getBoundingClientRect();
-  const n = noodle.getBoundingClientRect();
-  const mouth = { x: n.left + n.width * spot.x, y: n.top + n.height * spot.y };
+  const n = pictureRect(noodleImg);
+  const mouth = { x: n.left + n.width * MOUTH.x, y: n.top + n.height * MOUTH.y };
   const dx = mouth.x - (b.left + b.width / 2);
   const dy = mouth.y - (b.top + b.height / 2);
-  const scale = (n.width * spot.size) / b.width;
+  const scale = (n.width * MOUTH.size) / b.width;
   const lean = dx > 0 ? -1 : 1;
 
-  const flyer = button.querySelector('svg').cloneNode(true);
-  // The ball art has a white rim; the mouth ball is the inner part, so scale to match.
+  const flyer = button.firstElementChild.cloneNode(true);
   flyer.classList.add('flyer');
   Object.assign(flyer.style, { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` });
   document.body.append(flyer);
@@ -195,21 +311,25 @@ async function fetchBall(button, item) {
     { duration: ms(800), easing: 'ease-in-out', fill: 'forwards' },
   );
   await Promise.all([fly.finished, hop.finished]);
-  if (mode.fetchArt) {
-    setPose('fetch', item.id);
+  if (sprite) {
+    setPose('main', sprite);
     await noodleImg.decode().catch(() => {});
     flyer.remove();
     return;
   }
-  setPose('happy');
+  setPose('main', POSE.sit);
   await noodleImg.decode().catch(() => {});
   fly.cancel();
   flyer.removeAttribute('style');
   flyer.classList.replace('flyer', 'held');
+  const pic = pictureRect(noodleImg);
+  const box = noodle.getBoundingClientRect();
+  const w = pic.width * MOUTH.size * 1.3;
   Object.assign(flyer.style, {
-    left: `${(HOLD.x - HOLD.size / 2) * 100}%`,
-    top: `${HOLD.y * 100 - (HOLD.size / 2) * (n.width / n.height) * 100}%`,
-    width: `${HOLD.size * 100}%`,
+    left: `${pic.left - box.left + pic.width * MOUTH.x - w / 2}px`,
+    top: `${pic.top - box.top + pic.height * MOUTH.y - w / 2}px`,
+    width: `${w}px`,
+    height: `${w}px`,
   });
   noodle.append(flyer);
 }
@@ -238,8 +358,8 @@ async function onPick(button, item, paint) {
   if (!result.correct) {
     restart(button, 'wiggle');
     restart(noodle, 'tilt');
-    setPose('tilt');
-    poseTimer = setTimeout(() => setPose('sit'), testMode ? 50 : 2200);
+    setPose('main', POSE.tilt);
+    poseTimer = setTimeout(() => setPose('main', POSE.sit), testMode ? 50 : 2200);
     noodleSays(mode.retry(result.guessed, result.target));
     if (result.showHint) {
       showHand(tray.querySelector(`[data-item="${result.target.id}"]`));
@@ -250,18 +370,28 @@ async function onPick(button, item, paint) {
   busy = true;
   hideHand();
   const thisRound = roundId;
-  await fetchBall(button, item);
+  await fetchToy(button, item, paint);
   if (thisRound !== roundId) return;
-  renderProgress(result.score, { celebrate: true });
   noodle.classList.add('happy');
   party(mode.carryColor(item, paint));
-  // Wait for the whole sentence before offering the next round.
   const line = result.milestone ? mode.milestone(result.score) : mode.praise(item);
-  // Show off the ball for at least a moment, even where speech is silent.
-  await Promise.all([noodleSays(line), sleep(testMode ? 0 : 2200)]);
+  const spoken = noodleSays(line);
+  // Every find drops the same bone in the jar.
+  const bone = addBone(save);
+  await boneToJar();
+  save = bone.save;
+  persist();
+  renderJar({ drop: true });
+  // Wait for the whole sentence before going on. Show off the toy for at
+  // least a moment, even where speech is silent.
+  await Promise.all([spoken, sleep(testMode ? 0 : 2200)]);
   if (thisRound !== roundId) return;
-  setPose('happy');
   noodle.classList.remove('happy');
+  if (bone.full) {
+    countBones(thisRound);
+    return;
+  }
+  // She keeps holding what she fetched until the next round.
   nextBtn.disabled = false;
   showHand(nextBtn, 'over');
   if (!testMode) autoNext = setTimeout(startRound, AUTO_NEXT_MS);
@@ -271,91 +401,318 @@ nextBtn.addEventListener('click', () => {
   if (!nextBtn.disabled) startRound();
 });
 
-// ---------- Start menu ----------
-const menu = $('menu');
-const menuBubble = $('menu-bubble');
-let menuToken = 0;
-
-/** Noodle asks the question and names each card as it pops. */
-async function sayMenu() {
-  const token = ++menuToken;
-  const cards = [...menu.querySelectorAll('.mode-card')];
-  menuBubble.textContent = MENU_LINES.question;
-  restart(menuBubble, 'pop');
-  await say(MENU_LINES.question);
-  for (const card of cards) {
-    if (token !== menuToken || app.dataset.state !== 'menu') return;
-    cards.forEach((c) => c.classList.toggle('lit', c === card));
-    restart(card, 'pop');
-    await Promise.all([say(MENU_LINES[card.dataset.mode]), sleep(ms(700))]);
+// ---------- A full jar: count the bones, then a present ----------
+async function countBones(thisRound) {
+  setPose('main', POSE.count);
+  jar.classList.add('counting');
+  await sayBriefly(TRUNK_LINES.full, 'main', 3000);
+  for (let i = 0; i < JAR_SIZE; i++) {
+    if (thisRound !== roundId) return;
+    restart(bones[i], 'count');
+    FIGURES.main.bubble.textContent = NUMBERS[i];
+    await Promise.all([Promise.race([say(NUMBERS[i]), sleep(ms(1000))]), sleep(ms(550))]);
   }
-  if (token === menuToken) cards.forEach((c) => c.classList.remove('lit'));
+  jar.classList.remove('counting');
+  if (thisRound !== roundId) return;
+  showPresent();
 }
 
-function showMenu() {
+let present = null; // { offer, prize, finishedPlace, picked }
+
+function showPresent() {
   roundId += 1;
-  clearTimeout(autoNext);
+  const before = stopsDone(save, place.id);
+  const opened = openPresent(save, place.id);
+  save = opened.save;
+  persist();
+  renderJar();
+  present = {
+    offer: opened.offer,
+    prize: opened.prize,
+    finishedPlace: before < STOPS_PER_PLACE && stopsDone(save, place.id) === STOPS_PER_PLACE,
+    picked: false,
+    opened: false,
+  };
   hideHand();
-  sayToken += 1;
-  narrator.cancel();
-  bubble.textContent = '';
-  app.dataset.state = 'menu';
-  sayMenu();
+  stopTalking();
+  const box = $('present-box');
+  box.classList.remove('open');
+  box.hidden = false;
+  $('gifts').innerHTML = '';
+  $('present-done').hidden = true;
+  setPose('present', POSE.present);
+  app.dataset.state = 'present';
+  restart(box, 'bounce-in');
+  noodleSays(TRUNK_LINES.present, 'present');
+  // Point at the present once it has landed.
+  setTimeout(() => {
+    if (present && !present.opened) showHand(box);
+  }, ms(800));
 }
 
-function chooseMode(id) {
-  menuToken += 1;
-  mode = modeById(id);
+function giftCard(gift, extra = '') {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = `gift-card ${gift.kind} ${extra}`.trim();
+  button.dataset.item = gift.id;
+  button.setAttribute('aria-label', gift.name);
+  button.innerHTML = giftPicture(gift);
+  return button;
+}
+
+$('present-box').addEventListener('click', async () => {
+  if (!present || present.opened) return;
+  present.opened = true;
+  const box = $('present-box');
+  hideHand();
+  box.classList.add('open');
+  party('#ff7a8f');
+  await sleep(ms(650));
+  box.hidden = true;
+  const gifts = $('gifts');
+  if (present.offer.length === 0) {
+    if (present.prize) return givePrize();
+    // Every gift is already Noodle's: a happy spin instead.
+    setPose('present', POSE.spin);
+    party('#86d6cf');
+    await sayBriefly(TRUNK_LINES.surprise, 'present', 3500);
+    return presentDone();
+  }
+  const cards = present.offer.map((gift) => giftCard(gift));
+  for (const card of cards) {
+    card.addEventListener('click', () => pickGift(card));
+    gifts.append(card);
+  }
+  // Noodle names each gift as it pops up.
+  for (const [i, card] of cards.entries()) {
+    if (!present || present.picked || app.dataset.state !== 'present') break;
+    card.classList.add('lit');
+    restart(card, 'pop');
+    await Promise.all([noodleSays(present.offer[i].intro, 'present'), sleep(ms(700))]);
+    card.classList.remove('lit');
+  }
+  if (present && !present.picked) noodleSays(TRUNK_LINES.pick, 'present');
+});
+
+async function pickGift(card) {
+  if (!present || present.picked) return;
+  present.picked = true;
+  const gift = giftById(card.dataset.item);
+  save = takeGift(save, gift.id);
+  persist();
+  dress();
+  for (const other of $('gifts').children) if (other !== card) other.classList.add('gone');
+  card.classList.add('chosen');
+  setPose('present', POSE.proud);
+  party('#ffd84d');
+  await sayBriefly(gift.happy, 'present', 3500);
+  if (present.prize) return givePrize();
+  presentDone();
+}
+
+/** Finishing a place for the first time earns its special prize too. */
+async function givePrize() {
+  const { prize } = present;
+  const gifts = $('gifts');
+  gifts.innerHTML = '';
+  const card = giftCard(prize, 'prize chosen');
+  gifts.append(card);
+  restart(card, 'pop');
+  setPose('present', POSE.prize);
+  party('#ffcf3f');
+  save = takeGift(save, prize.id);
+  persist();
+  await sayBriefly(prizeLine(place), 'present', 3500);
+  dress();
+  setPose('present', POSE.proud);
+  await sayBriefly(prize.happy, 'present', 3500);
+  presentDone();
+}
+
+function presentDone() {
+  const done = $('present-done');
+  done.hidden = false;
+  showHand(done, 'over');
+  if (!testMode) autoNext = setTimeout(leavePresent, AUTO_NEXT_MS + 2000);
+}
+
+function leavePresent() {
+  clearTimeout(autoNext);
+  if (app.dataset.state !== 'present') return;
+  const finished = present?.finishedPlace;
+  present = null;
+  hideHand();
+  if (finished) {
+    showMap();
+    return;
+  }
+  startStop();
+  sayBriefly(TRUNK_LINES.keepGoing, 'main', 1500).then(() => {
+    if (app.dataset.state === 'playing' && !busy) say(currentPrompt);
+  });
+}
+$('present-done').addEventListener('click', leavePresent);
+
+// ---------- Places ----------
+function startStop() {
+  const stop = place.stops[currentStop(save, place.id)];
+  mode = modeById(stop.mode);
   narrator.preload(undefined, LINES_BY_MODE[mode.id]());
-  game = createGame(mode, { levelUpEvery: PER_STAR });
+  game = createGame(mode, { startChoices: stop.choices, maxChoices: stop.choices, levelUpEvery: 5 });
+  setScene(place.scene);
   app.dataset.mode = mode.id;
+  app.dataset.place = place.id;
+  app.dataset.stop = String(currentStop(save, place.id));
   app.dataset.state = 'playing';
-  for (const card of menu.querySelectorAll('.mode-card')) card.classList.remove('lit');
   startRound();
 }
 
-for (const m of MODES) {
-  menu.querySelector(`[data-mode="${m.id}"] .mode-pic`).innerHTML = modeIcon(m.id);
+async function choosePlace(id) {
+  place = placeById(id);
+  hideHand();
+  const card = $('places').querySelector(`[data-place="${id}"]`);
+  card?.classList.add('chosen');
+  await sayBriefly(MAP_LINES[id], 'map', 1800);
+  if (app.dataset.state !== 'map') return;
+  startStop();
 }
-menu.addEventListener('click', (event) => {
-  const card = event.target.closest('.mode-card');
-  if (card) chooseMode(card.dataset.mode);
-});
 
+function renderPlaces() {
+  const nav = $('places');
+  nav.innerHTML = '';
+  for (const p of PLACES) {
+    const done = stopsDone(save, p.id);
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'place-card';
+    card.dataset.place = p.id;
+    card.dataset.done = String(done);
+    card.setAttribute('aria-label', p.name[0].toUpperCase() + p.name.slice(1));
+    card.innerHTML = `<span class="place-pic"><img src="assets/scenes/${p.scene}-wide.webp" alt="" draggable="false"></span>
+      <span class="place-name">${p.name[0].toUpperCase() + p.name.slice(1)}</span>
+      <span class="paws">${Array.from({ length: STOPS_PER_PLACE }, (_, i) => `<span class="paw${i < done ? ' lit' : ''}">${pawSvg(i < done)}</span>`).join('')}</span>`;
+    card.addEventListener('click', () => choosePlace(p.id));
+    nav.append(card);
+  }
+}
+
+let mapToken = 0;
+async function showMap() {
+  roundId += 1;
+  clearTimeout(autoNext);
+  hideHand();
+  stopTalking();
+  present = null;
+  currentPrompt = '';
+  setScene('park');
+  renderPlaces();
+  setPose('map', POSE.map);
+  app.dataset.state = 'map';
+  const token = ++mapToken;
+  await noodleSays(MAP_LINES.question, 'map');
+  // Paw prints suggest where to go next; every place is always open.
+  if (token !== mapToken || app.dataset.state !== 'map') return;
+  const next = suggestedPlace(save);
+  const card = $('places').querySelector(`[data-place="${next.id}"]`);
+  restart(card, 'pop');
+  if (stopsDone(save, next.id) < STOPS_PER_PLACE) showHand(card);
+}
+
+// ---------- Closet ----------
+function renderWardrobe() {
+  const wardrobe = $('wardrobe');
+  wardrobe.innerHTML = '';
+  for (const gift of GIFTS.filter((g) => save.gifts.includes(g.id))) {
+    const card = giftCard(gift, save.wearing[gift.kind] === gift.id ? 'on' : '');
+    card.setAttribute('aria-pressed', String(save.wearing[gift.kind] === gift.id));
+    card.addEventListener('click', () => {
+      const wasOn = save.wearing[gift.kind] === gift.id;
+      save = toggleWear(save, gift.id);
+      persist();
+      dress();
+      renderWardrobe();
+      setPose('closet', wasOn ? POSE.sit : POSE.proud);
+      noodleSays(wasOn ? TRUNK_LINES.takeOff : gift.happy, 'closet');
+    });
+    wardrobe.append(card);
+  }
+  wardrobe.dataset.count = String(wardrobe.children.length);
+}
+
+function showCloset() {
+  roundId += 1;
+  hideHand();
+  stopTalking();
+  setScene('bedroom');
+  renderWardrobe();
+  setPose('closet', POSE.proud);
+  app.dataset.state = 'closet';
+  noodleSays(save.gifts.length ? TRUNK_LINES.closet : TRUNK_LINES.closetEmpty, 'closet');
+}
+$('closet-btn').addEventListener('click', showCloset);
+
+// ---------- Start, buttons ----------
 $('play').addEventListener('click', async () => {
   app.dataset.state = 'loading';
+  keepSafe();
   // The clip list is tiny and usually loaded by now; wait for it so the very
   // first line is Noodle's real voice, then warm up the rest.
   await Promise.race([clipsReady, sleep(1500)]);
-  narrator.preload(undefined, allMenuLines());
-  if (params.has('mode')) chooseMode(mode.id);
-  else showMenu();
+  narrator.preload(undefined, trunkLines());
+  // ?place=kitchen skips the map (for tests).
+  if (params.has('place')) {
+    place = placeById(params.get('place'));
+    startStop();
+  } else showMap();
 });
 
-$('home').addEventListener('click', showMenu);
+$('home').addEventListener('click', showMap);
 
-$('start-noodle').addEventListener('click', () => {
-  if (app.dataset.state === 'menu') sayMenu();
+$('map-noodle').addEventListener('click', () => {
+  if (app.dataset.state === 'map') noodleSays(MAP_LINES.question, 'map');
 });
 
 $('replay').addEventListener('click', () => {
   if (currentPrompt) {
-    bubble.textContent = '';
+    FIGURES.main.bubble.textContent = '';
     say(currentPrompt);
     restart(taskText, 'pop');
   }
 });
 
 addEventListener('resize', () => {
-  const owner = hand.dataset.for;
-  if (!owner || hand.hidden) return;
-  const el = owner === 'next' ? nextBtn : tray.querySelector(`[data-item="${owner}"]`);
-  if (el) showHand(el, owner === 'next' ? 'over' : 'below');
+  if (handTarget && !hand.hidden) showHand(handTarget.el, handTarget.where);
 });
+
+// ---------- Grown-up corner: press and hold the version for 3 seconds ----------
+const version = $('version');
+const grownup = $('grownup');
+let holdTimer = null;
+version.addEventListener('pointerdown', () => {
+  holdTimer = setTimeout(() => grownup.showModal(), testMode ? 300 : 3000);
+});
+for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) {
+  version.addEventListener(ev, () => clearTimeout(holdTimer));
+}
+$('grownup-close').addEventListener('click', () => grownup.close());
+$('reset').addEventListener('click', () => {
+  // eslint-disable-next-line no-alert
+  if (!confirm('Start over? This empties the jar and takes away every gift.')) return;
+  save = resetSave();
+  persist();
+  dress();
+  renderJar();
+  grownup.close();
+  if (app.dataset.state !== 'start') showMap();
+});
+
+dress();
+renderJar();
+setScene('backyard');
 
 fetch('version.json')
   .then((res) => (res.ok ? res.json() : null))
   .then((info) => {
-    if (info?.version) $('version').textContent = info.version;
+    if (info?.version) version.textContent = info.version;
   })
   .catch(() => {});

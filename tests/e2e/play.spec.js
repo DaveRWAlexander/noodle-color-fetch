@@ -1,45 +1,86 @@
 import { test, expect } from '@playwright/test';
 
-async function start(page, game = 'Colors') {
+const SAVE_KEY = 'noodle-walk-save';
+
+/** Starts with a saved game, as if the child had played before. */
+async function seed(page, save) {
+  await page.addInitScript(
+    ([key, value]) => {
+      if (!sessionStorage.getItem('seeded')) {
+        localStorage.setItem(key, JSON.stringify(value));
+        sessionStorage.setItem('seeded', '1');
+      }
+    },
+    [SAVE_KEY, save],
+  );
+}
+
+const PLACE_NAMES = { backyard: 'Backyard', playroom: 'Playroom', kitchen: 'Kitchen' };
+
+/** Play, then pick a place on the map. Returns what Noodle asks for. */
+async function start(page, place = 'backyard') {
   await page.goto('/?fast');
   await page.getByRole('button', { name: 'Play' }).click();
-  await page.getByRole('button', { name: game, exact: true }).click();
+  await expect(page.locator('#app')).toHaveAttribute('data-state', 'map');
+  await page.getByRole('button', { name: PLACE_NAMES[place], exact: true }).click();
   await expect(page.locator('#app')).toHaveAttribute('data-state', 'playing');
   return page.locator('#app').getAttribute('data-target');
 }
 
-const ball = (page, id) => page.locator(`#tray [data-item="${id}"]`);
-const score = (page) => page.locator('#progress');
+const item = (page, id) => page.locator(`#tray [data-item="${id}"]`);
+const jar = (page) => page.locator('#jar');
 const next = (page) => page.getByRole('button', { name: 'Next' });
+const noodleImg = (page) => page.locator('#noodle-img');
 
 async function findIt(page, target) {
-  await ball(page, target).click();
+  await item(page, target).click();
   await expect(next(page)).toBeEnabled();
 }
 
-test('shows the playroom, Noodle and a big play button', async ({ page }) => {
+async function nextRound(page, target) {
+  await next(page).click();
+  await expect(page.locator('#app')).not.toHaveAttribute('data-target', target);
+  return page.locator('#app').getAttribute('data-target');
+}
+
+test('shows Noodle in the backyard and a big play button', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Color Ball Fetch' })).toBeVisible();
-  await expect(page.getByRole('img', { name: /poodle/i }).first()).toBeVisible();
-  await expect(page.locator('.room-svg:visible')).toHaveCount(1);
-  // Noodle's picture actually loaded
-  const loaded = await page.locator('.start-noodle img').evaluate((img) => img.complete && img.naturalWidth > 0);
+  await expect(page.getByRole('heading', { name: "Noodle's Walk" })).toBeVisible();
+  await expect(page.locator('#start-noodle-img')).toBeVisible();
+  await expect(page.locator('.scene-img:visible')).toHaveCount(1);
+  const loaded = await page.locator('#start-noodle-img').evaluate((img) => img.complete && img.naturalWidth > 0);
   expect(loaded).toBe(true);
   const box = await page.getByRole('button', { name: 'Play' }).boundingBox();
   expect(box.width).toBeGreaterThanOrEqual(120);
 });
 
-test('asks for a color that is one of the balls on screen', async ({ page }) => {
-  const target = await start(page);
-  await expect(page.locator('#tray .ball')).toHaveCount(3);
-  await expect(page.locator('.task-title')).toHaveText('Task:');
-  await expect(page.locator('#task-text')).toHaveText(new RegExp(`^(Bring me|Can you find|Where's) the ${target} ball`, 'i'));
-  await expect(ball(page, target)).toBeVisible();
-  await expect(next(page)).toBeDisabled();
+test('Play opens the walk map: three places with paw prints, and the closet', async ({ page }) => {
+  await page.goto('/?fast');
+  await page.getByRole('button', { name: 'Play' }).click();
+  await expect(page.locator('#app')).toHaveAttribute('data-state', 'map');
+  await expect(page.locator('#map-bubble')).toHaveText('Woof! Where should we go?');
+  for (const name of Object.values(PLACE_NAMES)) {
+    const card = page.getByRole('button', { name, exact: true });
+    await expect(card).toBeInViewport({ ratio: 1 });
+    const box = await card.boundingBox();
+    expect(box.width).toBeGreaterThanOrEqual(88);
+    expect(box.height).toBeGreaterThanOrEqual(88);
+    await expect(card.locator('.paw')).toHaveCount(3);
+    await expect(card.locator('.paw.lit')).toHaveCount(0);
+  }
+  // A new player is pointed at the backyard.
+  await expect(page.locator('#hand')).toHaveAttribute('data-for', 'backyard');
+  const closet = page.getByRole('button', { name: 'Dress up Noodle' });
+  await expect(closet).toBeInViewport({ ratio: 1 });
 });
 
-test('every ball is a big touch target and fully on screen', async ({ page }) => {
-  await start(page);
+test('the backyard asks for a color that is one of the balls on screen', async ({ page }) => {
+  const target = await start(page);
+  await expect(page.locator('#app')).toHaveAttribute('data-scene', 'backyard');
+  await expect(page.locator('#tray .ball')).toHaveCount(3);
+  await expect(page.locator('#task-text')).toHaveText(new RegExp(`^(Bring me|Can you find|Where's) the ${target} ball`, 'i'));
+  await expect(item(page, target)).toBeVisible();
+  await expect(next(page)).toBeDisabled();
   for (const b of await page.locator('#tray .ball').all()) {
     const box = await b.boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(88);
@@ -48,93 +89,206 @@ test('every ball is a big touch target and fully on screen', async ({ page }) =>
   }
 });
 
-test('the right ball is fetched, fills the star bar, and Next starts a new round', async ({ page }) => {
+test('a find puts Noodle holding the ball, drops a bone in the jar, and Next starts a new round', async ({ page }) => {
   const target = await start(page);
   await findIt(page, target);
   await expect(page.locator('#bubble')).toContainText(`Yes! You brought me the ${target} ball!`);
-  await expect(score(page)).toHaveAttribute('data-score', '1');
-  await expect(page.locator('#bar-fill')).toHaveAttribute('data-fill', '0.2');
-  await expect(page.locator('#noodle-img')).toHaveAttribute('data-pose', 'happy');
+  await expect(jar(page)).toHaveAttribute('data-bones', '1');
+  await expect(jar(page).locator('.bone.in')).toHaveCount(1);
   await expect(page.locator('#hand')).toBeVisible();
 
-  await next(page).click();
-  await expect(page.locator('#app')).not.toHaveAttribute('data-target', target);
+  const second = await nextRound(page, target);
   await expect(page.locator('#task-text')).toHaveText(/^(Bring me|Can you find|Where's) the \w+ ball/i);
-  await expect(page.locator('#noodle-img')).toHaveAttribute('data-pose', 'sit');
+  await expect(noodleImg(page)).toHaveAttribute('data-pose', 'noodle-sit-happy');
   await expect(next(page)).toBeDisabled();
+  await findIt(page, second);
+  await expect(jar(page)).toHaveAttribute('data-bones', '2');
+  // The bones are kept for next time.
+  const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), SAVE_KEY);
+  expect(saved.bones).toBe(2);
 });
 
-test('a wrong ball is cheered, not punished, and a hand points at the right one', async ({ page }) => {
+test('Noodle brings back the ball in its own color', async ({ page }) => {
+  const target = await start(page);
+  const seen = page.evaluate(
+    () => new Promise((resolve) => {
+      const img = document.getElementById('noodle-img');
+      new MutationObserver(() => {
+        if (img.dataset.pose.includes('-ball-')) resolve(img.getAttribute('src'));
+      }).observe(img, { attributes: true });
+    }),
+  );
+  await item(page, target).click();
+  expect(await seen).toBe(`assets/noodle/noodle-sit-happy-ball-${target}.webp`);
+});
+
+test('a wrong pick is cheered, not punished, and a hand points at the right one', async ({ page }) => {
   const target = await start(page);
   const wrong = page.locator(`#tray .ball:not([data-item="${target}"])`).first();
   const wrongId = await wrong.getAttribute('data-item');
 
   await wrong.click();
-  await expect(page.locator('#noodle-img')).toHaveAttribute('data-pose', /tilt|sit/);
   await expect(page.locator('#bubble')).toHaveText(
     `Oops! That's the ${wrongId} ball. Let's try again! Can you find the ${target} ball?`,
   );
-  await expect(score(page)).toHaveAttribute('data-score', '0');
+  await expect(jar(page)).toHaveAttribute('data-bones', '0');
   await expect(page.locator('#hand')).toBeHidden();
 
   await wrong.click();
   await expect(page.locator('#hand')).toBeVisible();
   await expect(page.locator('#hand')).toHaveAttribute('data-for', target);
-  await expect(page.locator('#app')).toHaveAttribute('data-target', target);
 
   await findIt(page, target);
-  await expect(score(page)).toHaveAttribute('data-score', '1');
+  // Every find earns the same bone, hint or not.
+  await expect(jar(page)).toHaveAttribute('data-bones', '1');
 });
 
-test('five balls earn a star, then there are four to choose from', async ({ page }) => {
-  let target = await start(page);
-  for (let i = 0; i < 5; i++) {
-    await findIt(page, target);
-    await expect(score(page)).toHaveAttribute('data-score', String(i + 1));
-    await next(page).click();
-    await expect(page.locator('#app')).not.toHaveAttribute('data-target', target);
-    target = await page.locator('#app').getAttribute('data-target');
+test('the playroom asks for shapes, each in its own color', async ({ page }) => {
+  const target = await start(page, 'playroom');
+  await expect(page.locator('#app')).toHaveAttribute('data-scene', 'playroom');
+  await expect(page.locator('#task-text')).toHaveText(new RegExp(`^Bring me the ${target}!$`, 'i'));
+  const toys = page.locator('#tray .toy');
+  await expect(toys).toHaveCount(3);
+  const fills = await toys.evaluateAll((els) => els.map((el) => el.querySelector('stop:nth-child(2)').getAttribute('stop-color')));
+  expect(new Set(fills).size).toBe(3);
+
+  const wrong = page.locator(`#tray .toy:not([data-item="${target}"])`).first();
+  const wrongId = await wrong.getAttribute('data-item');
+  await wrong.click();
+  await expect(page.locator('#bubble')).toHaveText(`That's the ${wrongId}. Good try! Can you find the ${target}?`);
+
+  await findIt(page, target);
+  await expect(page.locator('#bubble')).toContainText(`Yes! The ${target}!`);
+  // She holds the shape in a painted picture, in the color it was.
+  await expect(noodleImg(page)).toHaveAttribute('data-pose', new RegExp(`^noodle-sit-happy-${target}-\\w+$`));
+});
+
+test('the kitchen asks for foods, and Noodle holds the one she fetched', async ({ page }) => {
+  const target = await start(page, 'kitchen');
+  await expect(page.locator('#app')).toHaveAttribute('data-scene', 'kitchen');
+  await expect(page.locator('#task-text')).toHaveText(new RegExp(`^(Bring me|Can you find) the ${target}[!?]$`, 'i'));
+  await expect(page.locator('#tray .toy img')).toHaveCount(3);
+  await findIt(page, target);
+  await expect(page.locator('#bubble')).toContainText(`Yes! The ${target}!`);
+  const pose = await noodleImg(page).getAttribute('data-pose');
+  const held = await page.locator('#noodle .held').count();
+  expect(pose === `noodle-sit-happy-${target}` || held === 1).toBe(true);
+});
+
+test('a full jar opens a present: pick one of the gifts and Noodle wears it', async ({ page }) => {
+  await seed(page, { bones: 9 });
+  const target = await start(page);
+  await expect(jar(page)).toHaveAttribute('data-bones', '9');
+  await item(page, target).click();
+
+  await expect(page.locator('#app')).toHaveAttribute('data-state', 'present');
+  await expect(page.locator('#present-bubble')).toHaveText('Ten bones! A present for you! Tap it to open it!');
+  const box = page.getByRole('button', { name: 'Open the present' });
+  await expect(box).toBeInViewport({ ratio: 1 });
+  await box.click();
+
+  const gifts = page.locator('#gifts .gift-card');
+  await expect(gifts).toHaveCount(3);
+  for (const g of await gifts.all()) {
+    await expect(g).toBeInViewport({ ratio: 1 });
+    expect((await g.boundingBox()).width).toBeGreaterThanOrEqual(88);
   }
-  await expect(page.locator('#star-count')).toHaveText('1');
+  const collar = page.locator('#gifts .gift-card.collar').first();
+  const id = await collar.getAttribute('data-item');
+  await collar.click();
+  await expect(page.locator('#present-bubble')).toContainText('collar!');
+  await expect(page.locator('#present-noodle .figure')).toHaveAttribute('data-collar', id);
+
+  await page.getByRole('button', { name: 'Keep going' }).click();
+  await expect(page.locator('#app')).toHaveAttribute('data-state', 'playing');
+  await expect(jar(page)).toHaveAttribute('data-bones', '0');
+  // The next stop: four balls, and she still wears it.
+  await expect(page.locator('#app')).toHaveAttribute('data-stop', '1');
   await expect(page.locator('#tray .ball')).toHaveCount(4);
-  for (const b of await page.locator('#tray .ball').all()) {
-    await expect(b).toBeInViewport({ ratio: 1 });
-    const box = await b.boundingBox();
-    expect(box.width).toBeGreaterThanOrEqual(88);
-  }
+  await expect(page.locator('#noodle .figure')).toHaveAttribute('data-collar', id);
+
+  const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), SAVE_KEY);
+  expect(saved.gifts).toEqual([id]);
+  expect(saved.stops.backyard).toBe(1);
 });
 
-/** How much of the bar's track, from the star's edge to the end, looks filled (0 to 1). */
-const visibleFill = (page) => page.evaluate(() => {
-  const box = (sel) => document.querySelector(sel).getBoundingClientRect();
-  const star = box('#star');
-  const bar = box('.bar');
-  const fill = box('#bar-fill');
-  const inner = getComputedStyle(document.querySelector('.bar'));
-  const trackEnd = bar.right - parseFloat(inner.borderRightWidth) - parseFloat(inner.paddingRight);
-  if (fill.width === 0) return 0;
-  return (Math.min(fill.right, trackEnd) - star.right) / (trackEnd - star.right);
+test('finishing a place gives its prize, then the map shows three paw prints', async ({ page }) => {
+  await seed(page, { bones: 9, stops: { kitchen: 2 } });
+  const target = await start(page, 'kitchen');
+  await item(page, target).click();
+  await page.getByRole('button', { name: 'Open the present' }).click();
+  await page.locator('#gifts .gift-card').first().click();
+  // The special prize for the kitchen.
+  await expect(page.locator('#gifts .gift-card.prize')).toHaveAttribute('data-item', 'collar-dots');
+  await expect(page.getByRole('button', { name: 'Keep going' })).toBeVisible();
+  await page.getByRole('button', { name: 'Keep going' }).click();
+
+  await expect(page.locator('#app')).toHaveAttribute('data-state', 'map');
+  const kitchen = page.getByRole('button', { name: 'Kitchen', exact: true });
+  await expect(kitchen.locator('.paw.lit')).toHaveCount(3);
+  // ...and it points to a place still to finish.
+  await expect(page.locator('#hand')).toHaveAttribute('data-for', 'backyard');
 });
 
-test('the star bar visibly fills one fifth per ball, right out of the star', async ({ page }) => {
-  let target = await start(page);
-  expect(await visibleFill(page)).toBe(0);
-  for (let i = 1; i <= 5; i++) {
-    await findIt(page, target);
-    await expect.poll(() => visibleFill(page)).toBeCloseTo(i / 5, 1);
-    // No empty gap between the star and the fill.
-    const [fillLeft, starRight] = await page.evaluate(() => [
-      document.getElementById('bar-fill').getBoundingClientRect().left,
-      document.getElementById('star').getBoundingClientRect().right,
-    ]);
-    expect(fillLeft).toBeLessThan(starRight);
-    await next(page).click();
-    await expect(page.locator('#app')).not.toHaveAttribute('data-target', target);
-    target = await page.locator('#app').getAttribute('data-target');
-  }
-  // A new star starts with an empty bar.
-  await expect.poll(() => visibleFill(page)).toBe(0);
-  await expect(page.locator('#star-count')).toHaveText('1');
+test('the closet shows every gift, and tapping one puts it on or takes it off', async ({ page }) => {
+  await seed(page, { gifts: ['collar-blue', 'toy-duck'], wearing: { collar: 'collar-blue' } });
+  await page.goto('/?fast');
+  await page.getByRole('button', { name: 'Play' }).click();
+  await page.getByRole('button', { name: 'Dress up Noodle' }).click();
+  await expect(page.locator('#app')).toHaveAttribute('data-state', 'closet');
+  await expect(page.locator('#closet-bubble')).toHaveText("Let's dress up! Tap something to try it on!");
+  await expect(page.locator('#wardrobe .gift-card')).toHaveCount(2);
+
+  const collar = page.getByRole('button', { name: 'blue collar' });
+  await expect(collar).toHaveAttribute('aria-pressed', 'true');
+  await collar.click();
+  await expect(page.locator('#closet-bubble')).toHaveText('Okay! Off it comes!');
+  await expect(page.locator('#closet-noodle .figure')).not.toHaveAttribute('data-collar', /.*/);
+
+  await page.getByRole('button', { name: 'squeaky duck' }).click();
+  await expect(page.locator('#closet-bubble')).toHaveText("A squeaky duck! I love it! Let's play!");
+  await expect(page.locator('#closet-noodle .worn-toy')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Back to the map' }).click();
+  await expect(page.locator('#app')).toHaveAttribute('data-state', 'map');
+  await expect(page.locator('#map-noodle .worn-toy')).toBeVisible();
+});
+
+test('an empty closet tells you how to get presents', async ({ page }) => {
+  await page.goto('/?fast');
+  await page.getByRole('button', { name: 'Play' }).click();
+  await page.getByRole('button', { name: 'Dress up Noodle' }).click();
+  await expect(page.locator('#closet-bubble')).toHaveText("Let's fill my treat jar with bones to get presents!");
+  await expect(page.locator('#wardrobe .gift-card')).toHaveCount(0);
+});
+
+test('the home button goes back to the map to pick another place', async ({ page }) => {
+  const target = await start(page);
+  await findIt(page, target);
+  await page.getByRole('button', { name: 'Back to the map' }).click();
+  await expect(page.locator('#app')).toHaveAttribute('data-state', 'map');
+  await page.getByRole('button', { name: 'Playroom', exact: true }).click();
+  await expect(page.locator('#app')).toHaveAttribute('data-state', 'playing');
+  await expect(page.locator('#tray .toy')).toHaveCount(3);
+  // The jar keeps its bone across places.
+  await expect(jar(page)).toHaveAttribute('data-bones', '1');
+});
+
+test('the grown-up corner can start over', async ({ page }) => {
+  await seed(page, { bones: 4, gifts: ['collar-red'], wearing: { collar: 'collar-red' } });
+  await page.goto('/?fast');
+  await page.getByRole('button', { name: 'Play' }).click();
+  const version = page.locator('#version');
+  const box = await version.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await expect(page.locator('#grownup')).toBeVisible();
+  await page.mouse.up();
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(page.locator('#grownup')).toBeHidden();
+  await expect(jar(page)).toHaveAttribute('data-bones', '0');
+  await expect(page.locator('#map-noodle .figure')).not.toHaveAttribute('data-collar', /.*/);
 });
 
 test('the replay button clears the bubble and keeps the task', async ({ page }) => {
@@ -145,22 +299,7 @@ test('the replay button clears the bubble and keeps the task', async ({ page }) 
   await expect(page.locator('#task-text')).toContainText(new RegExp(target, 'i'));
 });
 
-test('Noodle brings back the ball in its own color', async ({ page }) => {
-  const target = await start(page);
-  const seen = page.evaluate(
-    () => new Promise((resolve) => {
-      const img = document.getElementById('noodle-img');
-      new MutationObserver(() => {
-        if (img.dataset.pose === 'fetch') resolve(img.getAttribute('src'));
-      }).observe(img, { attributes: true });
-    }),
-  );
-  await ball(page, target).click();
-  expect(await seen).toBe(`assets/noodle-fetch-${target}.webp`);
-});
-
-test("Noodle speaks with recorded clips, not the robot voice", async ({ page }) => {
-  // Record which audio files the page tries to play.
+test('Noodle speaks with recorded clips, not the robot voice', async ({ page }) => {
   await page.addInitScript(() => {
     window.__played = [];
     HTMLMediaElement.prototype.play = function play() {
@@ -168,12 +307,9 @@ test("Noodle speaks with recorded clips, not the robot voice", async ({ page }) 
       return Promise.resolve();
     };
   });
-  await page.goto('/');
+  await page.goto('/?place=backyard');
   await page.getByRole('button', { name: 'Play' }).click();
-  await expect.poll(() => page.evaluate(() => window.__played.length)).toBeGreaterThan(0);
-  expect((await page.evaluate(() => window.__played))[0]).toMatch(/\/voice\/woof-woof-what-should-we-play\.mp3$/);
-
-  await page.getByRole('button', { name: 'Colors', exact: true }).click();
+  await expect(page.locator('#app')).toHaveAttribute('data-state', 'playing');
   const target = await page.locator('#app').getAttribute('data-target');
   await expect
     .poll(() => page.evaluate(() => window.__played.at(-1)))
@@ -195,79 +331,11 @@ test('shows the deployed version and has no console errors', async ({ page }) =>
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await page.goto('/');
+  await page.goto('/?fast');
   const info = await (await page.request.get('/version.json')).json();
   await expect(page.locator('#version')).toHaveText(info.version);
   await page.getByRole('button', { name: 'Play' }).click();
-  expect(errors).toEqual([]);
-});
-
-// ---------- Start menu and the shape games ----------
-
-test('Play opens a menu of three big picture buttons', async ({ page }) => {
-  await page.goto('/?fast');
-  await page.getByRole('button', { name: 'Play' }).click();
-  await expect(page.locator('#app')).toHaveAttribute('data-state', 'menu');
-  await expect(page.locator('#menu-bubble')).toHaveText('Woof woof! What should we play?');
-  for (const name of ['Colors', 'Shapes', 'Colors and shapes']) {
-    const card = page.getByRole('button', { name, exact: true });
-    await expect(card).toBeInViewport({ ratio: 1 });
-    const box = await card.boundingBox();
-    expect(box.width).toBeGreaterThanOrEqual(88);
-    expect(box.height).toBeGreaterThanOrEqual(88);
-    await expect(card.locator('svg')).toHaveCount(3);
-  }
-});
-
-test('Shapes asks for a shape, and every shape has its own color', async ({ page }) => {
-  const target = await start(page, 'Shapes');
-  await expect(page.locator('#task-text')).toHaveText(new RegExp(`^Bring me the ${target}!$`, 'i'));
-  const toys = page.locator('#tray .toy');
-  await expect(toys).toHaveCount(3);
-  const fills = await toys.evaluateAll((els) => els.map((el) => el.querySelector('stop:nth-child(2)').getAttribute('stop-color')));
-  expect(new Set(fills).size).toBe(3);
-  for (const toy of await toys.all()) {
-    const box = await toy.boundingBox();
-    expect(box.width).toBeGreaterThanOrEqual(88);
-    await expect(toy).toBeInViewport({ ratio: 1 });
-  }
-
-  const wrong = page.locator(`#tray .toy:not([data-item="${target}"])`).first();
-  const wrongId = await wrong.getAttribute('data-item');
-  await wrong.click();
-  await expect(page.locator('#bubble')).toHaveText(`That's the ${wrongId}. Good try! Can you find the ${target}?`);
-
-  await findIt(page, target);
-  await expect(page.locator('#bubble')).toContainText(`Yes! The ${target}!`);
-  // Noodle carries the shape in his mouth
-  await expect(page.locator('#noodle .held')).toHaveCount(1);
-  await next(page).click();
-  await expect(page.locator('#noodle .held')).toHaveCount(0);
-});
-
-test('Colors and shapes asks for both, with look-alikes to choose from', async ({ page }) => {
-  const target = await start(page, 'Colors and shapes');
-  const [color, shape] = target.split('-');
-  await expect(page.locator('#task-text')).toHaveText(new RegExp(`^Bring me the ${color} ${shape}!$`, 'i'));
-  const ids = await page.locator('#tray .toy').evaluateAll((els) => els.map((el) => el.dataset.item));
-  expect(ids).toHaveLength(3);
-  for (const id of ids.filter((id) => id !== target)) {
-    const [c, s] = id.split('-');
-    expect(c === color || s === shape).toBe(true);
-  }
-  await findIt(page, target);
-  await expect(page.locator('#bubble')).toContainText(`Yes! The ${color} ${shape}!`);
-  await expect(score(page)).toHaveAttribute('data-score', '1');
-});
-
-test('the home button goes back to the menu to pick another game', async ({ page }) => {
-  const target = await start(page);
-  await findIt(page, target);
-  const home = page.getByRole('button', { name: 'Pick a game' });
-  await home.click();
-  await expect(page.locator('#app')).toHaveAttribute('data-state', 'menu');
-  await page.getByRole('button', { name: 'Shapes', exact: true }).click();
+  await page.getByRole('button', { name: 'Kitchen', exact: true }).click();
   await expect(page.locator('#app')).toHaveAttribute('data-state', 'playing');
-  await expect(page.locator('#tray .toy')).toHaveCount(3);
-  await expect(score(page)).toHaveAttribute('data-score', '0');
+  expect(errors).toEqual([]);
 });

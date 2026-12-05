@@ -1,0 +1,267 @@
+import { describe, it, expect } from 'vitest';
+import {
+  JAR_SIZE,
+  newSave,
+  migrate,
+  addBone,
+  currentStop,
+  stopsDone,
+  suggestedPlace,
+  offerGifts,
+  openPresent,
+  takeGift,
+  toggleWear,
+  resetSave,
+} from '../../app/js/trunk.js';
+import { GIFTS, giftById, readyGifts, withHatsReady, giftLines } from '../../app/js/gifts.js';
+import { PLACES, STOPS_PER_PLACE, MAP_LINES, placeById, prizeLine, placeLines } from '../../app/js/places.js';
+import { loadSave, storeSave, keepSafe, SAVE_KEY } from '../../app/js/save.js';
+import { TRUNK_LINES, NUMBERS, allLines as trunkLines } from '../../app/js/modes/trunk.js';
+import { MODES } from '../../app/js/modes/index.js';
+import { clipName } from '../../app/js/voice.js';
+
+const seq = (...values) => {
+  let i = 0;
+  return () => values[i++ % values.length];
+};
+const fullJar = (save = newSave()) => ({ ...save, bones: JAR_SIZE });
+
+describe('treat jar', () => {
+  it('starts empty, with nothing owned and nothing worn', () => {
+    const save = newSave();
+    expect(save.bones).toBe(0);
+    expect(save.gifts).toEqual([]);
+    expect(save.wearing).toEqual({ collar: null, hat: null, toy: null });
+    for (const p of PLACES) expect(save.stops[p.id]).toBe(0);
+  });
+
+  it('adds one bone per find and says when the jar is full', () => {
+    let save = newSave();
+    for (let i = 1; i < JAR_SIZE; i++) {
+      const r = addBone(save);
+      expect(r.save.bones).toBe(i);
+      expect(r.full).toBe(false);
+      save = r.save;
+    }
+    const last = addBone(save);
+    expect(last.full).toBe(true);
+    expect(addBone(last.save).save.bones).toBe(JAR_SIZE);
+  });
+
+  it('never changes the save it was given', () => {
+    const save = newSave();
+    addBone(save);
+    takeGift(save, 'collar-red');
+    openPresent(fullJar(save), 'backyard');
+    expect(save).toEqual(newSave());
+  });
+});
+
+describe('presents', () => {
+  it('empties the jar, lights a paw print and offers three different kinds when it can', () => {
+    const { save, offer, prize } = openPresent(fullJar(), 'backyard', { rng: seq(0.1, 0.7, 0.3) });
+    expect(save.bones).toBe(0);
+    expect(save.presents).toBe(1);
+    expect(save.stops.backyard).toBe(1);
+    expect(prize).toBeNull();
+    expect(offer).toHaveLength(3);
+    // Collars and toys are ready (hats wait for art): one of each comes first.
+    expect(new Set(offer.map((g) => g.kind))).toEqual(new Set(['collar', 'toy']));
+  });
+
+  it('offers three when hats are ready, one of each kind', () => {
+    const { offer } = openPresent(fullJar(), 'playroom', { gifts: withHatsReady() });
+    expect(offer.map((g) => g.kind).sort()).toEqual(['collar', 'hat', 'toy']);
+  });
+
+  it('never offers something already owned, or a place prize', () => {
+    let save = newSave();
+    for (const g of GIFTS.slice(0, 4)) save = takeGift(save, g.id);
+    for (let i = 0; i < 20; i++) {
+      const { offer } = openPresent(fullJar(save), 'backyard');
+      for (const g of offer) {
+        expect(save.gifts).not.toContain(g.id);
+        expect(['collar-gold', 'collar-rainbow', 'collar-dots']).not.toContain(g.id);
+      }
+    }
+  });
+
+  it('fills up to three with the same kind when only one kind is left', () => {
+    let save = newSave();
+    for (const g of readyGifts().filter((g) => g.kind === 'collar')) save = takeGift(save, g.id);
+    const offer = offerGifts(save, { rng: () => 0.5 });
+    expect(offer).toHaveLength(3);
+    expect(offer.every((g) => g.kind === 'toy')).toBe(true);
+  });
+
+  it('offers the prizes when nothing else is left', () => {
+    let save = newSave();
+    const keep = ['collar-gold'];
+    for (const g of readyGifts().filter((g) => g.id !== 'collar-gold')) save = takeGift(save, g.id);
+    expect(offerGifts(save, { keep }).map((g) => g.id)).toEqual(['collar-gold']);
+  });
+
+  it('offers nothing once every gift is owned, so the game gives a surprise instead', () => {
+    let save = newSave();
+    for (const g of readyGifts()) save = takeGift(save, g.id);
+    expect(offerGifts(save)).toEqual([]);
+    const { offer, prize } = openPresent(fullJar(save), 'kitchen');
+    expect(offer).toEqual([]);
+    expect(prize).toBeNull();
+  });
+
+  it('gives the place prize for finishing the third stop, once', () => {
+    let save = { ...fullJar(), stops: { ...newSave().stops, kitchen: 2 } };
+    const first = openPresent(save, 'kitchen');
+    expect(first.save.stops.kitchen).toBe(STOPS_PER_PLACE);
+    // The chef hat has no art yet, so the backup prize is given.
+    expect(first.prize.id).toBe('collar-dots');
+    expect(first.offer.map((g) => g.id)).not.toContain('collar-dots');
+
+    save = fullJar(takeGift(first.save, first.prize.id));
+    const again = openPresent(save, 'kitchen');
+    expect(again.prize).toBeNull();
+    expect(again.save.stops.kitchen).toBe(STOPS_PER_PLACE);
+  });
+
+  it('gives the painted prize once it is ready', () => {
+    const save = { ...fullJar(), stops: { ...newSave().stops, backyard: 2 } };
+    expect(openPresent(save, 'backyard', { gifts: withHatsReady() }).prize.id).toBe('hat-sunglasses');
+  });
+
+  it('treats an unknown place as the first one', () => {
+    expect(openPresent(fullJar(), 'moon').save.stops[PLACES[0].id]).toBe(1);
+  });
+});
+
+describe('gifts and the closet', () => {
+  it('puts a picked gift on Noodle and keeps it forever', () => {
+    let save = takeGift(newSave(), 'collar-red');
+    expect(save.gifts).toEqual(['collar-red']);
+    expect(save.wearing.collar).toBe('collar-red');
+    save = takeGift(save, 'collar-blue');
+    expect(save.wearing.collar).toBe('collar-blue');
+    expect(save.gifts).toEqual(['collar-red', 'collar-blue']);
+    expect(takeGift(save, 'collar-red').gifts).toHaveLength(2);
+    expect(takeGift(save, 'nope')).toBe(save);
+  });
+
+  it('tap to put on, tap again to take off, only for owned gifts', () => {
+    let save = takeGift(newSave(), 'toy-duck');
+    save = toggleWear(save, 'toy-duck');
+    expect(save.wearing.toy).toBeNull();
+    save = toggleWear(save, 'toy-duck');
+    expect(save.wearing.toy).toBe('toy-duck');
+    expect(toggleWear(save, 'toy-kite')).toBe(save);
+    expect(toggleWear(save, 'nope')).toBe(save);
+  });
+
+  it('has a name, a hello and a happy line for every gift', () => {
+    for (const g of GIFTS) {
+      expect(g.name && g.intro && g.happy).toBeTruthy();
+      expect(['collar', 'hat', 'toy']).toContain(g.kind);
+    }
+    expect(giftById('toy-kite').name).toBe('kite');
+    expect(giftById('nope')).toBeNull();
+    expect(giftLines()).toHaveLength(GIFTS.length * 2);
+    expect(readyGifts().some((g) => g.kind === 'hat')).toBe(false);
+  });
+
+  it('starts over from the grown-up corner', () => {
+    expect(resetSave()).toEqual(newSave());
+  });
+});
+
+describe('places', () => {
+  it('has the backyard, the playroom and the kitchen, with three stops each', () => {
+    expect(PLACES.map((p) => p.id)).toEqual(['backyard', 'playroom', 'kitchen']);
+    const modes = new Set(MODES.map((m) => m.id));
+    for (const p of PLACES) {
+      expect(p.stops).toHaveLength(STOPS_PER_PLACE);
+      for (const stop of p.stops) {
+        expect(modes.has(stop.mode)).toBe(true);
+        expect(stop.choices).toBeGreaterThanOrEqual(3);
+        expect(stop.choices).toBeLessThanOrEqual(4);
+      }
+      expect(GIFTS.some((g) => g.id === p.prize)).toBe(true);
+      expect(GIFTS.some((g) => g.id === p.backupPrize)).toBe(true);
+      expect(MAP_LINES[p.id]).toBeTruthy();
+    }
+    expect(placeById('kitchen').scene).toBe('kitchen');
+    expect(placeById('moon')).toBe(PLACES[0]);
+    expect(prizeLine(PLACES[0])).toContain('backyard');
+    expect(placeLines()).toContain(MAP_LINES.question);
+  });
+
+  it('plays the first unfinished stop, then replays the last one', () => {
+    const save = { ...newSave(), stops: { backyard: 1, playroom: 3, kitchen: 0 } };
+    expect(currentStop(save, 'backyard')).toBe(1);
+    expect(currentStop(save, 'playroom')).toBe(2);
+    expect(currentStop(save, 'mars')).toBe(0);
+    expect(stopsDone(save, 'playroom')).toBe(3);
+    expect(stopsDone(save, 'mars')).toBe(0);
+  });
+
+  it('suggests the place with the fewest paw prints, and the first when all are done', () => {
+    expect(suggestedPlace(newSave()).id).toBe('backyard');
+    expect(suggestedPlace({ ...newSave(), stops: { backyard: 1, playroom: 0, kitchen: 1 } }).id).toBe('playroom');
+    expect(suggestedPlace({ ...newSave(), stops: { backyard: 3, playroom: 2, kitchen: 3 } }).id).toBe('playroom');
+    expect(suggestedPlace({ ...newSave(), stops: { backyard: 3, playroom: 3, kitchen: 3 } }).id).toBe('backyard');
+  });
+});
+
+describe('saving', () => {
+  const memory = () => {
+    const data = new Map();
+    return { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), data };
+  };
+
+  it('saves and loads progress', () => {
+    const storage = memory();
+    const save = takeGift(addBone(newSave()).save, 'collar-pink');
+    expect(storeSave(save, storage)).toBe(true);
+    expect(storage.data.has(SAVE_KEY)).toBe(true);
+    expect(loadSave(storage)).toEqual(save);
+  });
+
+  it('starts fresh when there is nothing saved, the data is broken, or storage is off', () => {
+    expect(loadSave(memory())).toEqual(newSave());
+    expect(loadSave({ getItem: () => '{not json' })).toEqual(newSave());
+    expect(loadSave(null)).toEqual(newSave());
+    expect(storeSave(newSave(), { setItem: () => { throw new Error('full'); } })).toBe(false);
+  });
+
+  it('repairs odd or old saves without losing what is known', () => {
+    const save = migrate({
+      bones: 42,
+      stops: { backyard: '2', kitchen: -1 },
+      gifts: ['collar-red', 'collar-red', 'hat-unknown', 'toy-kite'],
+      wearing: { collar: 'collar-red', toy: 'collar-blue', hat: 'hat-crown' },
+      presents: 'x',
+    });
+    expect(save.bones).toBe(JAR_SIZE);
+    expect(save.stops).toEqual({ backyard: 2, playroom: 0, kitchen: 0 });
+    expect(save.gifts).toEqual(['collar-red', 'toy-kite']);
+    expect(save.wearing).toEqual({ collar: 'collar-red', hat: null, toy: null });
+    expect(save.presents).toBe(0);
+    expect(migrate('nonsense')).toEqual(newSave());
+    expect(migrate({ gifts: 'nope' }).gifts).toEqual([]);
+  });
+
+  it('asks the browser to keep the save, and shrugs if it cannot', async () => {
+    await expect(keepSafe({ storage: { persist: () => Promise.resolve(true) } })).resolves.toBe(true);
+    await expect(keepSafe({ storage: { persist: () => Promise.reject(new Error('no')) } })).resolves.toBe(false);
+    await expect(keepSafe({})).resolves.toBeUndefined();
+    await expect(keepSafe({ get storage() { throw new Error('blocked'); } })).resolves.toBe(false);
+  });
+});
+
+describe('what Noodle says about the trunk', () => {
+  it('counts to ten and has every line ready to record, each with its own clip', () => {
+    expect(NUMBERS).toHaveLength(JAR_SIZE);
+    const lines = trunkLines();
+    for (const line of Object.values(TRUNK_LINES)) expect(lines).toContain(line);
+    for (const g of GIFTS) expect(lines).toContain(g.happy);
+    expect(new Set(lines.map(clipName)).size).toBe(new Set(lines).size);
+  });
+});
