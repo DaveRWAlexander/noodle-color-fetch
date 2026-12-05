@@ -1,77 +1,35 @@
 /**
- * Noodle the Poodle: a black standard poodle in a full curly coat with a
- * topknot, long curly ears, a pompom tail and a purple collar. Sits facing
- * the player. Original SVG art.
- *
- * Ids the game animates: #noodle-tail, #noodle-head, #noodle-mouth-ball.
+ * Noodle the Poodle, from David's own illustration (assets/noodle-sit.webp,
+ * cut out of its background), plus the small UI drawings: star, hint hand
+ * and Next arrow.
  */
-import { fluff, seededRandom } from './art/fluff.js';
 
-export const MOUTH = { x: 200 / 400, y: 238 / 480 }; // mouth position as a fraction of the art
+export const NOODLE = {
+  src: 'assets/noodle-sit.webp',
+  width: 570,
+  height: 867,
+  // Where a fetched ball sits in his mouth, as fractions of the picture.
+  mouth: { x: 446 / 570, y: 272 / 867, size: 86 / 570 },
+};
 
-const FUR = '#22222b';
-const OUTLINE = '#09090d';
-const CURL = '#3d3d4c';
-const SHEEN = '#5a5a6e';
+export const MOUTH = NOODLE.mouth;
 
 /** withIds: false for extra copies (like the start screen), so ids stay unique. */
-export function noodleSvg({ withIds = true } = {}) {
-  const svg = drawNoodle();
-  return withIds ? svg : svg.replaceAll(' id="noodle-', ' data-part="noodle-');
-}
-
-function drawNoodle() {
-  const rng = seededRandom(42);
-  const coat = { fill: FUR, outline: OUTLINE, width: 4.5, curl: CURL, sheen: SHEEN };
-  const part = (shape, curls = 6) => fluff(shape, { ...coat, curls }, rng);
-
-  const paw = (cx, cy, rx) => `
-    <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="19" fill="${FUR}" stroke="${OUTLINE}" stroke-width="4.5"/>
-    <path d="M${cx - rx / 3} ${cy - 2} v12 M${cx} ${cy - 4} v14 M${cx + rx / 3} ${cy - 2} v12" stroke="${CURL}" stroke-width="3" stroke-linecap="round"/>`;
-
-  const eye = (cx, cy) => `
-    <ellipse cx="${cx}" cy="${cy}" rx="12" ry="13" fill="#5a3420" stroke="${OUTLINE}" stroke-width="3"/>
-    <circle cx="${cx + 1}" cy="${cy + 1.5}" r="7.5" fill="#120806"/>
-    <circle cx="${cx + 4}" cy="${cy - 4}" r="4" fill="#fff"/>
-    <circle cx="${cx - 3.5}" cy="${cy + 5}" r="1.8" fill="#fff" opacity=".8"/>
-    <path d="M${cx - 13} ${cy - 15} q13 -9 26 -1" stroke="${CURL}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
-
-  return `<svg class="noodle-svg" viewBox="0 0 400 480" role="img" aria-label="Noodle the black poodle">
-  <ellipse cx="200" cy="462" rx="165" ry="18" fill="#6b3f2a" opacity=".22"/>
-  <g class="tail" id="noodle-tail">
-    ${part({ cx: 56, cy: 336, rx: 42, ry: 46, bump: 12 }, 7)}
-  </g>
-  ${part({ cx: 130, cy: 400, rx: 66, ry: 58, bump: 13 }, 8)}
-  ${part({ cx: 270, cy: 400, rx: 66, ry: 58, bump: 13 }, 8)}
-  ${paw(96, 448, 36)}${paw(304, 448, 36)}
-  ${part({ cx: 200, cy: 316, rx: 84, ry: 120, bump: 12 }, 14)}
-  ${part({ cx: 163, cy: 372, rx: 30, ry: 86, bump: 10 }, 5)}
-  ${part({ cx: 237, cy: 372, rx: 30, ry: 86, bump: 10 }, 5)}
-  ${paw(160, 452, 34)}${paw(240, 452, 34)}
-  <g class="head" id="noodle-head">
-    <path d="M138 254 Q200 296 262 254" stroke="${OUTLINE}" stroke-width="26" fill="none" stroke-linecap="round"/>
-    <path d="M138 254 Q200 296 262 254" stroke="#9b7be0" stroke-width="17" fill="none" stroke-linecap="round"/>
-    <path d="M144 252 Q200 288 256 252" stroke="#b9a2f2" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <rect x="188" y="266" width="24" height="16" rx="5" fill="#cbb7ff" stroke="${OUTLINE}" stroke-width="3"/>
-    ${part({ cx: 122, cy: 196, rx: 40, ry: 74, bump: 12 }, 7)}
-    ${part({ cx: 278, cy: 196, rx: 40, ry: 74, bump: 12 }, 7)}
-    ${part({ cx: 200, cy: 158, rx: 66, ry: 66, bump: 11 }, 4)}
-    ${part({ cx: 200, cy: 92, rx: 80, ry: 56, bump: 14 }, 12)}
-    <path d="M152 150 Q150 112 200 110 Q250 112 248 150 Q252 196 236 214 Q220 236 200 236 Q180 236 164 214 Q148 196 152 150Z" fill="${FUR}"/>
-    ${eye(178, 164)}${eye(222, 164)}
-    <ellipse cx="200" cy="208" rx="36" ry="27" fill="#2a2a35" stroke="${OUTLINE}" stroke-width="3"/>
-    <path d="M186 196 Q200 186 214 196 Q216 206 200 212 Q184 206 186 196Z" fill="#15151a" stroke="${OUTLINE}" stroke-width="2.5"/>
-    <ellipse cx="195" cy="195" rx="5" ry="2.8" fill="#fff" opacity=".45"/>
-    <path d="M200 212 v6 M178 216 Q200 238 222 216" stroke="${OUTLINE}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-    <path d="M184 220 Q200 236 216 220 Q214 232 200 236 Q186 232 184 220Z" fill="#5b1f2a"/>
-    <path d="M190 228 Q200 222 210 228 Q212 242 200 244 Q188 242 190 228Z" fill="#f48aa0" stroke="${OUTLINE}" stroke-width="2.5"/>
-    <circle id="noodle-mouth-ball" cx="200" cy="238" r="24" fill="#e53935" stroke="#fff" stroke-width="5" visibility="hidden"/>
-  </g>
-</svg>`;
+export function noodleHtml({ withIds = true } = {}) {
+  const ball = withIds
+    ? `<span class="mouth-ball" id="noodle-mouth-ball" hidden
+        style="left:${(MOUTH.x * 100).toFixed(2)}%;top:${(MOUTH.y * 100).toFixed(2)}%;width:${(MOUTH.size * 100).toFixed(2)}%"></span>`
+    : '';
+  return `<img class="noodle-img" src="${NOODLE.src}" width="${NOODLE.width}" height="${NOODLE.height}"
+      alt="Noodle the black poodle" draggable="false" decoding="async">${ball}`;
 }
 
 export function starSvg() {
-  return `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4l7.6 15.5 17 2.5-12.3 12 2.9 17L30 43l-15.2 8 2.9-17L5.4 22l17-2.5z" fill="#ffcf3f" stroke="#6b4a3f" stroke-width="4" stroke-linejoin="round"/><path d="M20 22l8-2" stroke="#fff6c8" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 60 60" aria-hidden="true">
+    <defs><radialGradient id="star-g" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff3a8"/><stop offset=".55" stop-color="#ffcf3f"/><stop offset="1" stop-color="#eaa21b"/></radialGradient></defs>
+    <path d="M30 4l7.6 15.5 17 2.5-12.3 12 2.9 17L30 43l-15.2 8 2.9-17L5.4 22l17-2.5z" fill="url(#star-g)" stroke="#5e4036" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M19 23l9-1.5M24 15l3-5" stroke="#fffbe0" stroke-width="3" stroke-linecap="round"/>
+  </svg>`;
 }
 
 /** Dashed-outline pointing hand, like a "tap here" hint. Points up. */
@@ -86,13 +44,18 @@ export function handSvg() {
   return `<svg viewBox="0 0 100 104" aria-hidden="true">
     <g stroke="#5b4038" stroke-width="7" stroke-dasharray="7 6" fill="#fff">${shapes}</g>
     <g fill="#fff">${shapes}</g>
+    <path d="M44 12 v20" stroke="#e9e2dc" stroke-width="4" stroke-linecap="round"/>
   </svg>`;
 }
 
 export function nextArrowSvg() {
-  return `<svg viewBox="0 0 220 110" aria-hidden="true">
-    <path d="M10 30 h120 v-24 l80 49 -80 49 v-24 h-120 z" fill="#7ad3cf" stroke="#3d5f63" stroke-width="7" stroke-linejoin="round"/>
-    <path d="M18 38 h120" stroke="#b6f0ec" stroke-width="5" stroke-linecap="round"/>
-    <text x="88" y="70" text-anchor="middle" font-size="40" font-weight="700" fill="#fff" stroke="#3d5f63" stroke-width="6" paint-order="stroke" font-family="Fredoka, system-ui, sans-serif">Next</text>
+  return `<svg viewBox="0 0 220 116" aria-hidden="true">
+    <defs>
+      <linearGradient id="next-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8ece6"/><stop offset=".5" stop-color="#6fcfc8"/><stop offset="1" stop-color="#47aaa3"/></linearGradient>
+    </defs>
+    <path d="M12 38 h120 v-24 l78 49 -78 49 v-24 h-120 z" fill="#2f4c50" opacity=".35" transform="translate(0 6)"/>
+    <path d="M10 30 h120 v-24 l80 49 -80 49 v-24 h-120 z" fill="url(#next-g)" stroke="#2f4c50" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M18 38 h118 M138 20 l52 32" stroke="#e2fffb" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    <text x="86" y="70" text-anchor="middle" font-size="38" font-weight="700" fill="#fff" stroke="#2f4c50" stroke-width="7" paint-order="stroke" font-family="Fredoka, system-ui, sans-serif" letter-spacing="1">Next</text>
   </svg>`;
 }

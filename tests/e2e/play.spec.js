@@ -21,6 +21,9 @@ test('shows the playroom, Noodle and a big play button', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Color Ball Fetch' })).toBeVisible();
   await expect(page.getByRole('img', { name: /poodle/i }).first()).toBeVisible();
   await expect(page.locator('.room-svg:visible')).toHaveCount(1);
+  // Noodle's picture actually loaded
+  const loaded = await page.locator('.start-noodle img').evaluate((img) => img.complete && img.naturalWidth > 0);
+  expect(loaded).toBe(true);
   const box = await page.getByRole('button', { name: 'Play' }).boundingBox();
   expect(box.width).toBeGreaterThanOrEqual(120);
 });
@@ -50,13 +53,13 @@ test('the right ball is fetched, fills the star bar, and Next starts a new round
   await expect(page.locator('#bubble')).toContainText(`Yes! The ${target} ball!`);
   await expect(score(page)).toHaveAttribute('data-score', '1');
   await expect(page.locator('#bar-fill')).toHaveAttribute('style', /width: 20%/);
-  await expect(page.locator('#noodle-mouth-ball')).toHaveAttribute('visibility', 'visible');
+  await expect(page.locator('#noodle-mouth-ball')).toBeVisible();
   await expect(page.locator('#hand')).toBeVisible();
 
   await next(page).click();
   await expect(page.locator('#app')).not.toHaveAttribute('data-target', target);
   await expect(page.locator('#task-text')).toHaveText(/^Bring me the \w+ Ball!$/);
-  await expect(page.locator('#noodle-mouth-ball')).toHaveAttribute('visibility', 'hidden');
+  await expect(page.locator('#noodle-mouth-ball')).toBeHidden();
   await expect(next(page)).toBeDisabled();
 });
 

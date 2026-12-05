@@ -27,12 +27,23 @@ const pick = (list, rng) => list[Math.floor(rng() * list.length)];
 const capitalize = (word) => word[0].toUpperCase() + word.slice(1);
 
 export function ballSvg(item) {
+  const g = `ball-${item.id}`;
   return `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-  <ellipse cx="50" cy="94" rx="30" ry="5" fill="#6b3f2a" opacity=".2"/>
-  <circle cx="50" cy="48" r="45" fill="#fff" stroke="#6b4a3f" stroke-width="4"/>
-  <circle cx="50" cy="48" r="37" fill="${item.hex}" stroke="${item.shade}" stroke-width="3"/>
-  <path d="M17 52 a34 34 0 0 0 66 0 a40 30 0 0 1 -66 0z" fill="${item.shade}" opacity=".35"/>
-  <path d="M28 40 a24 24 0 0 1 20 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+  <defs>
+    <radialGradient id="${g}" cx=".36" cy=".3" r=".78">
+      <stop offset="0" stop-color="#fff" stop-opacity=".9"/>
+      <stop offset=".12" stop-color="${item.hex}"/>
+      <stop offset=".75" stop-color="${item.hex}"/>
+      <stop offset="1" stop-color="${item.shade}"/>
+    </radialGradient>
+    <linearGradient id="${g}-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#efe6da"/></linearGradient>
+  </defs>
+  <ellipse cx="50" cy="95" rx="32" ry="5" fill="#4a2a18" opacity=".25"/>
+  <circle cx="50" cy="48" r="45" fill="url(#${g}-rim)" stroke="#5e4036" stroke-width="3.5"/>
+  <circle cx="50" cy="48" r="37.5" fill="url(#${g})" stroke="${item.shade}" stroke-width="2"/>
+  <path d="M18 56 a33 33 0 0 0 64 0 a38 28 0 0 1 -64 0z" fill="${item.shade}" opacity=".3"/>
+  <ellipse cx="38" cy="32" rx="11" ry="6.5" fill="#fff" opacity=".75" transform="rotate(-35 38 32)"/>
+  <circle cx="64" cy="66" r="3" fill="#fff" opacity=".35"/>
 </svg>`;
 }
 

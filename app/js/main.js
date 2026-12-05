@@ -1,7 +1,7 @@
 import { createGame } from './game.js';
 import { colorsMode } from './modes/colors.js';
 import { createSpeaker } from './speech.js';
-import { noodleSvg, starSvg, handSvg, nextArrowSvg, MOUTH } from './noodle.js';
+import { noodleHtml, starSvg, handSvg, nextArrowSvg, MOUTH } from './noodle.js';
 import { roomSvg } from './room.js';
 
 const params = new URLSearchParams(location.search);
@@ -28,8 +28,8 @@ const hand = $('hand');
 const nextBtn = $('next');
 
 $('room').innerHTML = roomSvg('tall') + roomSvg('wide');
-noodle.innerHTML = noodleSvg();
-$('start-noodle').innerHTML = noodleSvg({ withIds: false });
+noodle.innerHTML = noodleHtml();
+$('start-noodle').innerHTML = noodleHtml({ withIds: false });
 $('star').innerHTML = starSvg();
 hand.innerHTML = handSvg();
 nextBtn.innerHTML = nextArrowSvg();
@@ -86,7 +86,7 @@ function startRound() {
   hideHand();
   nextBtn.disabled = true;
   noodle.classList.remove('happy');
-  mouthBall.setAttribute('visibility', 'hidden');
+  mouthBall.hidden = true;
   bubble.textContent = '';
   renderProgress(game.getState().score);
 
@@ -117,10 +117,11 @@ async function fetchBall(button) {
   const mouth = { x: n.left + n.width * MOUTH.x, y: n.top + n.height * MOUTH.y };
   const dx = mouth.x - (b.left + b.width / 2);
   const dy = mouth.y - (b.top + b.height / 2);
-  const scale = (n.width * 0.135) / b.width;
+  const scale = (n.width * MOUTH.size) / b.width;
   const lean = dx > 0 ? -1 : 1;
 
   const flyer = button.querySelector('svg').cloneNode(true);
+  // The ball art has a white rim; the mouth ball is the inner part, so scale to match.
   flyer.classList.add('flyer');
   Object.assign(flyer.style, { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` });
   document.body.append(flyer);
@@ -144,7 +145,7 @@ async function fetchBall(button) {
   );
   await Promise.all([fly.finished, hop.finished]);
   flyer.remove();
-  mouthBall.setAttribute('visibility', 'visible');
+  mouthBall.hidden = false;
 }
 
 function party(colorHex) {
@@ -180,7 +181,7 @@ async function onPick(button, item) {
 
   busy = true;
   hideHand();
-  mouthBall.setAttribute('fill', mode.carryColor(item));
+  mouthBall.style.setProperty('--ball-color', mode.carryColor(item));
   await fetchBall(button);
   renderProgress(result.score, { celebrate: true });
   noodle.classList.add('happy');

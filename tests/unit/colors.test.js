@@ -49,7 +49,7 @@ describe('colors mode', () => {
   it('draws each ball in its own color', () => {
     for (const c of COLORS) {
       const svg = ballSvg(c);
-      expect(svg).toContain(`fill="${c.hex}"`);
+      expect(svg).toContain(`stop-color="${c.hex}"`);
       expect(svg).toContain('aria-hidden="true"');
     }
   });
