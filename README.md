@@ -23,7 +23,7 @@ The child taps the right thing, it bounces into Noodle's mouth while she hops, a
 - **Grown-up corner.** Press and hold the version number in the bottom corner for 3 seconds to start over.
 - **Noodle is alive.** She runs in when a place starts, play bows if nobody taps for a while, then gets sleepy and curls up for a nap; any tap wakes her. Tap her for a trick (wink, roll over, wiggle). After a miss she tilts her head, then gives an encouraging look. Her size and footing are tuned per scene (`--dog` and `--dog-wide-drop` in `app/styles.css`). The painted poses holding a red ball are left unused, since her favorite ball is purple.
 
-Gifts are 5 collars (painted onto her collar layer in code), 5 painted hats (party hat, pink bow, flower crown, crown, chef hat; placed on her head with each sprite's headTop anchor, see `HAT_FIT` in `app/js/sprites.js`) and 8 toys. The place prizes are the flower crown, the crown and the chef hat. (The sunglasses were dropped: they never sat right over her eyes. A save that owned them just loses them quietly. The blue collar is also out for now.)
+Gifts are 6 collars (painted onto her collar layer in code; `scripts/art/collar-rings.mjs` added the buckle ring to every collar layer so the whole collar changes color), 5 painted hats (party hat, pink bow, flower crown, crown, chef hat; placed on her head with each sprite's headTop anchor, see `HAT_FIT` in `app/js/sprites.js`) and 8 toys. The place prizes are the flower crown, the crown and the chef hat. (The sunglasses were dropped: they never sat right over her eyes. A save that owned them just loses them quietly.)
 
 ## How it plays
 

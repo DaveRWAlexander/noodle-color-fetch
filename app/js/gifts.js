@@ -35,6 +35,7 @@ const hat = (id, name, a = 'A') => ({
 
 export const GIFTS = [
   collar('red', 'red', { color: '#e53935' }),
+  collar('blue', 'blue', { color: '#1e88e5' }),
   collar('pink', 'pink', { color: '#f06292' }),
   collar('rainbow', 'rainbow', { pattern: 'rainbow' }),
   collar('dots', 'polka dot', { color: '#e53935', pattern: 'dots' }),
