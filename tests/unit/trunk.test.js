@@ -258,8 +258,8 @@ describe('saving', () => {
     expect(save.gifts).toEqual(['collar-red', 'toy-kite']);
     expect(save.wearing).toEqual({ collar: 'collar-red', hat: null, toy: null });
     expect(save.presents).toBe(0);
-    // Gifts taken out of the game (blue collar, sunglasses) just disappear.
-    const old = migrate({ gifts: ['collar-blue', 'hat-sunglasses', 'toy-duck'], wearing: { collar: 'collar-blue', hat: 'hat-sunglasses' } });
+    // Gifts taken out of the game (like the sunglasses) just disappear.
+    const old = migrate({ gifts: ['collar-plaid', 'hat-sunglasses', 'toy-duck'], wearing: { collar: 'collar-plaid', hat: 'hat-sunglasses' } });
     expect(old.gifts).toEqual(['toy-duck']);
     expect(old.wearing).toEqual({ collar: null, hat: null, toy: null });
     expect(migrate('nonsense')).toEqual(newSave());
