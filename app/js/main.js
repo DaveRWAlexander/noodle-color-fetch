@@ -521,6 +521,8 @@ async function onPick(button, item, paint) {
   wakeQuietly();
   hideHand();
   const thisRound = roundId;
+  if (mode.countOnFind) await countPile(button, thisRound);
+  if (thisRound !== roundId) return;
   await fetchToy(button, item, paint);
   if (thisRound !== roundId) return;
   noodle.classList.add('happy');
@@ -555,6 +557,23 @@ async function onPick(button, item, paint) {
   if (thisRound !== roundId) return;
   await sleep(ms(BREATHER_MS));
   if (thisRound === roundId) startRound();
+}
+
+/** In the park, Noodle counts the pile out loud, one thing at a time, before she fetches it. */
+async function countPile(button, thisRound) {
+  button.classList.add('tallying');
+  setPose('main', POSE.count);
+  const nums = button.querySelectorAll('.thing-num');
+  for (const [i, thing] of [...button.querySelectorAll('.thing')].entries()) {
+    if (thisRound !== roundId) return;
+    restart(thing, 'count');
+    nums[i]?.classList.add('shown');
+    button.dataset.counted = String(i + 1);
+    FIGURES.main.bubble.textContent = NUMBERS[i];
+    restart(FIGURES.main.bubble, 'pop');
+    await Promise.all([Promise.race([say(NUMBERS[i]), sleep(ms(1000))]), sleep(ms(500))]);
+  }
+  button.classList.remove('tallying');
 }
 
 let lastCheer = null;

@@ -2,13 +2,16 @@
 
 A learning game for kids around 5, starring **Noodle the Poodle**: a black standard poodle girl with a purple collar.
 
-Noodle goes on a walk to three painted places, and each one teaches something:
+Noodle goes on a walk to six painted places, and each one teaches something:
 
 | Place | What Noodle asks for |
 | --- | --- |
 | Backyard | Colored balls: *"Bring me the red ball!"* |
 | Bedroom | Shapes, then colors and shapes together: *"Bring me the green star!"* |
 | Kitchen | Foods: *"Can you find the banana?"* |
+| Bathroom | Big and small: *"Bring me the tiniest duck!"* Every duck is a different size and color, and the one Noodle wants is always the biggest or the tiniest. |
+| Toy room | Toys by name: *"Where's the teddy bear?"* |
+| Park | Counting: *"Bring me three acorns!"* Every pile holds the same thing, so only the number matters. After a find Noodle counts the pile out loud. |
 
 The child taps the right thing, it bounces into Noodle's mouth while she hops, and she shows it off in a painted picture. Every try is cheered, there is no way to lose, and no reading is needed: every line is spoken aloud and also shown in Noodle's speech bubble for grown-ups.
 

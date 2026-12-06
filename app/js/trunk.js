@@ -145,12 +145,12 @@ export function openPresent(save, placeId, { rng = Math.random, gifts = readyGif
     stops: { ...save.stops, [place.id]: done },
   };
   const ready = new Set(gifts.map((g) => g.id));
-  const prizeId = ready.has(place.prize) ? place.prize : place.backupPrize;
+  // The prize, or the backup when the prize has no art or is already owned.
+  const prizeId = [place.prize, place.backupPrize].find((id) => ready.has(id) && !save.gifts.includes(id));
   const prize =
-    before < STOPS_PER_PLACE && done === STOPS_PER_PLACE && !save.gifts.includes(prizeId)
-      ? GIFTS.find((g) => g.id === prizeId)
-      : null;
-  const prizes = PLACES.flatMap((p) => [p.prize, p.backupPrize]);
+    before < STOPS_PER_PLACE && done === STOPS_PER_PLACE && prizeId ? GIFTS.find((g) => g.id === prizeId) : null;
+  // Only the main prizes stay out of presents; backups can turn up any time.
+  const prizes = PLACES.map((p) => p.prize);
   const offer = offerGifts(next, { rng, gifts, keep: prize ? [prize.id, ...prizes] : prizes });
   return { save: next, offer: offer.filter((g) => g.id !== prize?.id), prize };
 }

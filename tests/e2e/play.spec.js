@@ -15,7 +15,14 @@ async function seed(page, save) {
   );
 }
 
-const PLACE_NAMES = { backyard: 'Backyard', bedroom: 'Bedroom', kitchen: 'Kitchen' };
+const PLACE_NAMES = {
+  backyard: 'Backyard',
+  bedroom: 'Bedroom',
+  kitchen: 'Kitchen',
+  bathroom: 'Bathroom',
+  toyroom: 'Toy room',
+  park: 'Park',
+};
 
 /** Play, then pick a place on the map. Returns what Noodle asks for. */
 async function start(page, place = 'backyard') {
@@ -54,7 +61,7 @@ test('shows Noodle in the backyard and a big play button', async ({ page }) => {
   expect(box.width).toBeGreaterThanOrEqual(120);
 });
 
-test('Play opens the walk map: three places with paw prints, and the closet', async ({ page }) => {
+test('Play opens the walk map: six places with paw prints, and the closet', async ({ page }) => {
   await page.goto('/?fast');
   await page.getByRole('button', { name: 'Play' }).click();
   await expect(page.locator('#app')).toHaveAttribute('data-state', 'map');
@@ -171,6 +178,70 @@ test('the kitchen asks for foods, and Noodle holds the one she fetched', async (
   const pose = await noodleImg(page).getAttribute('data-pose');
   const held = await page.locator('#noodle .held').count();
   expect(pose === `noodle-sit-happy-${target}` || held === 1).toBe(true);
+});
+
+test('the bathroom asks for the biggest or the tiniest duck, and each duck is a different size', async ({ page }) => {
+  // A child who has been doing well sees three ducks.
+  await seed(page, { levels: { bathroom: 3 } });
+  const target = await start(page, 'bathroom');
+  await expect(page.locator('#app')).toHaveAttribute('data-scene', 'bathtime');
+  const ask = await page.locator('#task-text').textContent();
+  expect(ask).toMatch(/^(Bring me|Can you find) the (Biggest|Tiniest) duck[!?]$/);
+  const ducks = page.locator('#tray .sizes');
+  await expect(ducks).toHaveCount(3);
+  const sizeOf = (el) => Number(el.querySelector('.duck').style.getPropertyValue('--size'));
+  const sizes = await ducks.evaluateAll((els) => els.map((el) => Number(el.querySelector('.duck').style.getPropertyValue('--size'))));
+  expect(new Set(sizes).size).toBe(3);
+  const mine = await item(page, target).evaluate(sizeOf);
+  expect(mine).toBe(/Biggest/.test(ask) ? Math.max(...sizes) : Math.min(...sizes));
+  // Every duck is easy to tap, even the tiniest.
+  for (const width of await ducks.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width))) {
+    expect(width).toBeGreaterThanOrEqual(88);
+  }
+
+  await page.locator(`#tray .sizes:not([data-item="${target}"])`).first().click();
+  await expect(page.locator('#bubble')).toContainText(/That one is (smaller|bigger)\. Good try!/);
+  await findIt(page, target);
+  await expect(page.locator('#bubble')).toContainText(/Yes! The (biggest|tiniest) duck!/);
+});
+
+test('the toy room asks for toys by name', async ({ page }) => {
+  const target = await start(page, 'toyroom');
+  await expect(page.locator('#app')).toHaveAttribute('data-scene', 'toyroom');
+  // A new place starts with two toys to pick from.
+  await expect(page.locator('#tray .toys img')).toHaveCount(2);
+  const name = await item(page, target).getAttribute('aria-label');
+  await expect(page.locator('#task-text')).toContainText(new RegExp(name, 'i'));
+  await findIt(page, target);
+  await expect(page.locator('#bubble')).toContainText(`Yes! The ${name}!`);
+});
+
+test('the park asks to count, and Noodle counts the pile after a find', async ({ page }) => {
+  await seed(page, { levels: { park: 3 } });
+  const target = await start(page, 'park');
+  await expect(page.locator('#app')).toHaveAttribute('data-scene', 'park');
+  const [thing, count] = target.split('-');
+  await expect(page.locator('#task-text .number-word')).toHaveText(count);
+  const piles = page.locator('#tray .counting');
+  await expect(piles).toHaveCount(3);
+  const counts = await piles.evaluateAll((els) => els.map((el) => el.querySelectorAll('.thing').length));
+  expect(new Set(counts).size).toBe(3);
+  await expect(item(page, target).locator('.thing')).toHaveCount(Number(count));
+  // Every pile holds the same thing, so only the number matters.
+  await expect(page.locator(`#tray .thing[src$="park-${thing}.webp"]`)).toHaveCount(counts.reduce((a, b) => a + b));
+
+  await findIt(page, target);
+  await expect(item(page, target).locator('.thing-num.shown')).toHaveCount(Number(count));
+  await expect(page.locator('#bubble')).toContainText(/^Yes! (One|Two|Three|Four|Five) /);
+});
+
+test('finishing the bathroom gives the squeaky duck', async ({ page }) => {
+  await seed(page, { bones: 9, presents: 1, stops: { bathroom: 2 } });
+  const target = await start(page, 'bathroom');
+  await item(page, target).click();
+  await page.getByRole('button', { name: 'Open the present' }).click();
+  await page.locator('#gifts .gift-card').first().click();
+  await expect(page.locator('#gifts .gift-card.prize')).toHaveAttribute('data-item', 'toy-duck');
 });
 
 test('the first jar fills after 5 bones and opens a present; the next jar holds 10', async ({ page }) => {

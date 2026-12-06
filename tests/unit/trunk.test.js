@@ -95,7 +95,7 @@ describe('presents', () => {
       const { offer } = openPresent(fullJar(save), 'backyard');
       for (const g of offer) {
         expect(save.gifts).not.toContain(g.id);
-        expect(PLACES.flatMap((p) => [p.prize, p.backupPrize])).not.toContain(g.id);
+        expect(PLACES.map((p) => p.prize)).not.toContain(g.id);
       }
     }
   });
@@ -189,8 +189,8 @@ describe('gifts and the closet', () => {
 });
 
 describe('places', () => {
-  it('has the backyard, the bedroom and the kitchen, with three stops each', () => {
-    expect(PLACES.map((p) => p.id)).toEqual(['backyard', 'bedroom', 'kitchen']);
+  it('has six places, with three stops each', () => {
+    expect(PLACES.map((p) => p.id)).toEqual(['backyard', 'bedroom', 'kitchen', 'bathroom', 'toyroom', 'park']);
     const modes = new Set(MODES.map((m) => m.id));
     for (const p of PLACES) {
       expect(p.stops).toHaveLength(STOPS_PER_PLACE);
@@ -254,13 +254,16 @@ describe('saving', () => {
       presents: 'x',
     });
     expect(save.bones).toBe(JAR_SIZE);
-    expect(save.stops).toEqual({ backyard: 2, bedroom: 0, kitchen: 0 });
+    expect(save.stops).toEqual({ backyard: 2, bedroom: 0, kitchen: 0, bathroom: 0, toyroom: 0, park: 0 });
     // Saves from before growing difficulty start every place at 2 choices.
-    expect(save.levels).toEqual({ backyard: 2, bedroom: 2, kitchen: 2 });
+    expect(save.levels).toEqual({ backyard: 2, bedroom: 2, kitchen: 2, bathroom: 2, toyroom: 2, park: 2 });
     expect(migrate({ levels: { backyard: '3', bedroom: 9, kitchen: 'x' } }).levels).toEqual({
       backyard: 3,
       bedroom: 4,
       kitchen: 2,
+      bathroom: 2,
+      toyroom: 2,
+      park: 2,
     });
     expect(save.gifts).toEqual(['collar-red', 'toy-kite']);
     expect(save.wearing).toEqual({ collar: 'collar-red', hat: null, toy: null });
@@ -274,7 +277,7 @@ describe('saving', () => {
   });
 
   it('keeps paw prints from when the bedroom was called the playroom', () => {
-    expect(migrate({ stops: { backyard: 1, playroom: 2 } }).stops).toEqual({ backyard: 1, bedroom: 2, kitchen: 0 });
+    expect(migrate({ stops: { backyard: 1, playroom: 2 } }).stops).toEqual({ backyard: 1, bedroom: 2, kitchen: 0, bathroom: 0, toyroom: 0, park: 0 });
     expect(migrate({ stops: { playroom: 2, bedroom: 3 } }).stops.bedroom).toBe(3);
   });
 
