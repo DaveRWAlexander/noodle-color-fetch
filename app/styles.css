@@ -233,7 +233,11 @@ img { -webkit-user-drag: none; }
   .tray[data-mode="counting"][data-count="4"] { --ball: min(13vw, 20vh, 160px); }
   /* Things sit on the floor or the grass, not up on the wall */
   #app[data-scene="bathtime"] .tray { margin-bottom: 1vh; }
-  #app[data-scene="livingroom"] .tray { margin-bottom: 1vh; }
+  /* Living room: the bottom bar is tall, so let the toys drop past it onto the rug.
+     The stage goes above the bar so the dropped toys can still be tapped. */
+  #app[data-scene="livingroom"] .stage { z-index: 3; }
+  #app[data-scene="livingroom"] .tray { margin-bottom: 1vh; translate: -8vw calc(240px - 11vh); }
+  #app[data-scene="livingroom"] .tray[data-count="4"] { grid-auto-flow: column; grid-template-columns: none; --ball: min(11vw, 22vh, 150px); }
   #app[data-scene="park"] .tray { margin-bottom: 9vh; }
 }
 
