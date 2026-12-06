@@ -229,6 +229,10 @@ test('the living room is open on the map and plays the find-the-toy game', async
   await findIt(page, target);
   // Piggy and Chaton are names, so they come without "the".
   await expect(page.locator('#bubble')).toContainText(new RegExp(`Yes! (The )?${name}!`));
+  // She carries it in her mouth in a painted picture, not a sticker floating by her face.
+  const held = target === 'ball' ? 'noodle-sit-happy-ball-purple' : `noodle-sit-happy-toy-${target}`;
+  await expect(noodleImg(page)).toHaveAttribute('data-pose', held);
+  await expect(page.locator('#noodle .held, .flyer')).toHaveCount(0);
 });
 
 test('every place on the map is open', async ({ page }) => {

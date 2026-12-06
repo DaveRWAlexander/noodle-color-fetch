@@ -304,7 +304,7 @@ function startRound() {
   roundId += 1;
   clearTimeout(autoNext);
   hideHand();
-  noodle.querySelector('.held')?.remove();
+  noodle.querySelectorAll('.held, .dropped').forEach((el) => el.remove());
   delete app.dataset.found;
   noodle.classList.remove('happy');
   wakeQuietly();
@@ -438,9 +438,21 @@ async function fetchToy(button, item, paint) {
   const b = button.getBoundingClientRect();
   const n = pictureRect(noodleImg);
   const mouth = { x: n.left + n.width * MOUTH.x, y: n.top + n.height * MOUTH.y };
-  const dx = mouth.x - (b.left + b.width / 2);
-  const dy = mouth.y - (b.top + b.height / 2);
-  const scale = (n.width * MOUTH.size) / b.width;
+  let dx = mouth.x - (b.left + b.width / 2);
+  let dy = mouth.y - (b.top + b.height / 2);
+  let scale = (n.width * MOUTH.size) / b.width;
+  // A toy she carries flies to where it hangs in her picture, at that size,
+  // so the swap to the painted Noodle holding it doesn't jump.
+  const hold = mode.carries && sprite ? item.hold : null;
+  if (hold) {
+    const t = button.querySelector('img')?.getBoundingClientRect() ?? b;
+    scale = (n.width * hold.w) / t.width;
+    // The box scales around its own middle, so the toy's offset from that middle scales too.
+    const ox = (t.left + t.width / 2 - (b.left + b.width / 2)) * scale;
+    const oy = (t.top + t.height / 2 - (b.top + b.height / 2)) * scale;
+    dx = n.left + n.width * (hold.x + hold.w / 2) - ox - (b.left + b.width / 2);
+    dy = n.top + n.height * (hold.y + hold.h / 2) - oy - (b.top + b.height / 2);
+  }
   const lean = dx > 0 ? -1 : 1;
 
   const flyer = button.firstElementChild.cloneNode(true);
@@ -470,6 +482,18 @@ async function fetchToy(button, item, paint) {
     setPose('main', sprite);
     await noodleImg.decode().catch(() => {});
     flyer.remove();
+    // Chomp: she snaps it out of the air with a little squash.
+    if (!reduced) {
+      noodle.animate(
+        [
+          { transform: 'scale(1) rotate(0)' },
+          { transform: `scale(1.05, .94) rotate(${lean * -2}deg)`, offset: 0.35 },
+          { transform: 'scale(.98, 1.03) rotate(0)', offset: 0.7 },
+          { transform: 'scale(1) rotate(0)' },
+        ],
+        { duration: 320, easing: 'ease-out' },
+      );
+    }
     return;
   }
   setPose('main', POSE.sit);
@@ -552,7 +576,8 @@ async function onPick(button, item, paint) {
     await fetchToy(button, item, paint);
     if (thisRound !== roundId) return;
   }
-  noodle.classList.add('happy');
+  // A toy gets a proud shake side to side before the happy wiggle.
+  noodle.classList.add(mode.carries ? 'shaking' : 'happy');
   party(mode.carryColor(item, paint));
   const line = result.milestone ? mode.milestone(result.score) : mode.praise(item);
   const spoken = noodleSays(line);
@@ -568,8 +593,10 @@ async function onPick(button, item, paint) {
   // least a moment, even where speech is silent.
   await Promise.all([spoken, sleep(testMode ? 0 : SHOW_OFF_MS)]);
   if (thisRound !== roundId) return;
-  noodle.classList.remove('happy');
+  noodle.classList.remove('happy', 'shaking');
   if (bone.full) {
+    if (mode.carries) await dropToy(item, thisRound);
+    if (thisRound !== roundId) return;
     countBones(thisRound);
     return;
   }
@@ -580,7 +607,7 @@ async function onPick(button, item, paint) {
     return;
   }
   // No Next button: she celebrates, takes a breath, and asks for the next one.
-  await celebrate(thisRound);
+  await (mode.carries ? celebrateWithToy(item, thisRound) : celebrate(thisRound));
   if (thisRound !== roundId) return;
   await sleep(ms(BREATHER_MS));
   if (thisRound === roundId) startRound();
@@ -631,6 +658,87 @@ async function celebrate(thisRound) {
   await sleep(ms(CHEER_MS));
   if (thisRound !== roundId) return;
   setPose('main', POSE.sit);
+}
+
+/** With a toy in her mouth she keeps it: two happy bounces and a bark, then she drops it. */
+async function celebrateWithToy(item, thisRound) {
+  sfx.play('bark');
+  if (!reduced) {
+    noodle.animate(
+      [
+        { transform: 'translateY(0) scale(1)' },
+        { transform: 'translateY(-9%) scale(.97, 1.04)', offset: 0.22 },
+        { transform: 'translateY(0) scale(1.05, .95)', offset: 0.42 },
+        { transform: 'translateY(-6%) scale(.98, 1.03)', offset: 0.64 },
+        { transform: 'translateY(0) scale(1.03, .97)', offset: 0.84 },
+        { transform: 'translateY(0) scale(1)' },
+      ],
+      { duration: 1000, easing: 'ease-out' },
+    );
+  }
+  await sleep(ms(1000));
+  if (thisRound !== roundId) return;
+  await dropToy(item, thisRound);
+}
+
+/**
+ * She lets go of the toy: a big one drops at her paws with a bump, a small one
+ * she may toss with a flick of her head. It lands, then fades away.
+ */
+async function dropToy(item, thisRound) {
+  const hold = item.hold;
+  if (reduced || !hold) {
+    setPose('main', POSE.sit);
+    return;
+  }
+  const pic = pictureRect(noodleImg);
+  const box = noodle.getBoundingClientRect();
+  const toy = document.createElement('img');
+  toy.className = 'dropped';
+  toy.src = mode.art(item);
+  toy.alt = '';
+  const w = pic.width * hold.w;
+  const h = pic.height * hold.h;
+  const left = pic.left - box.left + pic.width * hold.x;
+  const top = pic.top - box.top + pic.height * hold.y;
+  Object.assign(toy.style, { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${h}px` });
+  noodle.append(toy);
+  await toy.decode().catch(() => {});
+  if (thisRound !== roundId) return toy.remove();
+  setPose('main', POSE.sit);
+  // How far down to the floor, where its bottom meets her paws.
+  const fall = box.height - (top + h) + h * 0.12;
+  const toss = (item.size ?? 1) < 0.9 && Math.random() < 0.5;
+  const side = toss ? box.width * 0.5 : 0;
+  const spin = toss ? 340 : item.size >= 0.9 ? 18 : -24;
+  const frames = toss
+    ? [
+        { transform: 'translate(0, 0) rotate(0)', easing: 'ease-out' },
+        { transform: `translate(${side * 0.45}px, ${-h * 0.9}px) rotate(${spin * 0.5}deg)`, offset: 0.4, easing: 'ease-in' },
+        { transform: `translate(${side}px, ${fall}px) rotate(${spin}deg)`, offset: 0.78, easing: 'ease-out' },
+        { transform: `translate(${side * 1.06}px, ${fall - h * 0.1}px) rotate(${spin + 12}deg)`, offset: 0.89, easing: 'ease-in' },
+        { transform: `translate(${side * 1.1}px, ${fall}px) rotate(${spin + 16}deg)` },
+      ]
+    : [
+        { transform: 'translate(0, 0) rotate(0)', easing: 'ease-in' },
+        { transform: `translate(0, ${fall}px) rotate(${spin}deg)`, offset: 0.62, easing: 'ease-out' },
+        { transform: `translate(0, ${fall - h * 0.14}px) rotate(${spin * 1.25}deg)`, offset: 0.8, easing: 'ease-in' },
+        { transform: `translate(0, ${fall}px) rotate(${spin * 1.35}deg)` },
+      ];
+  // She nods it out of her mouth (or flicks her head for a toss).
+  noodle.animate(
+    toss
+      ? [{ transform: 'rotate(0)' }, { transform: 'rotate(7deg)', offset: 0.35 }, { transform: 'rotate(0)' }]
+      : [{ transform: 'translateY(0)' }, { transform: 'translateY(3%) scale(1.02, .97)', offset: 0.35 }, { transform: 'translateY(0)' }],
+    { duration: 420, easing: 'ease-out' },
+  );
+  const drop = toy.animate(frames, { duration: toss ? 760 : 600, fill: 'forwards' });
+  await drop.finished.catch(() => {});
+  if (thisRound !== roundId) return toy.remove();
+  toy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, delay: 150, fill: 'forwards' }).finished.then(
+    () => toy.remove(),
+    () => toy.remove(),
+  );
 }
 
 // ---------- A full jar: count the bones, then a present ----------

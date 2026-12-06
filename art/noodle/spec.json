@@ -385,6 +385,78 @@
     "app/assets/noodle/noodle-sit-happy-duck.webp"
    ],
    "prompt": "Noodle sitting and holding a SMALL yellow rubber duck in her mouth. The duck is little: only about as wide as her muzzle, clearly much smaller than her head. The duck must look exactly like the attached yellow rubber duck sticker: same rounded shape, pale butter-yellow body with soft shading, orange beak, small brown eye and the same dark brown outline. Her mouth is gently closed around the duck's back, the duck faces forward toward the viewer, and none of the duck is hidden by her ears. Noodle looks proud and happy."
+  },
+  {
+   "id": "noodle-sit-happy-toy-piggy",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "toy-piggy",
+   "references": [
+    "app/assets/noodle/noodle-sit-happy-duck-big.webp",
+    "app/assets/scenes/items/toys-piggy.webp"
+   ],
+   "prompt": "Edit of noodle-sit-happy-duck-big: same Noodle, the duck replaced by her piggy toy (drawn like its sticker), hanging by the scruff of its neck, heavy body sagging down to near her paws. Her jaws close on it so it is clearly in her mouth.",
+   "note": "Drawn with gemini-3.1-flash-image (1K, an edit of the duck sprite with the toy sticker); processed by scripts/art/process-held.mjs."
+  },
+  {
+   "id": "noodle-sit-happy-toy-lizard",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "toy-lizard",
+   "references": [
+    "app/assets/noodle/noodle-sit-happy-duck-big.webp",
+    "app/assets/scenes/items/toys-lizard.webp"
+   ],
+   "prompt": "Edit of noodle-sit-happy-duck-big: same Noodle, the duck replaced by her lizard toy (drawn like its sticker), held by the middle, draped down both sides of her mouth. Her jaws close on it so it is clearly in her mouth.",
+   "note": "Drawn with gemini-3.1-flash-image (1K, an edit of the duck sprite with the toy sticker); processed by scripts/art/process-held.mjs."
+  },
+  {
+   "id": "noodle-sit-happy-toy-chaton",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "toy-chaton",
+   "references": [
+    "app/assets/noodle/noodle-sit-happy-duck-big.webp",
+    "app/assets/scenes/items/toys-chaton.webp"
+   ],
+   "prompt": "Edit of noodle-sit-happy-duck-big: same Noodle, the duck replaced by her chaton toy (drawn like its sticker), hanging by the scruff like a mother cat carry, legs and tail dangling. Her jaws close on it so it is clearly in her mouth.",
+   "note": "Drawn with gemini-3.1-flash-image (1K, an edit of the duck sprite with the toy sticker); processed by scripts/art/process-held.mjs."
+  },
+  {
+   "id": "noodle-sit-happy-toy-puppy",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "toy-puppy",
+   "references": [
+    "app/assets/noodle/noodle-sit-happy-duck-big.webp",
+    "app/assets/scenes/items/toys-puppy.webp"
+   ],
+   "prompt": "Edit of noodle-sit-happy-duck-big: same Noodle, the duck replaced by her puppy toy (drawn like its sticker), hanging by the scruff, all white, legs dangling. Her jaws close on it so it is clearly in her mouth.",
+   "note": "Drawn with gemini-3.1-flash-image (1K, an edit of the duck sprite with the toy sticker); processed by scripts/art/process-held.mjs."
+  },
+  {
+   "id": "noodle-sit-happy-toy-squirrel",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "toy-squirrel",
+   "references": [
+    "app/assets/noodle/noodle-sit-happy-duck-big.webp",
+    "app/assets/scenes/items/toys-squirrel.webp"
+   ],
+   "prompt": "Edit of noodle-sit-happy-duck-big: same Noodle, the duck replaced by her squirrel toy (drawn like its sticker), hanging by the scruff, tail drooping. Her jaws close on it so it is clearly in her mouth.",
+   "note": "Drawn with gemini-3.1-flash-image (1K, an edit of the duck sprite with the toy sticker); processed by scripts/art/process-held.mjs."
+  },
+  {
+   "id": "noodle-sit-happy-toy-antler",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "toy-antler",
+   "references": [
+    "app/assets/noodle/noodle-sit-happy-duck-big.webp",
+    "app/assets/scenes/items/toys-antler.webp"
+   ],
+   "prompt": "Edit of noodle-sit-happy-duck-big: same Noodle, the duck replaced by her antler toy (drawn like its sticker), held crosswise between her teeth like a bone. Her jaws close on it so it is clearly in her mouth.",
+   "note": "Drawn with gemini-3.1-flash-image (1K, an edit of the duck sprite with the toy sticker); processed by scripts/art/process-held.mjs."
   }
  ]
 }

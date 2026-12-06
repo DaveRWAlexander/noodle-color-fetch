@@ -307,6 +307,9 @@ img { -webkit-user-drag: none; }
 
 /* ---------- Noodle's moves ---------- */
 .noodle.happy { animation: happy .55s ease-in-out infinite; }
+/* A toy in her mouth: a proud shake side to side, then the happy wiggle. */
+.noodle.shaking { animation: toy-shake .7s ease-in-out, happy .55s ease-in-out .7s infinite; }
+.dropped { position: absolute; z-index: 2; pointer-events: none; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 3px 2px rgba(40, 20, 10, .3)); }
 .noodle.tilt { animation: tilt .9s ease-in-out; }
 .noodle.bounce, .start-noodle.bounce { animation: bounce .45s ease-out; }
 .noodle-spot .noodle, .start-noodle { cursor: pointer; }
@@ -634,6 +637,7 @@ img { -webkit-user-drag: none; }
 @keyframes happy { 0%, 100% { transform: translateY(0) rotate(0) scale(1, 1); } 25% { transform: translateY(-5%) rotate(-3deg) scale(.98, 1.03); } 50% { transform: translateY(0) rotate(0) scale(1.03, .97); } 75% { transform: translateY(-5%) rotate(3deg) scale(.98, 1.03); } }
 @keyframes bounce { 0%, 100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-6%) scale(.97, 1.04); } 60% { transform: translateY(0) scale(1.04, .96); } }
 @keyframes snooze { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(30px, -60px) scale(1.2); } }
+@keyframes toy-shake { 0%, 100% { transform: rotate(0); } 14% { transform: rotate(-6deg); } 28% { transform: rotate(5deg); } 42% { transform: rotate(-5deg); } 56% { transform: rotate(4deg); } 70% { transform: rotate(-2deg); } 84% { transform: rotate(1deg); } }
 @keyframes tilt { 0%, 100% { transform: rotate(0); } 35%, 65% { transform: rotate(-6deg); } }
 @keyframes breathe-dog { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.008, 1.018); } }
 @keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
