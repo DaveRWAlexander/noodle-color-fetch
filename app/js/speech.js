@@ -33,6 +33,7 @@ export function createSpeaker({
   settleMs = 120,
   setTimer = (fn, ms) => setTimeout(fn, ms),
   clearTimer = (id) => clearTimeout(id),
+  now = () => Date.now(),
 } = {}) {
   const supported = Boolean(synth && Utterance);
   let muted = false;
@@ -40,11 +41,16 @@ export function createSpeaker({
   // current one is always kept referenced here.
   let current = null;
   let finishCurrent = null;
+  // When the voice was last stopped. A line that comes right after any stop
+  // (also one from the narrator, a moment before it calls speak) waits the
+  // rest of settleMs, or phone Chrome can drop it.
+  let stoppedAt = -Infinity;
 
   function stop() {
     finishCurrent?.();
     if (supported && (synth.speaking || synth.pending)) {
       synth.cancel();
+      stoppedAt = now();
       return true;
     }
     return false;
@@ -52,7 +58,8 @@ export function createSpeaker({
 
   function speak(text) {
     if (!supported || muted || !text) return Promise.resolve(false);
-    const interrupted = stop();
+    stop();
+    const wait = settleMs - (now() - stoppedAt);
 
     return new Promise((resolve) => {
       let done = false;
@@ -84,7 +91,7 @@ export function createSpeaker({
         fallback = setTimer(finish, estimateMs(text, rate) + 2000);
       };
 
-      if (interrupted) setTimer(start, settleMs);
+      if (wait > 0) setTimer(start, wait);
       else start();
     });
   }

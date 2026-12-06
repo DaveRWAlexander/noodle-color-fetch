@@ -134,3 +134,30 @@ describe('createSpeaker', () => {
     expect(synth.cancel).toHaveBeenCalled();
   });
 });
+
+describe('a line that follows a stop', () => {
+  it('waits a moment even when the stop came from outside, before speak()', () => {
+    const synth = fakeSynth();
+    const speaker = createSpeaker({ synth, Utterance: FakeUtterance, settleMs: 100 });
+    speaker.speak("Let's go to the bathroom! Bath time!");
+    // The narrator stops the old line first, then asks for the next one.
+    speaker.cancel();
+    speaker.speak('Bring me the smaller duck!');
+    expect(synth.speak).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(99);
+    expect(synth.speak).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1);
+    expect(synth.speak).toHaveBeenCalledTimes(2);
+    expect(synth.spoken[1].text).toBe('Bring me the smaller duck!');
+  });
+
+  it('starts straight away when nothing was stopped lately', () => {
+    const synth = fakeSynth();
+    const speaker = createSpeaker({ synth, Utterance: FakeUtterance, settleMs: 100 });
+    speaker.speak('One!');
+    synth.finishLine();
+    vi.advanceTimersByTime(500);
+    speaker.speak('Two!');
+    expect(synth.speak).toHaveBeenCalledTimes(2);
+  });
+});

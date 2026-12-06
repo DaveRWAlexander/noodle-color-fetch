@@ -195,8 +195,6 @@ function noodleSays(lines, which = 'main') {
   return say(lines);
 }
 
-/** Says a line, but never holds the game up for longer than `max` (for lines with no clip). */
-const sayBriefly = (lines, which, max = 2500) => Promise.race([noodleSays(lines, which), sleep(ms(max))]);
 
 function stopTalking() {
   sayToken += 1;
@@ -573,7 +571,7 @@ async function countPile(button, thisRound) {
     button.dataset.counted = String(i + 1);
     FIGURES.main.bubble.textContent = NUMBERS[i];
     restart(FIGURES.main.bubble, 'pop');
-    await Promise.all([Promise.race([say(NUMBERS[i]), sleep(ms(1000))]), sleep(ms(500))]);
+    await Promise.all([say(NUMBERS[i]), sleep(ms(500))]);
   }
   button.classList.remove('tallying');
 }
@@ -614,7 +612,7 @@ async function countBones(thisRound) {
   jar.classList.add('counting');
   await noise('howl');
   if (thisRound !== roundId) return;
-  await sayBriefly(TRUNK_LINES.full, 'main', 3000);
+  await noodleSays(TRUNK_LINES.full, 'main');
   for (let i = 0; i < bones.length; i++) {
     if (thisRound !== roundId) return;
     restart(bones[i], 'count');
@@ -622,7 +620,7 @@ async function countBones(thisRound) {
     boneNums[i].classList.add('shown');
     jar.dataset.counted = String(i + 1);
     FIGURES.main.bubble.textContent = NUMBERS[i];
-    await Promise.all([Promise.race([say(NUMBERS[i]), sleep(ms(1000))]), sleep(ms(550))]);
+    await Promise.all([say(NUMBERS[i]), sleep(ms(550))]);
   }
   jar.classList.remove('counting');
   if (thisRound !== roundId) return;
@@ -660,23 +658,23 @@ jar.addEventListener('click', async () => {
   jar.dataset.counted = '0';
   setPose('main', POSE.count);
   if (n === 0) {
-    await sayBriefly(TRUNK_LINES.jarEmpty, 'main', 2500);
+    await noodleSays(TRUNK_LINES.jarEmpty, 'main');
   } else {
-    await sayBriefly(TRUNK_LINES.jarCount, 'main', 3000);
+    await noodleSays(TRUNK_LINES.jarCount, 'main');
     for (let i = 0; i < n; i++) {
       if (!still()) return;
       restart(bones[i], 'count');
       boneNums[i].classList.add('shown');
       jar.dataset.counted = String(i + 1);
       FIGURES.main.bubble.textContent = NUMBERS[i];
-      await Promise.all([Promise.race([say(NUMBERS[i]), sleep(ms(1000))]), sleep(ms(550))]);
+      await Promise.all([say(NUMBERS[i]), sleep(ms(550))]);
     }
   }
   if (!still()) return;
   // The faint empty spots wiggle: that many more bones, then a present.
   jar.dataset.left = String(size - n);
   bones.slice(n).forEach((bone) => restart(bone, 'wish'));
-  await sayBriefly(moreToGo(size - n), 'main', 3000);
+  await noodleSays(moreToGo(size - n), 'main');
   if (!still()) return;
   await sleep(testMode ? TEST_HOLD_MS : JAR_TOLD_MS);
   if (!still()) return;
@@ -743,7 +741,7 @@ $('present-box').addEventListener('click', async () => {
     // Every gift is already Noodle's: a happy spin instead.
     setPose('present', POSE.spin);
     party('#86d6cf');
-    await sayBriefly(TRUNK_LINES.surprise, 'present', 3500);
+    await noodleSays(TRUNK_LINES.surprise, 'present');
     return presentDone();
   }
   const cards = present.offer.map((gift) => giftCard(gift));
@@ -775,7 +773,7 @@ async function pickGift(card) {
   party('#ffd84d');
   stopTalking();
   await noise('yip');
-  await sayBriefly(gift.happy, 'present', 3500);
+  await noodleSays(gift.happy, 'present');
   if (present.prize) return givePrize();
   presentDone();
 }
@@ -794,10 +792,10 @@ async function givePrize() {
   persist();
   stopTalking();
   await noise('howl');
-  await sayBriefly(prizeLine(place), 'present', 3500);
+  await noodleSays(prizeLine(place), 'present');
   dress();
   setPose('present', POSE.proud);
-  await sayBriefly(prize.happy, 'present', 3500);
+  await noodleSays(prize.happy, 'present');
   presentDone();
 }
 
@@ -819,7 +817,7 @@ function leavePresent() {
     return;
   }
   startStop();
-  sayBriefly(TRUNK_LINES.keepGoing, 'main', 1500).then(() => {
+  noodleSays(TRUNK_LINES.keepGoing, 'main').then(() => {
     if (app.dataset.state === 'playing' && !busy) say(currentPrompt);
   });
 }
@@ -847,7 +845,7 @@ async function choosePlace(id) {
   hideHand();
   const card = $('places').querySelector(`[data-place="${id}"]`);
   card?.classList.add('chosen');
-  await sayBriefly(MAP_LINES[id], 'map', 1800);
+  await noodleSays(MAP_LINES[id], 'map');
   if (app.dataset.state !== 'map') return;
   startStop();
 }
