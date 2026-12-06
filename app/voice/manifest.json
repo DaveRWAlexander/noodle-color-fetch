@@ -661,6 +661,7 @@
     "Yes! The purple ball! Hooray! You did it!": "yes-the-purple-ball-hooray-you-did-it.mp3",
     "Yes! The purple ball! You're amazing!": "yes-the-purple-ball-youre-amazing.mp3",
     "Yes! The purple ball! High five!": "yes-the-purple-ball-high-five.mp3",
+    "That's Piggy. Good try! Can you find the purple ball?": "thats-piggy-good-try-can-you-find-the-purple-ball.mp3",
     "That's the lizard. Good try! Can you find the purple ball?": "thats-the-lizard-good-try-can-you-find-the-purple-ball.mp3",
     "That's Chaton. Good try! Can you find the purple ball?": "thats-chaton-good-try-can-you-find-the-purple-ball.mp3",
     "That's the puppy. Good try! Can you find the purple ball?": "thats-the-puppy-good-try-can-you-find-the-purple-ball.mp3",
@@ -747,8 +748,5 @@
     "Ooh, a crown! Do I look fancy?": "ooh-a-crown-do-i-look-fancy.mp3",
     "A chef hat!": "a-chef-hat.mp3",
     "Ooh, a chef hat! Do I look fancy?": "ooh-a-chef-hat-do-i-look-fancy.mp3"
-  },
-  "todo": [
-    "That's Piggy. Good try! Can you find the purple ball?"
-  ]
+  }
 }

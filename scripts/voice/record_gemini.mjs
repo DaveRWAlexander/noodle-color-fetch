@@ -65,7 +65,10 @@ const usage = existsSync(USAGE) ? JSON.parse(readFileSync(USAGE, 'utf8')) : { ca
 const script = (text) => text.trim().split(/(?<=[.!?])\s+/).filter(Boolean).join(' <short pause> ');
 // Chaton is French for kitten: say it the French way.
 const FRENCH = ' Chaton is a French word (the family is in Quebec): say it the Quebec French way, sha-TOHN, not chat-on.';
-const style = (text) => (/^(Oops|Good try|That's the)/.test(text) ? GENTLE : CHEER) + (/Chaton/.test(text) ? FRENCH : '');
+// Piggy (a toy pig) kept coming out as "Pinky".
+const PIGGY = ' Piggy is the name of a toy pig: say it clearly as PIG-ee, with a hard G, never "Pinky".';
+const style = (text) => (/^(Oops|Good try|That's the)/.test(text) ? GENTLE : CHEER)
+  + (/Chaton/.test(text) ? FRENCH : '') + (/Piggy/.test(text) ? PIGGY : '');
 const rawPath = (line) => path.join(CACHE, `${line.file.slice(0, -4)}.wav`);
 const done = (line) => existsSync(rawPath(line)) || (kept.has(line.file) && existsSync(path.join(OUT, line.file)));
 const cost = () => usage.out * PRICE_OUT + usage.in * PRICE_IN
