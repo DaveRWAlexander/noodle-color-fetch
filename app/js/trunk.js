@@ -89,6 +89,7 @@ export const stopsDone = (save, placeId) => save.stops[placeId] ?? 0;
 export function suggestedPlace(save) {
   let best = null;
   for (const place of PLACES) {
+    if (place.closed) continue;
     const done = save.stops[place.id];
     if (done < STOPS_PER_PLACE && (best === null || done < save.stops[best.id])) best = place;
   }

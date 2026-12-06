@@ -222,6 +222,13 @@ describe('places', () => {
     expect(suggestedPlace({ ...newSave(), stops: { backyard: 3, bedroom: 2, kitchen: 3 } }).id).toBe('bedroom');
     expect(suggestedPlace({ ...newSave(), stops: { backyard: 3, bedroom: 3, kitchen: 3 } }).id).toBe('backyard');
   });
+
+  it('never suggests a closed place (the toy room, for now)', () => {
+    expect(placeById('toyroom').closed).toBe(true);
+    const stops = { backyard: 3, bedroom: 3, kitchen: 3, bathroom: 3, toyroom: 0, park: 3 };
+    expect(suggestedPlace({ ...newSave(), stops }).id).not.toBe('toyroom');
+    expect(PLACES.filter((p) => p.closed).map((p) => p.id)).toEqual(['toyroom']);
+  });
 });
 
 describe('saving', () => {

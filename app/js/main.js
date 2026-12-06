@@ -809,7 +809,13 @@ function renderPlaces() {
     card.innerHTML = `<span class="place-pic"><img src="assets/scenes/${p.scene}-wide.webp" alt="" draggable="false"></span>
       <span class="place-name">${p.name[0].toUpperCase() + p.name.slice(1)}</span>
       <span class="paws">${Array.from({ length: STOPS_PER_PLACE }, (_, i) => `<span class="paw${i < done ? ' lit' : ''}">${pawSvg(i < done)}</span>`).join('')}</span>`;
-    card.addEventListener('click', () => choosePlace(p.id));
+    // A closed place is shown greyed out and can't be picked (see places.js).
+    if (p.closed) {
+      card.disabled = true;
+      card.classList.add('closed');
+    } else {
+      card.addEventListener('click', () => choosePlace(p.id));
+    }
     nav.append(card);
   }
 }
