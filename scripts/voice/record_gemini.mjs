@@ -30,7 +30,7 @@ const USAGE = path.join(CACHE, 'usage.json');
 export const MODEL = 'gemini-3.8-flash-tts';
 export const VOICE = 'Zephyr';
 const URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-const PRICE_OUT = 9 / 1e6; // $ per audio output token (preview price, 2026)
+const PRICE_OUT = (process.argv.includes('--lite') ? 6 : 9) / 1e6; // $ per audio output token (preview price, 2026)
 const PRICE_IN = 0.5 / 1e6;
 const CHECK_MODEL = 'gemini-3.8-flash'; // transcribes pieces to check each split
 const CHECK_IN = 1 / 1e6, CHECK_OUT = 3.75 / 1e6; // rough $ per token, padded
@@ -47,6 +47,9 @@ const arg = (name, dflt) => {
 const LIMIT = arg('--limit', 90); // TTS calls this run (the key allows 100 a day)
 // --partial: record nothing, just write a manifest from the Zephyr clips so far.
 const PARTIAL = process.argv.includes('--partial');
+// --lite: record with Flash Lite TTS (same Zephyr voice, own daily limit, $6/M audio tokens).
+const LITE = process.argv.includes('--lite');
+const TTS_MODEL = LITE ? 'gemini-3.8-flash-lite-tts' : MODEL;
 const BATCH = arg('--batch', 8);
 const DRY = process.argv.includes('--dry');
 const key = process.env.GEMINI_API_KEY;
@@ -58,7 +61,9 @@ const kept = new Set(existsSync(KEPT) ? readFileSync(KEPT, 'utf8').split(/\r?\n/
 const usage = existsSync(USAGE) ? JSON.parse(readFileSync(USAGE, 'utf8')) : { calls: 0, in: 0, out: 0, checks: 0, checkIn: 0, checkOut: 0 };
 
 const script = (text) => text.trim().split(/(?<=[.!?])\s+/).filter(Boolean).join(' <short pause> ');
-const style = (text) => (/^(Oops|Good try|That's the)/.test(text) ? GENTLE : CHEER);
+// Chaton is French for kitten: say it the French way.
+const FRENCH = ' Chaton is a French word (the family is in Quebec): say it the Quebec French way, sha-TOHN, not chat-on.';
+const style = (text) => (/^(Oops|Good try|That's the)/.test(text) ? GENTLE : CHEER) + (/Chaton/.test(text) ? FRENCH : '');
 const rawPath = (line) => path.join(CACHE, `${line.file.slice(0, -4)}.wav`);
 const done = (line) => existsSync(rawPath(line)) || (kept.has(line.file) && existsSync(path.join(OUT, line.file)));
 const cost = () => usage.out * PRICE_OUT + usage.in * PRICE_IN
@@ -68,7 +73,7 @@ let made = 0;
 async function call(texts) {
   if (LIMIT && made >= LIMIT) throw new Error(`Stopped: reached --limit ${LIMIT}`);
   const body = {
-    model: MODEL,
+    model: TTS_MODEL,
     input: [{ type: 'user_input', content: [{ type: 'text',
       text: texts.map(script).join(' <long pause> <long pause> '),
       annotations: [{ type: 'speech_metadata', style: style(texts[0]) }] }] }],

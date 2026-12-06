@@ -167,9 +167,11 @@ const SAME = {
   youre: 'you are', thats: 'that is', lets: 'let us', its: 'it is', wheres: 'where is', heres: 'here is',
   whats: 'what is', theres: 'there is', im: 'i am', dont: 'do not', cant: 'can not', cannot: 'can not',
   okay: 'ok', youll: 'you will', well: 'well', ill: 'i will', isnt: 'is not', didnt: 'did not', whos: 'who is',
+  // Chaton (French for kitten) is said the French way; transcripts spell it many ways.
+  chatan: 'chaton', shaton: 'chaton', shatan: 'chaton', shatone: 'chaton', shatong: 'chaton', chatton: 'chaton',
 };
 const NOISE = new Set(['woof', 'woofs', 'arf', 'yip', 'yay', 'oh', 'ooh', 'wow', 'ha', 'hee', 'hmm', 'um', 'uh',
-  'aw', 'aww', 'ah', 'yippee', 'hooray', 'hurray', 'whee', 'whoa', 'huh', 'heh', 'hehe', 'hm', 'mm', 'mmm']);
+  'aw', 'aww', 'ah', 'yippee', 'hooray', 'hurray', 'whee', 'whoa', 'huh', 'heh', 'hehe', 'hm', 'mm', 'mmm', 'haha', 'hahaha']);
 export const words = (t) => t.toLowerCase().replace(/[’']/g, '')
   .replace(/\b\d{1,2}\b/g, (d) => ` ${spell(Number(d))} `)
   .replace(/[^a-z]+/g, ' ').trim().split(' ').filter(Boolean)
