@@ -1546,6 +1546,174 @@
         }
       },
       "collarLayer": "assets/noodle/collar/noodle-sit-happy-duck-small.webp"
+    },
+    {
+      "id": "noodle-sit-happy-toy-antler",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "toy-antler",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-toy-antler.webp",
+      "width": 599,
+      "height": 900,
+      "displayHeight": 1,
+      "anchors": {
+        "neck": {
+          "x": 0.71,
+          "y": 0.414
+        },
+        "collarBox": [
+          0.499,
+          0.369,
+          0.816,
+          0.432
+        ],
+        "headTop": {
+          "x": 0.651,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-toy-antler.webp"
+    },
+    {
+      "id": "noodle-sit-happy-toy-chaton",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "toy-chaton",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-toy-chaton.webp",
+      "width": 597,
+      "height": 900,
+      "displayHeight": 1,
+      "anchors": {
+        "neck": {
+          "x": 0.57,
+          "y": 0.396
+        },
+        "collarBox": [
+          0.518,
+          0.363,
+          0.635,
+          0.423
+        ],
+        "headTop": {
+          "x": 0.616,
+          "y": 0.02
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-toy-chaton.webp"
+    },
+    {
+      "id": "noodle-sit-happy-toy-lizard",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "toy-lizard",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-toy-lizard.webp",
+      "width": 601,
+      "height": 900,
+      "displayHeight": 1,
+      "anchors": {
+        "neck": {
+          "x": 0.532,
+          "y": 0.38
+        },
+        "collarBox": [
+          0.519,
+          0.364,
+          0.547,
+          0.397
+        ],
+        "headTop": {
+          "x": 0.54,
+          "y": 0.032
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-toy-lizard.webp"
+    },
+    {
+      "id": "noodle-sit-happy-toy-piggy",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "toy-piggy",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-toy-piggy.webp",
+      "width": 609,
+      "height": 900,
+      "displayHeight": 1,
+      "anchors": {
+        "neck": {
+          "x": 0.548,
+          "y": 0.39
+        },
+        "collarBox": [
+          0.514,
+          0.364,
+          0.585,
+          0.414
+        ],
+        "headTop": {
+          "x": 0.558,
+          "y": 0.03
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-toy-piggy.webp"
+    },
+    {
+      "id": "noodle-sit-happy-toy-puppy",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "toy-puppy",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-toy-puppy.webp",
+      "width": 590,
+      "height": 900,
+      "displayHeight": 1,
+      "anchors": {
+        "neck": {
+          "x": 0.59,
+          "y": 0.404
+        },
+        "collarBox": [
+          0.515,
+          0.366,
+          0.683,
+          0.432
+        ],
+        "headTop": {
+          "x": 0.645,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-toy-puppy.webp"
+    },
+    {
+      "id": "noodle-sit-happy-toy-squirrel",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "toy-squirrel",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-toy-squirrel.webp",
+      "width": 597,
+      "height": 900,
+      "displayHeight": 1,
+      "anchors": {
+        "neck": {
+          "x": 0.613,
+          "y": 0.407
+        },
+        "collarBox": [
+          0.514,
+          0.366,
+          0.717,
+          0.433
+        ],
+        "headTop": {
+          "x": 0.648,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-toy-squirrel.webp"
     }
   ]
 }

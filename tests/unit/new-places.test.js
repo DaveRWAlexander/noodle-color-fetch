@@ -115,6 +115,20 @@ describe('toy room', () => {
     expect(toysMode.render(TOYS[0])).toContain(toyArt(TOYS[0]));
   });
 
+  it('has a painted Noodle carrying every toy in her mouth, and knows where it hangs', () => {
+    expect(toysMode.carries).toBe(true);
+    for (const toy of TOYS) {
+      const id = toysMode.fetchSprite(toy);
+      expect(id).toBe(toy.id === 'ball' ? 'noodle-sit-happy-ball-purple' : `noodle-sit-happy-toy-${toy.id}`);
+      expect(existsSync(`${process.cwd()}/app/assets/noodle/${id}.webp`), id).toBe(true);
+      expect(existsSync(`${process.cwd()}/app/assets/noodle/collar/${id.replace(/-purple$/, '')}.webp`), id).toBe(true);
+      const { x, y, w, h } = toy.hold;
+      for (const v of [x, y, w, h]) expect(v).toBeGreaterThan(0);
+      expect(x + w).toBeLessThanOrEqual(1);
+      expect(y + h).toBeLessThanOrEqual(1);
+    }
+  });
+
   it("draws Noodle's toys at their real sizes, biggest first", () => {
     const byId = Object.fromEntries(TOYS.map((t) => [t.id, t]));
     expect(Object.keys(byId)).toEqual(['piggy', 'lizard', 'chaton', 'puppy', 'squirrel', 'antler', 'ball']);
@@ -136,7 +150,7 @@ describe('toy room', () => {
     expect(toysMode.praise(puppy, () => 0)).toMatch(/^Yes! The puppy! /);
     expect(toysMode.praise(piggy, () => 0)).toMatch(/^Yes! Piggy! /);
     expect(toysMode.fetchSprite(ball)).toBe('noodle-sit-happy-ball-purple');
-    expect(toysMode.fetchSprite(piggy)).toBeNull();
+    expect(toysMode.fetchSprite(piggy)).toBe('noodle-sit-happy-toy-piggy');
     expect(toysMode.carryColor(puppy)).toBe(puppy.hex);
   });
 
