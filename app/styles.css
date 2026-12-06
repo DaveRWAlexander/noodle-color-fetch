@@ -189,6 +189,10 @@ img { -webkit-user-drag: none; }
 .tray[data-mode="sizes"] { align-items: end; }
 .duck { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100%; }
 .ball .duck img, .flyer .duck img, .held .duck img { width: calc(var(--size, 1) * 100%); height: auto; }
+/* Toy room: Noodle's real toys at their real sizes next to each other, all sitting on the floor.
+   The button stays full size, so the little ones are still easy to tap. */
+.sized { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100%; }
+.ball .sized img, .sized.flyer img, .sized.held img { width: calc(var(--size, 1) * 100%); height: auto; }
 /* Park: a pile of things to count, set out like the dots on a die */
 .ball.counting {
   border-radius: 30%; background: rgba(255, 253, 240, .82); border: 4px solid rgba(107, 74, 63, .45);
