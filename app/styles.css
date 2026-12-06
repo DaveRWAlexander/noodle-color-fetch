@@ -172,7 +172,7 @@ img { -webkit-user-drag: none; }
 #app[data-scene="backyard"] { --dog: .8; --dog-wide-drop: 5vh; }
 #app[data-scene="bedroom"] { --dog: .76; --dog-wide-drop: 14vh; }
 #app[data-scene="kitchen"] { --dog: .74; --dog-wide-drop: 17vh; }
-#app[data-scene="bathtime"] { --dog: .78; --dog-wide-drop: 10vh; }
+#app[data-scene="bathtime"] { --dog: .86; --dog-wide-drop: 20vh; }
 #app[data-scene="toyroom"] { --dog: .78; --dog-wide-drop: 10vh; }
 #app[data-scene="park"] { --dog: .8; --dog-wide-drop: 8vh; }
 .noodle-spot .noodle { height: calc(min(44vh, 540px) * var(--dog)); translate: 0 var(--dog-drop); }
