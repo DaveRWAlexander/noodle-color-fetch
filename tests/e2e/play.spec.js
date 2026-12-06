@@ -181,6 +181,8 @@ test('the kitchen asks for foods, and Noodle holds the one she fetched', async (
 });
 
 test('the bathroom asks for the biggest or the tiniest duck, and each duck is a different size', async ({ page }) => {
+  // A child who has been doing well sees three ducks.
+  await seed(page, { levels: { bathroom: 3 } });
   const target = await start(page, 'bathroom');
   await expect(page.locator('#app')).toHaveAttribute('data-scene', 'bathtime');
   const ask = await page.locator('#task-text').textContent();
@@ -206,7 +208,8 @@ test('the bathroom asks for the biggest or the tiniest duck, and each duck is a 
 test('the toy room asks for toys by name', async ({ page }) => {
   const target = await start(page, 'toyroom');
   await expect(page.locator('#app')).toHaveAttribute('data-scene', 'toyroom');
-  await expect(page.locator('#tray .toys img')).toHaveCount(3);
+  // A new place starts with two toys to pick from.
+  await expect(page.locator('#tray .toys img')).toHaveCount(2);
   const name = await item(page, target).getAttribute('aria-label');
   await expect(page.locator('#task-text')).toContainText(new RegExp(name, 'i'));
   await findIt(page, target);
@@ -214,6 +217,7 @@ test('the toy room asks for toys by name', async ({ page }) => {
 });
 
 test('the park asks to count, and Noodle counts the pile after a find', async ({ page }) => {
+  await seed(page, { levels: { park: 3 } });
   const target = await start(page, 'park');
   await expect(page.locator('#app')).toHaveAttribute('data-scene', 'park');
   const [thing, count] = target.split('-');
