@@ -20,7 +20,7 @@ const PLACE_NAMES = {
   bedroom: 'Bedroom',
   kitchen: 'Kitchen',
   bathroom: 'Bathroom',
-  toyroom: 'Toy room',
+  livingroom: 'Living room',
   park: 'Park',
 };
 
@@ -214,24 +214,9 @@ test('with two ducks the bathroom asks for the bigger or the smaller one', async
   await expect(page.locator('#bubble')).toContainText(/Yes! The (bigger|smaller) duck!/);
 });
 
-test('the toy room is greyed out on the map for now, and can not be picked', async ({ page }) => {
-  await page.goto('/?fast');
-  await page.getByRole('button', { name: 'Play' }).click();
-  const card = page.getByRole('button', { name: 'Toy room', exact: true });
-  await expect(card).toBeDisabled();
-  await expect(card).toHaveClass(/closed/);
-  await card.click({ force: true });
-  await expect(page.locator('#app')).toHaveAttribute('data-state', 'map');
-  // The others stay open.
-  await expect(page.getByRole('button', { name: 'Park', exact: true })).toBeEnabled();
-});
-
-test('the toy room game still works behind the scenes, ready to open again', async ({ page }) => {
-  await page.goto('/?fast&place=toyroom');
-  await page.getByRole('button', { name: 'Play' }).click();
-  await expect(page.locator('#app')).toHaveAttribute('data-state', 'playing');
-  const target = await page.locator('#app').getAttribute('data-target');
-  await expect(page.locator('#app')).toHaveAttribute('data-scene', 'toyroom');
+test('the living room is open on the map and plays the find-the-toy game', async ({ page }) => {
+  const target = await start(page, 'livingroom');
+  await expect(page.locator('#app')).toHaveAttribute('data-scene', 'livingroom');
   // A new place starts with two toys to pick from.
   await expect(page.locator('#tray .toys img')).toHaveCount(2);
   const name = await item(page, target).getAttribute('aria-label');
@@ -239,6 +224,13 @@ test('the toy room game still works behind the scenes, ready to open again', asy
   await findIt(page, target);
   // Piggy and Chaton are names, so they come without "the".
   await expect(page.locator('#bubble')).toContainText(new RegExp(`Yes! (The )?${name}!`));
+});
+
+test('every place on the map is open', async ({ page }) => {
+  await page.goto('/?fast');
+  await page.getByRole('button', { name: 'Play' }).click();
+  await expect(page.locator('.place-card')).toHaveCount(6);
+  await expect(page.locator('.place-card.closed')).toHaveCount(0);
 });
 
 test('the park asks to count, and Noodle counts the pile after a find', async ({ page }) => {

@@ -45,11 +45,18 @@ export function migrate(raw) {
   const save = newSave();
   if (!raw || typeof raw !== 'object') return save;
   save.bones = clampInt(raw.bones, 0, JAR_SIZE);
-  // The bedroom used to be called the playroom: keep those paw prints.
-  const oldStops = { ...(raw.stops?.playroom !== undefined && { bedroom: raw.stops.playroom }), ...raw.stops };
+  // Renamed places keep their paw prints and level: the bedroom used to be
+  // the playroom, and the living room took over the toy room's game.
+  const renamed = (old) => ({
+    ...(old?.playroom !== undefined && { bedroom: old.playroom }),
+    ...(old?.toyroom !== undefined && { livingroom: old.toyroom }),
+    ...old,
+  });
+  const oldStops = renamed(raw.stops);
   for (const place of PLACES) save.stops[place.id] = clampInt(oldStops[place.id], 0, STOPS_PER_PLACE);
   // Saves from before levels start every place at the easiest.
-  for (const place of PLACES) save.levels[place.id] = clampChoices(raw.levels?.[place.id]);
+  const oldLevels = renamed(raw.levels);
+  for (const place of PLACES) save.levels[place.id] = clampChoices(oldLevels[place.id]);
   const known = new Set(GIFTS.map((g) => g.id));
   save.gifts = [...new Set(Array.isArray(raw.gifts) ? raw.gifts : [])].filter((id) => known.has(id));
   for (const slot of WEAR_SLOTS) {

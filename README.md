@@ -10,7 +10,7 @@ Noodle goes on a walk to six painted places, and each one teaches something:
 | Bedroom | Shapes, then colors and shapes together: *"Bring me the green star!"* |
 | Kitchen | Foods: *"Can you find the banana?"* |
 | Bathroom | Big and small: *"Bring me the smallest duck!"* Every duck is a different size and color, and the one Noodle wants is always the biggest or the smallest. With only two ducks she says "bigger" or "smaller". |
-| Toy room | Toys by name: *"Where's the teddy bear?"* |
+| Living room | Toys by name: *"Where's the teddy bear?"* |
 | Park | Counting: *"Bring me three acorns!"* Every pile holds the same thing, so only the number matters. After a find Noodle counts the pile out loud. |
 
 The child taps the right thing, it bounces into Noodle's mouth while she hops, and she shows it off in a painted picture. Every try is cheered, there is no way to lose, and no reading is needed: every line is spoken aloud and also shown in Noodle's speech bubble for grown-ups.

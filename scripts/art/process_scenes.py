@@ -25,7 +25,7 @@ EXTS = {'.png', '.jpg', '.jpeg', '.webp'}
 SCENES = {
     'backyard': {'name': 'Sunny backyard', 'items': 'balls'},
     'playroom': {'name': 'Cosy playroom', 'items': 'toys'},
-    'toyroom': {'name': 'Toy room', 'items': 'toys'},
+    'livingroom': {'name': 'Living room', 'items': 'toys'},
     'kitchen': {'name': 'Family kitchen', 'items': 'food'},
     'bathtime': {'name': 'Bath time', 'items': 'bath'},
     'park': {'name': 'Park picnic', 'items': 'park'},

@@ -55,11 +55,10 @@ export const PLACES = [
     backupPrize: 'hat-bow',
   },
   {
-    id: 'toyroom',
-    name: 'toy room',
-    scene: 'toyroom',
-    // Greyed out on the map for now (David, 2026-12-05). Delete this line to open it again.
-    closed: true,
+    // David's own living room. It took the toy room's spot on the map.
+    id: 'livingroom',
+    name: 'living room',
+    scene: 'livingroom',
     stops: [
       { mode: 'toys' },
       { mode: 'toys' },
@@ -93,7 +92,7 @@ export const MAP_LINES = {
   bedroom: "Let's go to the bedroom!",
   kitchen: "Let's go to the kitchen!",
   bathroom: "Let's go to the bathroom! Bath time!",
-  toyroom: "Let's go to the toy room!",
+  livingroom: "Let's go to the living room!",
   park: "Let's go to the park!",
 };
 
