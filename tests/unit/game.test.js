@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createGame, shuffle, pickDistinct } from '../../app/js/game.js';
+import { createGame, shuffle, pickDistinct, clampChoices } from '../../app/js/game.js';
 import { colorsMode } from '../../app/js/modes/colors.js';
 
 /** Small deterministic RNG so tests never flake. */
@@ -36,12 +36,12 @@ describe('createGame', () => {
     expect(() => createGame({ items: [{ id: 'a' }] })).toThrow(TypeError);
   });
 
-  it('starts with three distinct choices that include the target', () => {
+  it('starts with two distinct choices that include the target', () => {
     const game = createGame(colorsMode, { rng: seeded(2) });
     const { choices, target, round } = game.nextRound();
     expect(round).toBe(1);
-    expect(choices).toHaveLength(3);
-    expect(new Set(choices.map((c) => c.id)).size).toBe(3);
+    expect(choices).toHaveLength(2);
+    expect(new Set(choices.map((c) => c.id)).size).toBe(2);
     expect(choices).toContain(target);
   });
 
@@ -99,24 +99,69 @@ describe('createGame', () => {
     expect(game.guess('red')).toBeNull();
   });
 
-  it('adds a fourth ball after five correct answers, and caps there', () => {
+  it('grows from 2 to 3 to 4 choices after 3 first-tap finds each, and caps there', () => {
     const game = createGame(colorsMode, { rng: seeded(10) });
     const counts = [];
-    for (let i = 0; i < 15; i++) {
+    for (let i = 0; i < 12; i++) {
       const { choices, target } = game.nextRound();
       counts.push(choices.length);
       const result = game.guess(target.id);
-      if (i === 4) expect(result).toMatchObject({ milestone: true, levelUp: true });
-      if (i === 9) expect(result).toMatchObject({ milestone: true, levelUp: false });
+      if (i === 2) expect(result).toMatchObject({ levelUp: true, choiceCount: 3 });
+      if (i === 4) expect(result).toMatchObject({ milestone: true, levelUp: false });
+      if (i === 5) expect(result).toMatchObject({ levelUp: true, choiceCount: 4 });
+      if (i === 8) expect(result).toMatchObject({ levelUp: false, choiceCount: 4 });
     }
-    expect(counts.slice(0, 5)).toEqual([3, 3, 3, 3, 3]);
-    expect(counts.slice(5)).toEqual(Array(10).fill(4));
+    expect(counts).toEqual([2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4, 4]);
+  });
+
+  it('only counts finds on the first tap toward growing', () => {
+    const game = createGame(colorsMode, { rng: seeded(11) });
+    const play = (misses) => {
+      game.nextRound();
+      for (let m = 0; m < misses; m++) game.guess(wrongId(game.getState()));
+      return game.guess(game.getState().target.id);
+    };
+    play(0);
+    play(0);
+    play(1); // one miss breaks the streak, but doesn't make it easier
+    play(0);
+    expect(play(0)).toMatchObject({ levelUp: false, levelDown: false, choiceCount: 2 });
+    expect(play(0)).toMatchObject({ levelUp: true, choiceCount: 3 });
+  });
+
+  it('eases back one choice after two hard rounds in a row, never below 2', () => {
+    const game = createGame(colorsMode, { rng: seeded(12), startChoices: 4 });
+    const hard = () => {
+      game.nextRound();
+      game.guess(wrongId(game.getState()));
+      game.guess(wrongId(game.getState()));
+      return game.guess(game.getState().target.id);
+    };
+    expect(hard()).toMatchObject({ levelDown: false, choiceCount: 4 });
+    expect(hard()).toMatchObject({ levelDown: true, choiceCount: 3 });
+    expect(game.nextRound().choices).toHaveLength(3);
+    game.guess(game.getState().target.id); // an easy find in between resets it
+    hard();
+    expect(hard()).toMatchObject({ levelDown: true, choiceCount: 2 });
+    hard();
+    expect(hard()).toMatchObject({ levelDown: false, choiceCount: 2 });
+  });
+
+  it('starts where it was told, kept between 2 and 4', () => {
+    expect(createGame(colorsMode, { startChoices: 3 }).nextRound().choices).toHaveLength(3);
+    expect(createGame(colorsMode, { startChoices: 9 }).nextRound().choices).toHaveLength(4);
+    expect(createGame(colorsMode, { startChoices: 0 }).nextRound().choices).toHaveLength(2);
+    expect(createGame(colorsMode, { startChoices: 'x' }).nextRound().choices).toHaveLength(2);
+  });
+
+  it('clampChoices turns anything into 2 to 4', () => {
+    expect([undefined, null, 'x', 1, 2, 3.7, 4, 12].map((v) => clampChoices(v))).toEqual([2, 2, 2, 2, 2, 3, 4, 4]);
   });
 
   it('never offers more choices than the mode has items', () => {
-    const tiny = { items: [{ id: 'a' }, { id: 'b' }] };
-    const game = createGame(tiny, { startChoices: 3 });
-    expect(game.nextRound().choices).toHaveLength(2);
+    const tiny = { items: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] };
+    const game = createGame(tiny, { startChoices: 4 });
+    expect(game.nextRound().choices).toHaveLength(3);
   });
 
   it('lets a mode choose the other choices', () => {
@@ -129,7 +174,7 @@ describe('createGame', () => {
         return items.filter((i) => i.id !== target.id).slice(0, count);
       },
     };
-    const game = createGame(mode, { rng: seeded(6) });
+    const game = createGame(mode, { rng: seeded(6), startChoices: 3 });
     const { choices, target } = game.nextRound();
     expect(calls).toEqual([2]);
     expect(choices).toHaveLength(3);

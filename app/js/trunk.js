@@ -8,6 +8,7 @@
  */
 import { GIFTS, readyGifts } from './gifts.js';
 import { PLACES, STOPS_PER_PLACE } from './places.js';
+import { MIN_CHOICES, clampChoices } from './game.js';
 
 /** The biggest jar. The very first jar is smaller, so the first present comes quickly. */
 export const JAR_SIZE = 10;
@@ -23,6 +24,8 @@ export function newSave() {
     v: SAVE_VERSION,
     bones: 0,
     stops: Object.fromEntries(PLACES.map((p) => [p.id, 0])),
+    // How many things to choose from in each place, grown by playing.
+    levels: Object.fromEntries(PLACES.map((p) => [p.id, MIN_CHOICES])),
     gifts: [],
     wearing: { collar: null, hat: null, toy: null },
     presents: 0,
@@ -45,6 +48,8 @@ export function migrate(raw) {
   // The bedroom used to be called the playroom: keep those paw prints.
   const oldStops = { ...(raw.stops?.playroom !== undefined && { bedroom: raw.stops.playroom }), ...raw.stops };
   for (const place of PLACES) save.stops[place.id] = clampInt(oldStops[place.id], 0, STOPS_PER_PLACE);
+  // Saves from before levels start every place at the easiest.
+  for (const place of PLACES) save.levels[place.id] = clampChoices(raw.levels?.[place.id]);
   const known = new Set(GIFTS.map((g) => g.id));
   save.gifts = [...new Set(Array.isArray(raw.gifts) ? raw.gifts : [])].filter((id) => known.has(id));
   for (const slot of WEAR_SLOTS) {
@@ -67,6 +72,15 @@ export function addBone(save) {
 export function currentStop(save, placeId) {
   return Math.min(save.stops[placeId] ?? 0, STOPS_PER_PLACE - 1);
 }
+
+/** How many things to choose from when this place starts (2 to 4). */
+export const placeLevel = (save, placeId) => clampChoices(save.levels?.[placeId]);
+
+/** Remembers how far this place has grown. */
+export const setPlaceLevel = (save, placeId, choices) => ({
+  ...save,
+  levels: { ...save.levels, [placeId]: clampChoices(choices) },
+});
 
 /** How many paw prints are lit for a place (0 to 3). */
 export const stopsDone = (save, placeId) => save.stops[placeId] ?? 0;

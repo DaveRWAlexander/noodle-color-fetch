@@ -16,7 +16,8 @@ The child taps the right thing, it bounces into Noodle's mouth while she hops, a
 
 - **Treat jar.** Every find drops one bone in Noodle's treat jar, the same bone whether or not the hint was needed. Nothing is ever taken away. Noodle's favorite ball is always the purple one, and her favorite food is the apple.
 - **Presents.** The first jar fills after 5 bones, so the first present comes quickly; every jar after that holds 10. The honey level rises with each bone, and a full jar glows. Noodle counts them out loud and each number pops up over its bone, then a present bounces in, and the child opens it and picks one of three gifts. Noodle puts it on straight away.
-- **Paw prints.** Each place has three stops (paw prints) that get a little harder. One full jar finishes a stop. Finishing all three earns that place's special prize.
+- **Paw prints.** Each place has three stops (paw prints). One full jar finishes a stop. Finishing all three earns that place's special prize.
+- **Growing difficulty.** Every place starts with just 2 things to choose from. Three finds in a row on the first tap add one more, up to 4. Two hard rounds in a row (two or more misses before the find) take one away again, never below 2. Each place remembers its own level in the save, and the grown-up corner's Start over resets it. The rule lives in `createGame` (app/js/game.js), so every game mode gets it.
 - **Closet.** The wardrobe button on the map shows every gift. Tap to put one on, tap again to take it off. Noodle wears her collar and toy in every game.
 - **Map.** All three places are open from the start, and the hand points to the one with the fewest paw prints. (The proposal also allows opening places in order; open-from-the-start is the gentler default.)
 - **Saving.** Progress is kept only in this browser (`localStorage`, key `noodle-walk-save`). No accounts, nothing is sent anywhere. If storage is off, the game plays the same and starts fresh next time.

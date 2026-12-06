@@ -1,7 +1,8 @@
 /**
  * Noodle's Walk: the places on the map. Each place is a painted scene with
- * three stops (paw prints) that get a little harder, and a special prize for
- * finishing all three. DOM-free.
+ * three stops (paw prints), and a special prize for
+ * finishing all three. How many things to choose from grows with play
+ * (see createGame and placeLevel), not per stop. DOM-free.
  */
 
 export const PLACES = [
@@ -10,9 +11,9 @@ export const PLACES = [
     name: 'backyard',
     scene: 'backyard',
     stops: [
-      { mode: 'colors', choices: 3 },
-      { mode: 'colors', choices: 4 },
-      { mode: 'colors', choices: 4 },
+      { mode: 'colors' },
+      { mode: 'colors' },
+      { mode: 'colors' },
     ],
     prize: 'hat-flowers',
     backupPrize: 'collar-gold',
@@ -22,9 +23,9 @@ export const PLACES = [
     name: 'bedroom',
     scene: 'bedroom',
     stops: [
-      { mode: 'shapes', choices: 3 },
-      { mode: 'shapes', choices: 4 },
-      { mode: 'combo', choices: 3 },
+      { mode: 'shapes' },
+      { mode: 'shapes' },
+      { mode: 'combo' },
     ],
     prize: 'hat-crown',
     backupPrize: 'collar-rainbow',
@@ -34,9 +35,9 @@ export const PLACES = [
     name: 'kitchen',
     scene: 'kitchen',
     stops: [
-      { mode: 'foods', choices: 3 },
-      { mode: 'foods', choices: 4 },
-      { mode: 'foods', choices: 4 },
+      { mode: 'foods' },
+      { mode: 'foods' },
+      { mode: 'foods' },
     ],
     prize: 'hat-chef',
     backupPrize: 'collar-dots',
