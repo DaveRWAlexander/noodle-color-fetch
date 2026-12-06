@@ -21,12 +21,37 @@ export function pickDistinct(items, n, rng = Math.random) {
   return shuffle(items, rng).slice(0, n);
 }
 
+/** The fewest and most things on screen in any game. */
+export const MIN_CHOICES = 2;
+export const MAX_CHOICES = 4;
+
+/**
+ * Keeps a choice count between the smallest and biggest a game allows.
+ * Anything odd (missing, NaN, a hand-edited save) means the easiest.
+ */
+export function clampChoices(value, max = MAX_CHOICES) {
+  const n = Math.floor(Number(value));
+  if (!Number.isFinite(n)) return MIN_CHOICES;
+  return Math.max(MIN_CHOICES, Math.min(max, n));
+}
+
+/**
+ * One game of rounds. Difficulty grows gently with success and eases back
+ * after a struggle, and every mode gets it for free:
+ * - It starts at `startChoices` (2 by default: one right, one wrong).
+ * - `upAfter` finds in a row on the first tap add one more choice.
+ * - `downAfter` hard rounds in a row (`hardAt` or more wrong taps before the
+ *   find) take one away. Never below 2, never above the mode's items.
+ */
 export function createGame(mode, options = {}) {
   const {
     rng = Math.random,
-    startChoices = 3,
-    maxChoices = 4,
-    levelUpEvery = 5,
+    startChoices = MIN_CHOICES,
+    maxChoices = MAX_CHOICES,
+    upAfter = 3,
+    downAfter = 2,
+    hardAt = 2,
+    milestoneEvery = 5,
     hintAfter = 2,
   } = options;
 
@@ -41,9 +66,29 @@ export function createGame(mode, options = {}) {
   let target = null;
   let lastTargetId = null;
   let wrongTries = 0;
+  let count = Math.min(cap, clampChoices(startChoices));
+  let easyStreak = 0;
+  let hardStreak = 0;
 
-  const choiceCount = () =>
-    Math.min(cap, startChoices + Math.floor(score / levelUpEvery));
+  const choiceCount = () => count;
+
+  /** After a find: count it toward growing or easing the next rounds. */
+  function adapt() {
+    if (wrongTries === 0) {
+      easyStreak += 1;
+      hardStreak = 0;
+    } else {
+      easyStreak = 0;
+      hardStreak = wrongTries >= hardAt ? hardStreak + 1 : 0;
+    }
+    if (easyStreak >= upAfter && count < cap) {
+      count += 1;
+      easyStreak = 0;
+    } else if (hardStreak >= downAfter && count > MIN_CHOICES) {
+      count -= 1;
+      hardStreak = 0;
+    }
+  }
 
   function nextRound() {
     round += 1;
@@ -75,15 +120,18 @@ export function createGame(mode, options = {}) {
     if (!guessed) return null;
 
     if (guessed.id === target.id) {
-      const before = choiceCount();
+      const before = count;
       score += 1;
+      adapt();
       const result = {
         correct: true,
         target,
         guessed,
         score,
-        milestone: score % levelUpEvery === 0,
-        levelUp: choiceCount() > before,
+        milestone: score % milestoneEvery === 0,
+        levelUp: count > before,
+        levelDown: count < before,
+        choiceCount: count,
       };
       target = null;
       return result;

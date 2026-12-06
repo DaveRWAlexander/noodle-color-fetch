@@ -8,6 +8,8 @@ import {
   addBone,
   currentStop,
   stopsDone,
+  placeLevel,
+  setPlaceLevel,
   suggestedPlace,
   offerGifts,
   openPresent,
@@ -194,8 +196,6 @@ describe('places', () => {
       expect(p.stops).toHaveLength(STOPS_PER_PLACE);
       for (const stop of p.stops) {
         expect(modes.has(stop.mode)).toBe(true);
-        expect(stop.choices).toBeGreaterThanOrEqual(3);
-        expect(stop.choices).toBeLessThanOrEqual(4);
       }
       expect(GIFTS.some((g) => g.id === p.prize)).toBe(true);
       expect(GIFTS.some((g) => g.id === p.backupPrize)).toBe(true);
@@ -255,6 +255,13 @@ describe('saving', () => {
     });
     expect(save.bones).toBe(JAR_SIZE);
     expect(save.stops).toEqual({ backyard: 2, bedroom: 0, kitchen: 0 });
+    // Saves from before growing difficulty start every place at 2 choices.
+    expect(save.levels).toEqual({ backyard: 2, bedroom: 2, kitchen: 2 });
+    expect(migrate({ levels: { backyard: '3', bedroom: 9, kitchen: 'x' } }).levels).toEqual({
+      backyard: 3,
+      bedroom: 4,
+      kitchen: 2,
+    });
     expect(save.gifts).toEqual(['collar-red', 'toy-kite']);
     expect(save.wearing).toEqual({ collar: 'collar-red', hat: null, toy: null });
     expect(save.presents).toBe(0);
@@ -286,5 +293,23 @@ describe('what Noodle says about the trunk', () => {
     for (const line of Object.values(TRUNK_LINES)) expect(lines).toContain(line);
     for (const g of GIFTS) expect(lines).toContain(g.happy);
     expect(new Set(lines.map(clipName)).size).toBe(new Set(lines).size);
+  });
+});
+
+describe('growing difficulty per place', () => {
+  it('starts every place at 2 choices and remembers each one on its own', () => {
+    let save = newSave();
+    for (const place of PLACES) expect(placeLevel(save, place.id)).toBe(2);
+    const before = save;
+    save = setPlaceLevel(save, 'kitchen', 4);
+    expect(placeLevel(save, 'kitchen')).toBe(4);
+    expect(placeLevel(save, 'backyard')).toBe(2);
+    expect(placeLevel(before, 'kitchen')).toBe(2); // the old save is untouched
+    expect(placeLevel(setPlaceLevel(save, 'kitchen', 7), 'kitchen')).toBe(4);
+    expect(placeLevel({}, 'park')).toBe(2);
+  });
+
+  it('starts over at 2 choices in the grown-up reset', () => {
+    expect(resetSave().levels).toEqual(newSave().levels);
   });
 });

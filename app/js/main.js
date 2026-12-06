@@ -14,6 +14,8 @@ import {
   addBone,
   currentStop,
   stopsDone,
+  placeLevel,
+  setPlaceLevel,
   suggestedPlace,
   openPresent,
   takeGift,
@@ -519,6 +521,7 @@ async function onPick(button, item, paint) {
   const bone = addBone(save);
   await boneToJar();
   save = bone.save;
+  if (result.levelUp || result.levelDown) save = setPlaceLevel(save, place.id, result.choiceCount);
   persist();
   renderJar({ drop: true });
   // Wait for the whole sentence before going on. Show off the toy for at
@@ -728,7 +731,9 @@ function startStop() {
   const stop = place.stops[currentStop(save, place.id)];
   mode = modeById(stop.mode);
   narrator.preload(undefined, LINES_BY_MODE[mode.id]());
-  game = createGame(mode, { startChoices: stop.choices, maxChoices: stop.choices, levelUpEvery: 5 });
+  // Every place starts where the child left it: 2 choices at first, growing
+  // to 4 with success (see createGame).
+  game = createGame(mode, { startChoices: placeLevel(save, place.id) });
   setScene(place.scene);
   app.dataset.mode = mode.id;
   app.dataset.place = place.id;
