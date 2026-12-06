@@ -136,8 +136,8 @@ describe('colors and shapes together', () => {
 });
 
 describe('every game', () => {
-  it('has colors, shapes, both, then foods', () => {
-    expect(MODES.map((m) => m.id)).toEqual(['colors', 'shapes', 'combo', 'foods']);
+  it('has colors, shapes, both, foods, sizes, toys and counting', () => {
+    expect(MODES.map((m) => m.id)).toEqual(['colors', 'shapes', 'combo', 'foods', 'sizes', 'toys', 'counting']);
     expect(modeById('shapes')).toBe(shapesMode);
     expect(modeById('nope').id).toBe('colors');
     expect(modeById(null).id).toBe('colors');

@@ -42,6 +42,42 @@ export const PLACES = [
     prize: 'hat-chef',
     backupPrize: 'collar-dots',
   },
+  {
+    id: 'bathroom',
+    name: 'bathroom',
+    scene: 'bathtime',
+    stops: [
+      { mode: 'sizes' },
+      { mode: 'sizes' },
+      { mode: 'sizes' },
+    ],
+    prize: 'toy-duck',
+    backupPrize: 'hat-bow',
+  },
+  {
+    id: 'toyroom',
+    name: 'toy room',
+    scene: 'toyroom',
+    stops: [
+      { mode: 'toys' },
+      { mode: 'toys' },
+      { mode: 'toys' },
+    ],
+    prize: 'toy-teddy',
+    backupPrize: 'hat-party',
+  },
+  {
+    id: 'park',
+    name: 'park',
+    scene: 'park',
+    stops: [
+      { mode: 'counting' },
+      { mode: 'counting' },
+      { mode: 'counting' },
+    ],
+    prize: 'toy-kite',
+    backupPrize: 'collar-pink',
+  },
 ];
 
 export const STOPS_PER_PLACE = 3;
@@ -54,6 +90,9 @@ export const MAP_LINES = {
   backyard: "Let's go to the backyard!",
   bedroom: "Let's go to the bedroom!",
   kitchen: "Let's go to the kitchen!",
+  bathroom: "Let's go to the bathroom! Bath time!",
+  toyroom: "Let's go to the toy room!",
+  park: "Let's go to the park!",
 };
 
 export const prizeLine = (place) => `You finished the whole ${place.name}! Here's a special prize!`;
