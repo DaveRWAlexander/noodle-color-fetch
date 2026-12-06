@@ -39,6 +39,12 @@ The manifest is only rewritten once every line has a clip, unless you run
 the Zephyr clips so far, keeps older clips for the rest and lists those lines
 in `todo` (the unit test allows exactly those to lack a Zephyr clip).
 
+Each TTS model has its own 100 calls a day. When one runs out, `--lite` uses
+`gemini-3.8-flash-lite-tts` and `--model gemini-3.1-flash-tts-preview` the older
+Flash model, both with the same Zephyr voice (the 3.1 model takes the style in
+the prompt and sends raw PCM, which the recorder handles). Lines with "Chaton"
+get a note to say it the Quebec French way.
+
 Never commit the key: the repo is public.
 
 ## Free fallback

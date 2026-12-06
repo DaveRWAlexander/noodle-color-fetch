@@ -50,6 +50,7 @@ describe('voice recorder audio helpers', () => {
     expect(matches('Can you find the blue ball?', 'Can you find the red ball?')).toBe(false);
     expect(matches('Plummee, can you find the red ball?', 'Can you find the red ball?')).toBe(false);
     expect(matches('Haha, can you find Chatan?', 'Can you find Chaton?')).toBe(true); // French name, laugh aside
-    expect(matches('That is Titan. Good try.', "That's Chaton. Good try!")).toBe(false);
+    expect(matches('That is Titan. Good try.', "That's Chaton. Good try!")).toBe(true); // how the checker hears sha-TOHN
+    expect(matches("That's Pinky! Good try.", "That's Piggy. Good try!")).toBe(false);
   });
 });
