@@ -66,11 +66,11 @@
       "tall": "assets/scenes/bedroom-tall.webp",
       "wide": "assets/scenes/bedroom-wide.webp"
     },
-    "toyroom": {
-      "name": "Toy room",
+    "livingroom": {
+      "name": "Living room",
       "items": "toys",
-      "tall": "assets/scenes/toyroom-tall.webp",
-      "wide": "assets/scenes/toyroom-wide.webp"
+      "tall": "assets/scenes/livingroom-tall.webp",
+      "wide": "assets/scenes/livingroom-wide.webp"
     },
     "kitchen": {
       "name": "Family kitchen",

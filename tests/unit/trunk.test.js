@@ -190,7 +190,7 @@ describe('gifts and the closet', () => {
 
 describe('places', () => {
   it('has six places, with three stops each', () => {
-    expect(PLACES.map((p) => p.id)).toEqual(['backyard', 'bedroom', 'kitchen', 'bathroom', 'toyroom', 'park']);
+    expect(PLACES.map((p) => p.id)).toEqual(['backyard', 'bedroom', 'kitchen', 'bathroom', 'livingroom', 'park']);
     const modes = new Set(MODES.map((m) => m.id));
     for (const p of PLACES) {
       expect(p.stops).toHaveLength(STOPS_PER_PLACE);
@@ -223,11 +223,11 @@ describe('places', () => {
     expect(suggestedPlace({ ...newSave(), stops: { backyard: 3, bedroom: 3, kitchen: 3 } }).id).toBe('backyard');
   });
 
-  it('never suggests a closed place (the toy room, for now)', () => {
-    expect(placeById('toyroom').closed).toBe(true);
-    const stops = { backyard: 3, bedroom: 3, kitchen: 3, bathroom: 3, toyroom: 0, park: 3 };
-    expect(suggestedPlace({ ...newSave(), stops }).id).not.toBe('toyroom');
-    expect(PLACES.filter((p) => p.closed).map((p) => p.id)).toEqual(['toyroom']);
+  it('has every place open: the living room took over the toy room', () => {
+    expect(PLACES.filter((p) => p.closed)).toEqual([]);
+    expect(placeById('livingroom').scene).toBe('livingroom');
+    expect(placeById('livingroom').stops.every((stop) => stop.mode === 'toys')).toBe(true);
+    expect(MAP_LINES.livingroom).toBe("Let's go to the living room!");
   });
 });
 
@@ -261,15 +261,15 @@ describe('saving', () => {
       presents: 'x',
     });
     expect(save.bones).toBe(JAR_SIZE);
-    expect(save.stops).toEqual({ backyard: 2, bedroom: 0, kitchen: 0, bathroom: 0, toyroom: 0, park: 0 });
+    expect(save.stops).toEqual({ backyard: 2, bedroom: 0, kitchen: 0, bathroom: 0, livingroom: 0, park: 0 });
     // Saves from before growing difficulty start every place at 2 choices.
-    expect(save.levels).toEqual({ backyard: 2, bedroom: 2, kitchen: 2, bathroom: 2, toyroom: 2, park: 2 });
+    expect(save.levels).toEqual({ backyard: 2, bedroom: 2, kitchen: 2, bathroom: 2, livingroom: 2, park: 2 });
     expect(migrate({ levels: { backyard: '3', bedroom: 9, kitchen: 'x' } }).levels).toEqual({
       backyard: 3,
       bedroom: 4,
       kitchen: 2,
       bathroom: 2,
-      toyroom: 2,
+      livingroom: 2,
       park: 2,
     });
     expect(save.gifts).toEqual(['collar-red', 'toy-kite']);
@@ -284,7 +284,7 @@ describe('saving', () => {
   });
 
   it('keeps paw prints from when the bedroom was called the playroom', () => {
-    expect(migrate({ stops: { backyard: 1, playroom: 2 } }).stops).toEqual({ backyard: 1, bedroom: 2, kitchen: 0, bathroom: 0, toyroom: 0, park: 0 });
+    expect(migrate({ stops: { backyard: 1, playroom: 2 } }).stops).toEqual({ backyard: 1, bedroom: 2, kitchen: 0, bathroom: 0, livingroom: 0, park: 0 });
     expect(migrate({ stops: { playroom: 2, bedroom: 3 } }).stops.bedroom).toBe(3);
   });
 

@@ -37,7 +37,7 @@ LAYOUT = {
 SCENES = {
     'backyard': "A sunny suburban backyard: soft green lawn, a white picket fence with climbing flowers, a small red-roofed dog house at one side, a leafy tree with a tyre swing at the other, blue sky with fluffy clouds and a cheerful sun.",
     'playroom': "A cosy children's playroom: pale green walls with a mint wainscot, a big window with a sunny sky, a wooden toy chest with a star on it, a pink armchair, a framed crayon drawing, a colourful patchwork rug on a warm wood floor.",
-    'toyroom': "A bright toy room: wooden shelves full of teddy bears, building blocks and toy trucks along the walls, a rocking horse in a corner, bunting across the top, a big round soft rug in the middle of a light wood floor.",
+    'livingroom': "A cosy living room with warm bronze-grey walls, a stacked-stone chimney with a black wood stove and a cheerful fire, a gold floor lamp, a black leather lounge chair, a royal-blue sofa and a blue and gold rug on a dark wood floor.",
     'kitchen': "A warm family kitchen: buttercream cupboards with round knobs, a window over the sink with a potted herb, a fruit bowl and kettle on the side counters, a low counter with cupboards running all the way along the back wall under a soft cream wall, a checkered tile floor.",
     'bathtime': "A cheerful bathroom with one continuous back wall (sky-blue tiles on the lower half, soft peach paint above, no openings or empty panels): a white clawfoot tub with bubbles at one side, sky-blue tiles, a fluffy towel on a rail, a round mirror, a small plant, a soft bath mat on the floor.",
     'park': "A sunny park: rolling green hills, a winding path, a few round trees and flowers, a picnic blanket at one side, a duck pond in the distance, blue sky with clouds.",

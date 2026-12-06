@@ -173,7 +173,7 @@ img { -webkit-user-drag: none; }
 #app[data-scene="bedroom"] { --dog: .76; --dog-wide-drop: 14vh; }
 #app[data-scene="kitchen"] { --dog: .74; --dog-wide-drop: 17vh; }
 #app[data-scene="bathtime"] { --dog: .86; --dog-wide-drop: 20vh; }
-#app[data-scene="toyroom"] { --dog: .78; --dog-wide-drop: 10vh; }
+#app[data-scene="livingroom"] { --dog: .78; --dog-wide-drop: 10vh; }
 #app[data-scene="park"] { --dog: .8; --dog-wide-drop: 8vh; }
 .noodle-spot .noodle { height: calc(min(44vh, 540px) * var(--dog)); translate: 0 var(--dog-drop); }
 .tray {
@@ -233,7 +233,7 @@ img { -webkit-user-drag: none; }
   .tray[data-mode="counting"][data-count="4"] { --ball: min(13vw, 20vh, 160px); }
   /* Things sit on the floor or the grass, not up on the wall */
   #app[data-scene="bathtime"] .tray { margin-bottom: 1vh; }
-  #app[data-scene="toyroom"] .tray { margin-bottom: 9vh; }
+  #app[data-scene="livingroom"] .tray { margin-bottom: 1vh; }
   #app[data-scene="park"] .tray { margin-bottom: 9vh; }
 }
 

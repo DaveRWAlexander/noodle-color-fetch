@@ -621,13 +621,11 @@
     "Let's go to the bedroom!": "lets-go-to-the-bedroom.mp3",
     "Let's go to the kitchen!": "lets-go-to-the-kitchen.mp3",
     "Let's go to the bathroom! Bath time!": "lets-go-to-the-bathroom-bath-time.mp3",
-    "Let's go to the toy room!": "lets-go-to-the-toy-room.mp3",
     "Let's go to the park!": "lets-go-to-the-park.mp3",
     "You finished the whole backyard! Here's a special prize!": "you-finished-the-whole-backyard-heres-a-special-prize.mp3",
     "You finished the whole bedroom! Here's a special prize!": "you-finished-the-whole-bedroom-heres-a-special-prize.mp3",
     "You finished the whole kitchen! Here's a special prize!": "you-finished-the-whole-kitchen-heres-a-special-prize.mp3",
     "You finished the whole bathroom! Here's a special prize!": "you-finished-the-whole-bathroom-heres-a-special-prize.mp3",
-    "You finished the whole toy room! Here's a special prize!": "you-finished-the-whole-toy-room-heres-a-special-prize.mp3",
     "You finished the whole park! Here's a special prize!": "you-finished-the-whole-park-heres-a-special-prize.mp3",
     "A red collar!": "a-red-collar.mp3",
     "Ooh, a red collar! I look so pretty!": "ooh-a-red-collar-i-look-so-pretty.mp3",
@@ -853,6 +851,8 @@
     "That's Chaton. Good try! Can you find the purple ball?",
     "That's the puppy. Good try! Can you find the purple ball?",
     "That's the squirrel. Good try! Can you find the purple ball?",
-    "That's the antler. Good try! Can you find the purple ball?"
+    "That's the antler. Good try! Can you find the purple ball?",
+    "Let's go to the living room!",
+    "You finished the whole living room! Here's a special prize!"
   ]
 }
