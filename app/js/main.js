@@ -3,6 +3,7 @@ import { LINES_BY_MODE, modeById } from './modes/index.js';
 import { TRUNK_LINES, NUMBERS, allLines as trunkLines } from './modes/trunk.js';
 import { createSpeaker } from './speech.js';
 import { createNarrator } from './narrator.js';
+import { createSfx, SOUND_MS } from './sfx.js';
 import { loadClips } from './voice.js';
 import { noodleHtml, handSvg, nextArrowSvg } from './noodle.js';
 import { POSE, CHEER_POSES, nextPose, nextTapPose, idleTimes, MOUTH, HAT_FIT, spriteUrl, collarUrl, baseSprite, fetchSprite, collarPaint, giftPicture, hatPlacement } from './sprites.js';
@@ -43,7 +44,13 @@ const sleep = (t) => new Promise((resolve) => setTimeout(resolve, t));
 
 const speaker = createSpeaker(); // browser voice, for lines not recorded yet
 const narrator = createNarrator({ speaker });
+// Her barks, yips and the jar's clink. They never talk over her voice lines.
+const sfx = createSfx({ isTalking: () => narrator.isSpeaking() });
+// Tests are silent; ?sfx lets a test hear her noises (still without speech).
 if (testMode) narrator.setMuted(true);
+if (testMode && !params.has('sfx')) sfx.setMuted(true);
+/** A dog noise, then a moment for it to finish, so a line said next never talks over it. */
+const noise = (name) => (sfx.play(name) ? sleep(testMode ? 1 : SOUND_MS[name]) : Promise.resolve());
 const clipsReady = loadClips().then((clips) => narrator.setClips(clips));
 
 const $ = (id) => document.getElementById(id);
@@ -344,6 +351,7 @@ function startIdle() {
   later(IDLE.bow, () => {
     setPose('main', POSE.bow);
     restart(noodle, 'bounce');
+    sfx.play('bark');
     poseTimer = setTimeout(() => setPose('main', POSE.sit), IDLE.bow / 4);
   });
   later(IDLE.sleepy, () => setPose('main', POSE.sleepy));
@@ -365,7 +373,8 @@ function wakeUp(event) {
   setPose('main', POSE.surprised);
   restart(noodle, 'bounce');
   poseTimer = setTimeout(() => setPose('main', POSE.sit), ms(900));
-  if (!event.target.closest('button')) say(currentPrompt);
+  const yip = noise('yip');
+  if (!event.target.closest('button')) yip.then(() => !sleeping && app.dataset.state === 'playing' && say(currentPrompt));
   startIdle();
 }
 app.addEventListener('pointerdown', wakeUp, true);
@@ -376,6 +385,7 @@ noodle.addEventListener('click', () => {
   lastTap = nextTapPose(lastTap);
   setPose('main', lastTap);
   restart(noodle, 'bounce');
+  sfx.play(TAP_NOISE[lastTap] ?? 'yip');
   poseTimer = setTimeout(() => setPose('main', POSE.sit), testMode ? 50 : 1600);
   startIdle();
 });
@@ -524,6 +534,7 @@ async function onPick(button, item, paint) {
   if (result.levelUp || result.levelDown) save = setPlaceLevel(save, place.id, result.choiceCount);
   persist();
   renderJar({ drop: true });
+  sfx.play('clink');
   // Wait for the whole sentence before going on. Show off the toy for at
   // least a moment, even where speech is silent.
   await Promise.all([spoken, sleep(testMode ? 0 : SHOW_OFF_MS)]);
@@ -547,6 +558,10 @@ async function onPick(button, item, paint) {
 }
 
 let lastCheer = null;
+// What she says with each celebration: a bark for a jump, a yip for a spin...
+const CHEER_NOISE = { [POSE.celebrate]: 'bark', [POSE.spin]: 'yip', [POSE.roll]: 'whine', [POSE.happy]: 'yip', [POSE.excited]: 'bark' };
+// ...and with each trick when she is tapped.
+const TAP_NOISE = { [POSE.wink]: 'yip', [POSE.roll]: 'whine', [POSE.excited]: 'bark', [POSE.lie]: 'whine', [POSE.dig]: 'bark', [POSE.listen]: 'yip' };
 /** A little celebration between finds: a jump, a spin, a roll over or a laugh. */
 async function celebrate(thisRound) {
   noodle.querySelector('.held')?.remove();
@@ -554,6 +569,7 @@ async function celebrate(thisRound) {
   setPose('main', lastCheer);
   await noodleImg.decode().catch(() => {});
   if (thisRound !== roundId) return;
+  sfx.play(CHEER_NOISE[lastCheer] ?? 'bark');
   if (!reduced) {
     noodle.animate(
       [
@@ -575,6 +591,8 @@ async function celebrate(thisRound) {
 async function countBones(thisRound) {
   setPose('main', POSE.count);
   jar.classList.add('counting');
+  await noise('howl');
+  if (thisRound !== roundId) return;
   await sayBriefly(TRUNK_LINES.full, 'main', 3000);
   for (let i = 0; i < bones.length; i++) {
     if (thisRound !== roundId) return;
@@ -640,6 +658,7 @@ $('present-box').addEventListener('click', async () => {
   hideHand();
   box.classList.add('open');
   party('#ff7a8f');
+  sfx.play('bark');
   await sleep(ms(650));
   box.hidden = true;
   const gifts = $('gifts');
@@ -678,6 +697,8 @@ async function pickGift(card) {
   card.classList.add('chosen');
   setPose('present', POSE.proud);
   party('#ffd84d');
+  stopTalking();
+  await noise('yip');
   await sayBriefly(gift.happy, 'present', 3500);
   if (present.prize) return givePrize();
   presentDone();
@@ -695,6 +716,8 @@ async function givePrize() {
   party('#ffcf3f');
   save = takeGift(save, prize.id);
   persist();
+  stopTalking();
+  await noise('howl');
   await sayBriefly(prizeLine(place), 'present', 3500);
   dress();
   setPose('present', POSE.proud);
@@ -835,6 +858,7 @@ $('play').addEventListener('click', async () => {
   // first line is Noodle's real voice, then warm up the rest.
   await Promise.race([clipsReady, sleep(1500)]);
   narrator.preload(undefined, trunkLines());
+  sfx.preload();
   // ?place=kitchen skips the map (for tests).
   if (params.has('place')) {
     place = placeById(params.get('place'));

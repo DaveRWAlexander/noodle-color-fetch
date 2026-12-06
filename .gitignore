@@ -7,3 +7,4 @@ test-results/
 art/scenes/raw/
 art/noodle/raw/
 .env
+.sfx-cache/

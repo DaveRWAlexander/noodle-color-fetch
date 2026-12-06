@@ -64,6 +64,8 @@ export function createNarrator({
       clips = map;
     },
     hasClip: (text) => clips.has(text),
+    /** True while a clip or the browser voice is saying a line. */
+    isSpeaking: () => Boolean(current || speaker?.current),
     setMuted(value) {
       muted = Boolean(value);
       if (muted) stop();
