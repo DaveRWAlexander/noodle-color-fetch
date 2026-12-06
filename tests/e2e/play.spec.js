@@ -180,13 +180,13 @@ test('the kitchen asks for foods, and Noodle holds the one she fetched', async (
   expect(pose === `noodle-sit-happy-${target}` || held === 1).toBe(true);
 });
 
-test('the bathroom asks for the biggest or the tiniest duck, and each duck is a different size', async ({ page }) => {
+test('the bathroom asks for the biggest or the smallest duck, and each duck is a different size', async ({ page }) => {
   // A child who has been doing well sees three ducks.
   await seed(page, { levels: { bathroom: 3 } });
   const target = await start(page, 'bathroom');
   await expect(page.locator('#app')).toHaveAttribute('data-scene', 'bathtime');
   const ask = await page.locator('#task-text').textContent();
-  expect(ask).toMatch(/^(Bring me|Can you find) the (Biggest|Tiniest) duck[!?]$/);
+  expect(ask).toMatch(/^(Bring me|Can you find) the (Biggest|Smallest) duck[!?]$/);
   const ducks = page.locator('#tray .sizes');
   await expect(ducks).toHaveCount(3);
   const sizeOf = (el) => Number(el.querySelector('.duck').style.getPropertyValue('--size'));
@@ -194,7 +194,7 @@ test('the bathroom asks for the biggest or the tiniest duck, and each duck is a 
   expect(new Set(sizes).size).toBe(3);
   const mine = await item(page, target).evaluate(sizeOf);
   expect(mine).toBe(/Biggest/.test(ask) ? Math.max(...sizes) : Math.min(...sizes));
-  // Every duck is easy to tap, even the tiniest.
+  // Every duck is easy to tap, even the smallest.
   for (const width of await ducks.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width))) {
     expect(width).toBeGreaterThanOrEqual(88);
   }
@@ -202,7 +202,16 @@ test('the bathroom asks for the biggest or the tiniest duck, and each duck is a 
   await page.locator(`#tray .sizes:not([data-item="${target}"])`).first().click();
   await expect(page.locator('#bubble')).toContainText(/That one is (smaller|bigger)\. Good try!/);
   await findIt(page, target);
-  await expect(page.locator('#bubble')).toContainText(/Yes! The (biggest|tiniest) duck!/);
+  await expect(page.locator('#bubble')).toContainText(/Yes! The (biggest|smallest) duck!/);
+});
+
+test('with two ducks the bathroom asks for the bigger or the smaller one', async ({ page }) => {
+  const target = await start(page, 'bathroom');
+  await expect(page.locator('#tray .sizes')).toHaveCount(2);
+  const ask = await page.locator('#task-text').textContent();
+  expect(ask).toMatch(/^(Bring me|Can you find) the (Bigger|Smaller) duck[!?]$/);
+  await findIt(page, target);
+  await expect(page.locator('#bubble')).toContainText(/Yes! The (bigger|smaller) duck!/);
 });
 
 test('the toy room asks for toys by name', async ({ page }) => {

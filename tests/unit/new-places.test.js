@@ -26,7 +26,7 @@ describe('bath time: big and small', () => {
     for (let i = 1; i < four.length; i++) expect(four[i] - four[i - 1]).toBeGreaterThan(0.15);
   });
 
-  it('always wants the biggest or the tiniest duck on the water', () => {
+  it('always wants the biggest or the smallest duck on the water', () => {
     for (const count of [2, 3, 4]) {
       const game = createGame(sizesMode, { startChoices: count, maxChoices: count });
       for (let r = 0; r < 20; r++) {
@@ -35,8 +35,24 @@ describe('bath time: big and small', () => {
         const sizes = choices.map((c) => c.size);
         expect(new Set(sizes).size).toBe(count);
         expect(new Set(choices.map((c) => c.id)).size).toBe(count);
-        expect(target.size).toBe(target.want === 'biggest' ? Math.max(...sizes) : Math.min(...sizes));
+        expect(target.size).toBe(target.want === 'big' ? Math.max(...sizes) : Math.min(...sizes));
+        expect(target.ducks).toBe(count);
         expect(game.guess(target.id).correct).toBe(true);
+      }
+    }
+  });
+
+  it('says bigger or smaller for two ducks, biggest or smallest for more', () => {
+    for (const [count, words] of [
+      [2, /^(Bring me|Can you find) the (bigger|smaller) duck[!?]$/],
+      [3, /^(Bring me|Can you find) the (biggest|smallest) duck[!?]$/],
+      [4, /^(Bring me|Can you find) the (biggest|smallest) duck[!?]$/],
+    ]) {
+      const game = createGame(sizesMode, { startChoices: count, maxChoices: count });
+      for (let r = 0; r < 10; r++) {
+        const { target } = game.nextRound();
+        expect(sizesMode.prompt(target, r % 2)).toMatch(words);
+        game.guess(target.id);
       }
     }
   });
@@ -48,20 +64,28 @@ describe('bath time: big and small', () => {
       game.guess(target.id);
       return target.want;
     });
-    expect(new Set(wants)).toEqual(new Set(['biggest', 'tiniest']));
+    expect(new Set(wants)).toEqual(new Set(['big', 'small']));
     expect(wants.some((w, i) => i > 0 && w === wants[i - 1])).toBe(true);
   });
 
   it('says which way to look after a miss', () => {
-    const big = { want: 'biggest', size: 1 };
-    const tiny = { want: 'tiniest', size: 0.42 };
+    const big = { want: 'big', ducks: 3, size: 1 };
+    const small = { want: 'small', ducks: 4, size: 0.42 };
+    const bigger = { want: 'big', ducks: 2, size: 1 };
+    const smaller = { want: 'small', ducks: 2, size: 0.42 };
     expect(sizesMode.prompt(big)).toBe('Bring me the biggest duck!');
-    expect(sizesMode.prompt(tiny, 1)).toBe('Can you find the tiniest duck?');
-    expect(sizesMode.promptHtml(tiny)).toContain('Tiniest');
+    expect(sizesMode.prompt(small, 1)).toBe('Can you find the smallest duck?');
+    expect(sizesMode.prompt(bigger)).toBe('Bring me the bigger duck!');
+    expect(sizesMode.prompt(smaller, 1)).toBe('Can you find the smaller duck?');
+    expect(sizesMode.promptHtml(small)).toContain('Smallest');
+    expect(sizesMode.promptHtml(smaller)).toContain('Smaller');
     expect(sizesMode.retry({ size: 0.7 }, big)).toBe('That one is smaller. Good try! Can you find the biggest duck?');
-    expect(sizesMode.retry({ size: 0.7 }, tiny)).toBe('That one is bigger. Good try! Can you find the tiniest duck?');
+    expect(sizesMode.retry({ size: 0.7 }, small)).toBe('That one is bigger. Good try! Can you find the smallest duck?');
+    expect(sizesMode.retry({ size: 1 }, smaller)).toBe('That one is bigger. Good try! Can you find the smaller duck?');
     expect(sizesMode.praise(big, () => 0)).toMatch(/^Yes! The biggest duck! /);
+    expect(sizesMode.praise(bigger, () => 0)).toMatch(/^Yes! The bigger duck! /);
     expect(sizesMode.label(big)).toBe('biggest duck');
+    expect(sizesMode.label(smaller)).toBe('smaller duck');
     expect(sizesMode.label({ size: 0.42 })).toBe('little duck');
   });
 
@@ -74,9 +98,13 @@ describe('bath time: big and small', () => {
     expect(sizesMode.carryColor({}, COLORS[1])).toBe(COLORS[1].hex);
   });
 
-  it('has every line ready to record', () => {
+  it('has every line ready to record, for two ducks and for more', () => {
     const lines = sizeLines();
-    expect(lines).toContain('Bring me the tiniest duck!');
+    for (const word of ['bigger', 'smaller', 'biggest', 'smallest']) {
+      expect(lines).toContain(`Bring me the ${word} duck!`);
+      expect(lines).toContain(`Can you find the ${word} duck?`);
+    }
+    expect(lines.join(' ')).not.toContain('tiniest');
     expect(new Set(lines.map(clipName)).size).toBe(lines.length);
   });
 });
