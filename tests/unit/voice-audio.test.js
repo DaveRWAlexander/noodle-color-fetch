@@ -49,5 +49,7 @@ describe('voice recorder audio helpers', () => {
     expect(matches('Bring me the red ball. Can you find', 'Bring me the red ball!')).toBe(false);
     expect(matches('Can you find the blue ball?', 'Can you find the red ball?')).toBe(false);
     expect(matches('Plummee, can you find the red ball?', 'Can you find the red ball?')).toBe(false);
+    expect(matches('Haha, can you find Chatan?', 'Can you find Chaton?')).toBe(true); // French name, laugh aside
+    expect(matches('That is Titan. Good try.', "That's Chaton. Good try!")).toBe(false);
   });
 });
