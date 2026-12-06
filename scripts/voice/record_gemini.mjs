@@ -30,7 +30,7 @@ const USAGE = path.join(CACHE, 'usage.json');
 export const MODEL = 'gemini-3.8-flash-tts';
 export const VOICE = 'Zephyr';
 const URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-const PRICE_OUT = (process.argv.includes('--lite') ? 6 : 9) / 1e6; // $ per audio output token (preview price, 2026)
+const PRICE_OUT = (process.argv.includes('--model') ? 20 : process.argv.includes('--lite') ? 6 : 9) / 1e6; // 20 = safe guess for other models // $ per audio output token (preview price, 2026)
 const PRICE_IN = 0.5 / 1e6;
 const CHECK_MODEL = 'gemini-3.8-flash'; // transcribes pieces to check each split
 const CHECK_IN = 1 / 1e6, CHECK_OUT = 3.75 / 1e6; // rough $ per token, padded
@@ -49,7 +49,9 @@ const LIMIT = arg('--limit', 90); // TTS calls this run (the key allows 100 a da
 const PARTIAL = process.argv.includes('--partial');
 // --lite: record with Flash Lite TTS (same Zephyr voice, own daily limit, $6/M audio tokens).
 const LITE = process.argv.includes('--lite');
-const TTS_MODEL = LITE ? 'gemini-3.8-flash-lite-tts' : MODEL;
+// --model ID: record with another Gemini TTS model that has the Zephyr voice.
+const MODEL_ARG = process.argv.includes('--model') ? process.argv[process.argv.indexOf('--model') + 1] : null;
+const TTS_MODEL = MODEL_ARG ?? (LITE ? 'gemini-3.8-flash-lite-tts' : MODEL);
 const BATCH = arg('--batch', 8);
 const DRY = process.argv.includes('--dry');
 const key = process.env.GEMINI_API_KEY;
@@ -74,14 +76,24 @@ async function call(texts) {
   if (LIMIT && made >= LIMIT) throw new Error(`Stopped: reached --limit ${LIMIT}`);
   const body = {
     model: TTS_MODEL,
-    input: [{ type: 'user_input', content: [{ type: 'text',
-      text: texts.map(script).join(' <long pause> <long pause> '),
-      annotations: [{ type: 'speech_metadata', style: style(texts[0]) }] }] }],
+    // Older models (3.1) take no style annotation: the style goes in the prompt instead.
+    input: [{ type: 'user_input', content: [MODEL_ARG?.includes('3.1')
+      ? { type: 'text', text: `${style(texts[0])} Read the following aloud, saying only these words:
+${texts.join(' <long pause> <long pause> ')}` }
+      : { type: 'text', text: texts.map(script).join(' <long pause> <long pause> '),
+        annotations: [{ type: 'speech_metadata', style: style(texts[0]) }] }] }],
     response_format: { type: 'audio' },
     generation_config: { speech_config: [{ voice: VOICE }] },
   };
   made += 1;
-  const j = await api(body);
+  let j;
+  try {
+    j = await api(body);
+  } catch (e) { // a failed stream is not billed: treat it as a miss and move on
+    if (!e.message.includes('"code":"safety"')) throw e;
+    console.error(`  stream failed for ${JSON.stringify(texts[0])}`);
+    return null;
+  }
   usage.calls += 1;
   usage.in += j.usage?.total_input_tokens ?? 0;
   usage.out += j.usage?.total_output_tokens ?? 0;
@@ -89,7 +101,12 @@ async function call(texts) {
   const audio = (j.steps ?? []).filter((s) => s.type === 'model_output')
     .flatMap((s) => s.content ?? []).filter((c) => c.type === 'audio').pop();
   if (!audio) throw new Error(`Stopped: no audio for ${JSON.stringify(texts[0])}`);
-  return parseWav(Buffer.from(audio.data, 'base64'));
+  const raw = Buffer.from(audio.data, 'base64');
+  if (raw.toString('latin1', 0, 4) === 'RIFF') return parseWav(raw);
+  // Older models send raw 16-bit PCM, e.g. audio/L16;codec=pcm;rate=24000.
+  console.error(`  raw audio: ${audio.mime_type}`);
+  const rate = Number(/rate=(\d+)/.exec(audio.mime_type ?? '')?.[1] ?? 24000);
+  return { rate, samples: new Int16Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + (raw.length & ~1))) };
 }
 
 async function api(body) {
@@ -124,6 +141,7 @@ async function transcribe(pieces) {
 /** Records a chunk in one call and keeps each piece whose transcript matches; returns the misses. */
 async function record(chunk) {
   const wav = await call(chunk.map((l) => l.text));
+  if (!wav) return chunk;
   const cuts = splitPoints(wav, chunk.map((l) => l.text.length));
   if (!cuts) return chunk;
   const marks = [0, ...cuts, wav.samples.length];
