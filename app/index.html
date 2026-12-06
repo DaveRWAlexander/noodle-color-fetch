@@ -80,12 +80,62 @@
       </button>
     </div>
 
-    <dialog id="grownup" class="grownup">
-      <h2>Grown-up corner</h2>
-      <p>Progress is saved only in this browser. Starting over empties the treat jar, clears the paw prints and takes away every gift.</p>
-      <div class="grownup-actions">
-        <button id="reset" type="button" class="grownup-btn danger">Start over</button>
-        <button id="grownup-close" type="button" class="grownup-btn">Close</button>
+    <!-- Grown-up corner: a small lock button, then a sum only a grown-up can do -->
+    <button id="grownup-btn" class="grownup-btn-open" type="button" aria-label="Grown-up corner">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    </button>
+    <dialog id="grownup" class="grownup" aria-label="Grown-up corner">
+      <form id="gu-gate" class="gu-gate" method="dialog" autocomplete="off">
+        <h2>For grown-ups</h2>
+        <p>To open the grown-up corner, answer this sum.</p>
+        <label class="gu-question"><span id="gu-sum">3 × 4</span> =
+          <input id="gu-answer" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Answer" required>
+        </label>
+        <p id="gu-gate-msg" class="gu-gate-msg" aria-live="polite"></p>
+        <div class="gu-row end">
+          <button type="button" class="gu-btn" id="gu-gate-cancel">Cancel</button>
+          <button type="submit" class="gu-btn primary" id="gu-gate-ok">Open</button>
+        </div>
+      </form>
+      <div id="gu-corner" class="gu-corner" hidden>
+        <header class="gu-head">
+          <h2>Grown-up corner</h2>
+          <button type="button" class="gu-close" id="grownup-close" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <nav class="gu-tabs" role="tablist">
+          <button type="button" role="tab" id="gu-tab-progress" aria-controls="gu-progress" aria-selected="true">Progress</button>
+          <button type="button" role="tab" id="gu-tab-rewards" aria-controls="gu-rewards" aria-selected="false">Rewards</button>
+          <button type="button" role="tab" id="gu-tab-settings" aria-controls="gu-settings" aria-selected="false">Settings</button>
+        </nav>
+        <div class="gu-scroll">
+          <section id="gu-progress" role="tabpanel" aria-labelledby="gu-tab-progress"></section>
+          <section id="gu-rewards" role="tabpanel" aria-labelledby="gu-tab-rewards" hidden></section>
+          <section id="gu-settings" role="tabpanel" aria-labelledby="gu-tab-settings" hidden>
+            <section class="gu-section">
+              <h3>Download</h3>
+              <p class="gu-note">Every recorded round as a spreadsheet (CSV): when, which game, what Noodle asked for, and what was tapped.</p>
+              <button type="button" class="gu-btn" id="gu-csv">Download stats</button>
+            </section>
+            <section class="gu-section">
+              <h3>Start over</h3>
+              <p class="gu-note">Progress is saved only in this browser. Starting over empties the treat jar, clears the paw prints, puts every place back to 2 choices and takes away every gift.</p>
+              <label class="gu-check"><input type="checkbox" id="gu-reset-stats"> Also erase the stats history</label>
+              <div class="gu-row">
+                <button type="button" class="gu-btn danger" id="reset">Start over…</button>
+              </div>
+              <div id="gu-confirm" class="gu-confirm" hidden>
+                <p><b>Are you sure?</b> This can't be undone.</p>
+                <div class="gu-row">
+                  <button type="button" class="gu-btn" id="gu-reset-no">Keep everything</button>
+                  <button type="button" class="gu-btn danger solid" id="gu-reset-yes">Yes, start over</button>
+                </div>
+              </div>
+            </section>
+            <p class="gu-note gu-version">Version <span id="gu-version">dev</span></p>
+          </section>
+        </div>
       </div>
     </dialog>
 

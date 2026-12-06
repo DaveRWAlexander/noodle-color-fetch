@@ -21,9 +21,10 @@ import {
   openPresent,
   takeGift,
   toggleWear,
-  resetSave,
 } from './trunk.js';
 import { loadSave, storeSave, keepSafe } from './save.js';
+import { loadStats, storeStats, recordRound, recordGift, statKey } from './stats.js';
+import { setupGrownupCorner } from './grownup.js';
 
 const params = new URLSearchParams(location.search);
 // ?fast is for automated tests: no speech, no waiting, no auto-advance.
@@ -61,6 +62,10 @@ const hand = $('hand');
 const jar = $('jar');
 
 let save = loadSave();
+// The grown-up corner's play history (see stats.js). The child never sees it.
+let stats = loadStats();
+/** The round being played: when it was asked, and what was tapped by mistake. */
+let roundLog = null;
 let place = PLACES[0];
 let mode = modeById('colors');
 let game = null;
@@ -162,6 +167,11 @@ function setScene(id) {
 
 function persist() {
   storeSave(save);
+}
+
+function logGift(id, how) {
+  stats = recordGift(stats, { t: Date.now(), id, how });
+  storeStats(stats);
 }
 
 // ---------- Speech ----------
@@ -305,6 +315,7 @@ function startRound() {
   renderJar();
 
   const { choices, target } = game.nextRound();
+  roundLog = { t: Date.now(), wrong: [], n: choices.length, key: statKey(mode.id, target), mode: mode.id, place: place.id };
   app.dataset.target = target.id;
   tray.dataset.count = String(choices.length);
   tray.dataset.mode = mode.id;
@@ -502,6 +513,7 @@ async function onPick(button, item, paint) {
   if (!result) return;
 
   if (!result.correct) {
+    roundLog?.wrong.push(statKey(mode.id, result.guessed));
     restart(button, 'wiggle');
     restart(noodle, 'tilt');
     // A puzzled tilt, then a kind, encouraging look: try again!
@@ -519,6 +531,12 @@ async function onPick(button, item, paint) {
   }
 
   busy = true;
+  if (roundLog) {
+    const { t, wrong, n, key, mode: m, place: p } = roundLog;
+    stats = recordRound(stats, { t, d: Date.now() - t, place: p, mode: m, key, wrong, n });
+    storeStats(stats);
+    roundLog = null;
+  }
   clearIdle();
   wakeQuietly();
   hideHand();
@@ -768,6 +786,7 @@ async function pickGift(card) {
   const gift = giftById(card.dataset.item);
   save = takeGift(save, gift.id);
   persist();
+  logGift(gift.id, 'picked');
   dress();
   for (const other of $('gifts').children) if (other !== card) other.classList.add('gone');
   card.classList.add('chosen');
@@ -792,6 +811,7 @@ async function givePrize() {
   party('#ffcf3f');
   save = takeGift(save, prize.id);
   persist();
+  logGift(prize.id, 'prize');
   stopTalking();
   await noise('howl');
   await noodleSays(prizeLine(place), 'present');
@@ -976,27 +996,35 @@ addEventListener('resize', () => {
   if (handTarget && !hand.hidden) showHand(handTarget.el, handTarget.where);
 });
 
-// ---------- Grown-up corner: press and hold the version for 3 seconds ----------
-const version = $('version');
-const grownup = $('grownup');
-let holdTimer = null;
-version.addEventListener('pointerdown', () => {
-  holdTimer = setTimeout(() => grownup.showModal(), testMode ? 300 : 3000);
-});
-for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) {
-  version.addEventListener(ev, () => clearTimeout(holdTimer));
-}
-$('grownup-close').addEventListener('click', () => grownup.close());
-$('reset').addEventListener('click', () => {
-  // eslint-disable-next-line no-alert
-  if (!confirm('Start over? This empties the jar and takes away every gift.')) return;
-  save = resetSave();
-  persist();
-  dress();
-  renderJar();
-  grownup.close();
-  if (app.dataset.state !== 'start') showMap();
-});
+// ---------- Grown-up corner (see grownup.js) ----------
+setupGrownupCorner(
+  {
+    getSave: () => save,
+    getStats: () => stats,
+    setStats(next) {
+      stats = next;
+      storeStats(stats);
+    },
+    setSave(next, { reset = false } = {}) {
+      save = next;
+      persist();
+      dress();
+      renderJar();
+      if (reset && app.dataset.state !== 'start') showMap();
+      else if (app.dataset.state === 'map') renderPlaces();
+      else if (app.dataset.state === 'closet') renderWardrobe();
+    },
+    // The game waits quietly while a grown-up looks.
+    onOpen() {
+      stopTalking();
+      clearIdle();
+    },
+    onClose() {
+      if (app.dataset.state === 'playing' && !busy) startIdle();
+    },
+  },
+  { holdMs: testMode ? 300 : 3000 },
+);
 
 dress();
 renderJar();
@@ -1005,6 +1033,6 @@ setScene('backyard');
 fetch('version.json')
   .then((res) => (res.ok ? res.json() : null))
   .then((info) => {
-    if (info?.version) version.textContent = info.version;
+    if (info?.version) $('version').textContent = info.version;
   })
   .catch(() => {});

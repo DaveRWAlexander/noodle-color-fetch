@@ -181,3 +181,23 @@ export function toggleWear(save, giftId) {
 
 /** For the grown-up corner: start over. */
 export const resetSave = () => newSave();
+
+/** Grown-up corner: give a gift without a present. */
+export function unlockGift(save, giftId) {
+  if (!GIFTS.some((g) => g.id === giftId) || save.gifts.includes(giftId)) return save;
+  return { ...save, gifts: [...save.gifts, giftId] };
+}
+
+/** Grown-up corner: take a gift back (and off Noodle, if she has it on). */
+export function lockGift(save, giftId) {
+  if (!save.gifts.includes(giftId)) return save;
+  const gift = GIFTS.find((g) => g.id === giftId);
+  const wearing = { ...save.wearing };
+  if (gift && wearing[gift.kind] === giftId) wearing[gift.kind] = null;
+  return { ...save, gifts: save.gifts.filter((id) => id !== giftId), wearing };
+}
+
+/** Grown-up corner: every gift at once. Nothing is put on. */
+export function unlockAll(save) {
+  return GIFTS.reduce((s, g) => unlockGift(s, g.id), save);
+}

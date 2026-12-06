@@ -449,21 +449,166 @@ test('the home button goes back to the map to pick another place', async ({ page
   await expect(jar(page)).toHaveAttribute('data-bones', '1');
 });
 
-test('the grown-up corner can start over', async ({ page }) => {
-  await seed(page, { bones: 4, gifts: ['collar-red'], wearing: { collar: 'collar-red' } });
+/** Opens the grown-up corner with the lock button and solves the sum. */
+async function openCorner(page) {
+  await page.getByRole('button', { name: 'Grown-up corner' }).click();
+  await expect(page.locator('#grownup')).toBeVisible();
+  const answer = await page.locator('#grownup').getAttribute('data-answer');
+  await page.getByLabel('Answer').fill(answer);
+  await page.getByRole('button', { name: 'Open', exact: true }).click();
+  await expect(page.locator('#gu-corner')).toBeVisible();
+}
+
+const NOW = Date.now();
+const HISTORY = {
+  v: 1,
+  since: NOW - 3 * 86400000,
+  gifts: [],
+  rounds: Array.from({ length: 12 }, (_, i) => ({
+    t: NOW - 2 * 86400000 + i * 60000,
+    d: 3000,
+    p: 'backyard',
+    m: 'colors',
+    k: i % 3 === 0 ? 'blue' : 'red',
+    w: i % 3 === 0 ? ['green'] : [],
+    n: 2,
+  })),
+};
+
+test('the grown-up lock button is small, but a child can not get past the sum', async ({ page }) => {
   await page.goto('/?fast');
-  await page.getByRole('button', { name: 'Play' }).click();
-  const version = page.locator('#version');
-  const box = await version.boundingBox();
+  const lock = page.getByRole('button', { name: 'Grown-up corner' });
+  const box = await lock.boundingBox();
+  expect(box.width).toBeLessThan(60);
+  await lock.click();
+  await page.getByLabel('Answer').fill('1');
+  await page.getByRole('button', { name: 'Open', exact: true }).click();
+  await expect(page.locator('#gu-gate-msg')).toContainText('Not quite');
+  await expect(page.locator('#gu-corner')).toBeHidden();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.locator('#grownup')).toBeHidden();
+});
+
+test('holding the version number also asks the sum', async ({ page }) => {
+  await page.goto('/?fast');
+  const box = await page.locator('#version').boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await expect(page.locator('#grownup')).toBeVisible();
   await page.mouse.up();
-  page.once('dialog', (d) => d.accept());
-  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(page.locator('#gu-gate')).toBeVisible();
+  await expect(page.locator('#gu-corner')).toBeHidden();
+});
+
+test('the grown-up corner is calm when nothing has been played', async ({ page }) => {
+  await page.goto('/?fast');
+  await openCorner(page);
+  await expect(page.locator('#gu-progress')).toContainText('No rounds recorded yet');
+  await expect(page.locator('#gu-progress .gu-card')).toHaveCount(7);
+  await expect(page.locator('#gu-progress')).not.toContainText('NaN');
+});
+
+test('play is recorded and shows up in the grown-up corner', async ({ page }) => {
+  const target = await start(page);
+  const wrong = await page.locator(`#tray .ball:not([data-item="${target}"])`).first().getAttribute('data-item');
+  await item(page, wrong).click();
+  await findIt(page, target);
+  await page.getByRole('button', { name: 'Back to the map' }).click();
+  await openCorner(page);
+  const card = page.locator('.gu-card[data-mode="colors"]');
+  await expect(card).toContainText('1 rounds');
+  await expect(card).toContainText('0% first try');
+  await card.locator('summary').click();
+  await expect(card).toContainText(`Asked for ${target[0].toUpperCase() + target.slice(1)}`);
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('noodle-walk-stats')));
+  expect(stored.rounds).toHaveLength(1);
+  expect(stored.rounds[0]).toMatchObject({ m: 'colors', k: target, w: [wrong], p: 'backyard' });
+});
+
+test('earlier play shows accuracy, charts and mix-ups', async ({ page }) => {
+  await page.addInitScript(
+    ([key, value]) => localStorage.setItem(key, JSON.stringify(value)),
+    ['noodle-walk-stats', HISTORY],
+  );
+  await page.goto('/?fast');
+  await openCorner(page);
+  await expect(page.locator('.gu-tile').first()).toContainText('67%');
+  await expect(page.locator('#gu-progress .gu-chart svg').first()).toBeVisible();
+  const card = page.locator('.gu-card[data-mode="colors"]');
+  await card.locator('summary').click();
+  await expect(card).toContainText('Asked for Blue, tapped Green');
+  // Nothing in the corner is wider than the screen.
+  const overflow = await page.locator('#gu-corner .gu-scroll').evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+});
+
+test('a grown-up can unlock and lock rewards', async ({ page }) => {
+  await page.goto('/?fast');
+  await openCorner(page);
+  await page.getByRole('tab', { name: 'Rewards' }).click();
+  const collar = page.getByRole('switch', { name: 'red collar' });
+  await expect(collar).toHaveAttribute('aria-checked', 'false');
+  await collar.click();
+  await expect(collar).toHaveAttribute('aria-checked', 'true');
+  let save = await page.evaluate(() => JSON.parse(localStorage.getItem('noodle-walk-save')));
+  expect(save.gifts).toContain('collar-red');
+  await collar.click();
+  await expect(collar).toHaveAttribute('aria-checked', 'false');
+  save = await page.evaluate(() => JSON.parse(localStorage.getItem('noodle-walk-save')));
+  expect(save.gifts).not.toContain('collar-red');
+  await page.getByRole('button', { name: 'Unlock everything' }).click();
+  await expect(page.getByRole('switch', { checked: false })).toHaveCount(0);
+  // The unlocked gifts are in Noodle's closet.
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: 'Play' }).click();
+  await page.getByRole('button', { name: 'Dress up Noodle' }).click();
+  await expect(page.locator('#wardrobe .gift-card')).toHaveCount(19);
+});
+
+test('start over needs a second confirmation, and can keep or erase the stats', async ({ page }) => {
+  await seed(page, { bones: 4, gifts: ['collar-red'], wearing: { collar: 'collar-red' } });
+  await page.addInitScript(
+    ([key, value]) => {
+      if (!sessionStorage.getItem('stats-seeded')) {
+        localStorage.setItem(key, JSON.stringify(value));
+        sessionStorage.setItem('stats-seeded', '1');
+      }
+    },
+    ['noodle-walk-stats', HISTORY],
+  );
+  await page.goto('/?fast');
+  await page.getByRole('button', { name: 'Play' }).click();
+  await expect(jar(page)).toHaveAttribute('data-bones', '4');
+  await openCorner(page);
+  await page.getByRole('tab', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Start over…' }).click();
+  await page.getByRole('button', { name: 'Keep everything' }).click();
+  await expect(jar(page)).toHaveAttribute('data-bones', '4');
+  await page.getByRole('button', { name: 'Start over…' }).click();
+  await page.getByRole('button', { name: 'Yes, start over' }).click();
   await expect(page.locator('#grownup')).toBeHidden();
   await expect(jar(page)).toHaveAttribute('data-bones', '0');
   await expect(page.locator('#map-noodle .figure')).not.toHaveAttribute('data-collar', /.*/);
+  // The history was kept, since the box was not ticked.
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('noodle-walk-stats')).rounds.length)).toBe(12);
+  await openCorner(page);
+  await page.getByRole('tab', { name: 'Settings' }).click();
+  await page.getByLabel('Also erase the stats history').check();
+  await page.getByRole('button', { name: 'Start over…' }).click();
+  await page.getByRole('button', { name: 'Yes, start over' }).click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('noodle-walk-stats')).rounds.length)).toBe(0);
+});
+
+test('the stats can be downloaded as a spreadsheet', async ({ page }) => {
+  await page.addInitScript(
+    ([key, value]) => localStorage.setItem(key, JSON.stringify(value)),
+    ['noodle-walk-stats', HISTORY],
+  );
+  await page.goto('/?fast');
+  await openCorner(page);
+  await page.getByRole('tab', { name: 'Settings' }).click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download stats' }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^noodle-stats-\d{4}-\d{2}-\d{2}\.csv$/);
 });
 
 test('the replay button clears the bubble and keeps the task', async ({ page }) => {
