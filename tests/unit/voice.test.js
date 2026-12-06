@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { clipName, clipMap, loadClips } from '../../app/js/voice.js';
 import { allLines, colorsMode, MAX_COUNTED, CHEERS, PROMPTS, COLORS } from '../../app/js/modes/colors.js';
 
@@ -21,7 +22,14 @@ describe('clip names', () => {
 describe('recorded voice', () => {
   it('has a recording for every line Noodle can say', () => {
     const missing = allLines().filter((line) => !manifest.lines[line]);
-    expect(missing, 'Run scripts/voice/record.py to record new lines').toEqual([]);
+    expect(missing, 'Run npm run voice to record new lines').toEqual([]);
+  });
+
+  it('has a recording for every line in every place', () => {
+    const lines = JSON.parse(execFileSync(process.execPath, ['scripts/voice/lines.mjs'], { encoding: 'utf8' }));
+    expect(lines.length).toBeGreaterThan(700);
+    const missing = lines.filter((l) => manifest.lines[l.text] !== l.file).map((l) => l.text);
+    expect(missing, 'Run npm run voice to record new lines').toEqual([]);
   });
 
   it('has every listed file and no leftovers', () => {
@@ -31,8 +39,9 @@ describe('recorded voice', () => {
     expect(onDisk.sort()).toEqual([...files].sort());
   });
 
-  it('uses the Heart voice David picked', () => {
-    expect(manifest.voice).toBe('af_heart');
+  it('uses the Gemini Zephyr voice David picked', () => {
+    expect(manifest.voice).toBe('Zephyr');
+    expect(manifest.model).toBe('gemini-3.8-flash-tts');
   });
 
   it('covers prompts, every praise, every wrong pair and milestones', () => {
