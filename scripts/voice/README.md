@@ -16,15 +16,28 @@ falls back to the browser's built-in voice for a line that has no clip.
 
 ## Record new or changed lines
 
-Each line is one paid API call (the whole game of ~340 lines costs well under
-$1). Raw audio is cached in `.voice-cache/gemini/`, so a line is only paid for
-once; delete its `.wav` there to re-record it. The script stops at the first
-billing error. Needs Python 3, Node and ffmpeg.
+Lines are sent about ten per API call (the key allows 100 calls a day) and the
+audio is cut apart at the pauses that best fit each line's length. Gemini Flash
+then transcribes every piece, and a piece is kept only if it says exactly its
+line (numbers, contractions and noises like "woof" aside); misses are retried
+in smaller batches, then one at a time. Raw audio is cached in
+`.voice-cache/gemini/`, so a line is only paid for once; delete its `.wav`
+there to re-record it. Spend so far is tracked in `.voice-cache/gemini/usage.json`.
+The whole game (~770 lines) cost about $1. Needs only Node: splitting,
+loudness (-16 LUFS) and MP3 encoding are done in JS (`scripts/voice/audio.mjs`).
 
 ```sh
-GEMINI_API_KEY=... npm run voice            # records lines with no cached audio
-GEMINI_API_KEY=... npm run voice -- --limit 1   # try one line first
+GEMINI_API_KEY=... npm run voice -- --dry            # how many lines and calls
+GEMINI_API_KEY=... npm run voice -- --limit 1        # try one call first
+GEMINI_API_KEY=... npm run voice -- --batch 10       # record everything missing
 ```
+
+On a fresh clone the cache is empty, so list clips that are already good, one
+file name per line, in `.voice-cache/gemini/kept.txt`; they count as done.
+The manifest is only rewritten once every line has a clip, unless you run
+`npm run voice -- --partial`: that records nothing and writes a manifest from
+the Zephyr clips so far, keeps older clips for the rest and lists those lines
+in `todo` (the unit test allows exactly those to lack a Zephyr clip).
 
 Never commit the key: the repo is public.
 
@@ -33,4 +46,4 @@ Never commit the key: the repo is public.
 The old free voice (Kokoro-82M, Apache-2.0, voice af_heart) still works:
 `scripts/voice/setup.sh` once, then `npm run voice:kokoro -- --all`.
 
-Clips are loudness-normalized (-16 LUFS) MP3s at 56 kbps.
+Clips are loudness-normalized (-16 LUFS) mono MP3s at 56 kbps.
