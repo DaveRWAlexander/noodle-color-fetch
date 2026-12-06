@@ -268,6 +268,33 @@ test('finishing the bathroom gives the squeaky duck', async ({ page }) => {
   await expect(page.locator('#gifts .gift-card.prize')).toHaveAttribute('data-item', 'toy-duck');
 });
 
+test('tapping the jar: Noodle counts the bones, says how many more to go, then puts it back', async ({ page }) => {
+  await seed(page, { bones: 3, presents: 1 });
+  await start(page);
+  await expect(jar(page)).toHaveAttribute('data-size', '10');
+  const box = await jar(page).boundingBox();
+  expect(box.width).toBeGreaterThanOrEqual(88);
+  await jar(page).click();
+  await expect(jar(page)).toHaveAttribute('data-left', '7');
+  await expect(jar(page)).toHaveAttribute('data-counted', '3');
+  await expect(page.locator('#jar .bone-num.shown')).toHaveCount(3);
+  await expect(page.locator('#bubble')).toHaveText('Seven more to go! Then a present!');
+  // Afterwards the jar goes back down, the numbers hide, and play goes on.
+  await expect(jar(page)).not.toHaveClass(/counting/, { timeout: 5000 });
+  await expect(page.locator('#jar .bone-num.shown')).toHaveCount(0);
+  await expect(jar(page)).toHaveAttribute('data-bones', '3');
+});
+
+test('tapping an empty jar: no treats yet, five more to go; a pick stops the count', async ({ page }) => {
+  const target = await start(page);
+  await jar(page).click();
+  await expect(jar(page)).toHaveAttribute('data-left', '5');
+  await expect(page.locator('#bubble')).toHaveText('Five more to go! Then a present!');
+  await item(page, target).click();
+  await expect(jar(page)).not.toHaveClass(/tapped/);
+  await expect(jar(page)).toHaveAttribute('data-bones', '1');
+});
+
 test('the first jar fills after 5 bones and opens a present; the next jar holds 10', async ({ page }) => {
   await seed(page, { bones: 4 });
   const target = await start(page);
