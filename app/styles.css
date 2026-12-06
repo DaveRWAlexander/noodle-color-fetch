@@ -78,6 +78,9 @@ img { -webkit-user-drag: none; }
 }
 .task-text:empty { visibility: hidden; }
 .task-text .word { color: var(--word); -webkit-text-stroke: 0.16em #4a3434; }
+/* The thick outline spills past the letters, so give the word room: the "!" or
+   "?" after it must never cover its last letter. */
+.task-text :is(.word, .shape-word) { padding-inline: .12em .2em; }
 .task-text .shape-word { color: var(--teal); -webkit-text-stroke: .16em var(--teal-dark); }
 .task-text.pop { animation: pop .35s ease-out; }
 .replay, .home {
