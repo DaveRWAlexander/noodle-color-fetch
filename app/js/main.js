@@ -313,6 +313,7 @@ function startRound() {
   stopJarCount();
   delete jar.dataset.counted;
   renderJar();
+  tray.classList.remove('tallying');
 
   const { choices, target } = game.nextRound();
   roundLog = { t: Date.now(), wrong: [], n: choices.length, key: statKey(mode.id, target), mode: mode.id, place: place.id };
@@ -541,10 +542,16 @@ async function onPick(button, item, paint) {
   wakeQuietly();
   hideHand();
   const thisRound = roundId;
-  if (mode.countOnFind) await countPile(button, thisRound);
-  if (thisRound !== roundId) return;
-  await fetchToy(button, item, paint);
-  if (thisRound !== roundId) return;
+  // A pile of several things never goes in her mouth: it pops up bigger where it
+  // is and she counts it. One toy at a time is still fetched.
+  if (mode.countOnFind) {
+    await countPile(button, thisRound);
+    if (thisRound !== roundId) return;
+    setPose('main', POSE.sit);
+  } else {
+    await fetchToy(button, item, paint);
+    if (thisRound !== roundId) return;
+  }
   noodle.classList.add('happy');
   party(mode.carryColor(item, paint));
   const line = result.milestone ? mode.milestone(result.score) : mode.praise(item);
@@ -579,9 +586,10 @@ async function onPick(button, item, paint) {
   if (thisRound === roundId) startRound();
 }
 
-/** In the park, Noodle counts the pile out loud, one thing at a time, before she fetches it. */
+/** In the park, the pile pops up bigger and Noodle counts it out loud, one thing at a time. */
 async function countPile(button, thisRound) {
   button.classList.add('tallying');
+  tray.classList.add('tallying');
   setPose('main', POSE.count);
   const nums = button.querySelectorAll('.thing-num');
   for (const [i, thing] of [...button.querySelectorAll('.thing')].entries()) {
@@ -593,7 +601,6 @@ async function countPile(button, thisRound) {
     restart(FIGURES.main.bubble, 'pop');
     await Promise.all([say(NUMBERS[i]), sleep(ms(500))]);
   }
-  button.classList.remove('tallying');
 }
 
 let lastCheer = null;

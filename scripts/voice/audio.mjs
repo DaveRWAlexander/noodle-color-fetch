@@ -169,6 +169,7 @@ const SAME = {
   okay: 'ok', youll: 'you will', well: 'well', ill: 'i will', isnt: 'is not', didnt: 'did not', whos: 'who is',
   // Chaton (French for kitten) is said the French way; transcripts spell it many ways.
   chatan: 'chaton', shaton: 'chaton', shatan: 'chaton', shatone: 'chaton', shatong: 'chaton', chatton: 'chaton',
+  titan: 'chaton', // the checker often hears the French sha-TOHN as "Titan"
 };
 const NOISE = new Set(['woof', 'woofs', 'arf', 'yip', 'yay', 'oh', 'ooh', 'wow', 'ha', 'hee', 'hmm', 'um', 'uh',
   'aw', 'aww', 'ah', 'yippee', 'hooray', 'hurray', 'whee', 'whoa', 'huh', 'heh', 'hehe', 'hm', 'mm', 'mmm', 'haha', 'hahaha']);
