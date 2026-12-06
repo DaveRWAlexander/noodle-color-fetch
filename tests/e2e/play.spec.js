@@ -257,6 +257,38 @@ test('the park asks to count, and Noodle counts the pile after a find', async ({
   await expect(page.locator('#bubble')).toContainText(/^Yes! (One|Two|Three|Four|Five) /);
 });
 
+test('the park pile pops up where it is and never goes into her mouth', async ({ page }) => {
+  await seed(page, { levels: { park: 3 } });
+  await page.goto('/?fast&hold=60000');
+  await page.getByRole('button', { name: 'Play' }).click();
+  await page.getByRole('button', { name: 'Park', exact: true }).click();
+  const target = await page.locator('#app').getAttribute('data-target');
+  const pile = item(page, target);
+  await pile.click();
+  // It pops bigger in place while she counts.
+  await expect(pile).toHaveClass(/tallying/);
+  await expect(pile).not.toHaveClass(/taken/);
+  await expect(page.locator('#app')).toHaveAttribute('data-found', target);
+  // Nothing flew to her, she holds nothing, and her picture is her plain sitting one.
+  await expect(page.locator('.flyer')).toHaveCount(0);
+  await expect(page.locator('#noodle .held')).toHaveCount(0);
+  expect(await noodleImg(page).getAttribute('data-pose')).not.toMatch(/happy-/);
+  // The pile is still on the grass, visible, and bigger than before, without covering the ask or Noodle.
+  await expect(pile).toBeVisible();
+  const [scale, box, ask, noodle] = await Promise.all([
+    pile.evaluate((el) => getComputedStyle(el).scale),
+    pile.boundingBox(),
+    page.locator('#task-text').boundingBox(),
+    page.locator('#noodle-img').boundingBox(),
+  ]);
+  expect(Number.parseFloat(scale)).toBeGreaterThan(1);
+  const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  expect(overlaps(box, ask)).toBe(false);
+  // Her picture box has some empty margin, so allow a sliver of that, never her body.
+  const sliver = Math.min(box.y + box.height, noodle.y + noodle.height) - Math.max(box.y, noodle.y);
+  expect(!overlaps(box, noodle) || sliver < noodle.height * 0.1).toBe(true);
+});
+
 test('finishing the bathroom gives the squeaky duck', async ({ page }) => {
   await seed(page, { bones: 9, presents: 1, stops: { bathroom: 2 } });
   const target = await start(page, 'bathroom');
