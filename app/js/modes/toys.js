@@ -1,33 +1,34 @@
 /**
- * Toy room: find the toy by its name. "Bring me the teddy bear!" Each toy is
- * a painted sticker from the toy room set.
+ * Toy room: find one of Noodle's own toys by its name. "Bring me Piggy!"
+ * Each toy is a painted sticker of her real toy, drawn at its real size next
+ * to the others (`size`, 1 = the biggest), measured from a photo of them all
+ * side by side. Piggy and Chaton are names, so Noodle says them without "the".
  */
 import { CHEERS } from './colors.js';
 
 export const TOYS = [
-  { id: 'teddy', name: 'teddy bear', hex: '#a1673a' },
-  { id: 'car', name: 'race car', hex: '#e53935' },
-  { id: 'drum', name: 'drum', hex: '#26a69a' },
-  { id: 'kite', name: 'kite', hex: '#1e88e5' },
-  { id: 'boat', name: 'boat', hex: '#43a047' },
-  { id: 'top', name: 'spinning top', hex: '#fb8c00' },
-  { id: 'block', name: 'block', hex: '#c9a400' },
-  { id: 'duck', name: 'duck', hex: '#fdd835' },
+  { id: 'piggy', name: 'Piggy', proper: true, size: 1, hex: '#e0607e' },
+  { id: 'lizard', name: 'lizard', size: 0.95, hex: '#3d8fd1' },
+  { id: 'chaton', name: 'Chaton', proper: true, size: 0.68, hex: '#6d7280' },
+  { id: 'puppy', name: 'puppy', size: 0.62, hex: '#8a7f73' },
+  { id: 'squirrel', name: 'squirrel', size: 0.52, hex: '#a1673a' },
+  { id: 'antler', name: 'antler', size: 0.48, hex: '#a8814f' },
+  // Her favorite ball is always the purple one.
+  { id: 'ball', name: 'purple ball', size: 0.42, hex: '#8e24aa', art: 'balls-purple', sprite: 'noodle-sit-happy-ball-purple' },
 ];
 
-// Noodle has a painted picture holding these; the rest she holds as a sticker.
-const PAINTED = new Set(['teddy', 'duck']);
-
 export const TOY_PROMPTS = [
-  ['Bring me the ', '!'],
-  ['Can you find the ', '?'],
-  ["Where's the ", '? Fetch it for me!'],
+  ['Bring me ', '!'],
+  ['Can you find ', '?'],
+  ["Where's ", '? Fetch it for me!'],
 ];
 
 const pick = (list, rng) => list[Math.floor(rng() * list.length)];
 const capitalize = (word) => word[0].toUpperCase() + word.slice(1);
+/** "Piggy", "the puppy". */
+const called = (toy) => (toy.proper ? toy.name : `the ${toy.name}`);
 
-export const toyArt = (item) => `assets/scenes/items/toys-${item.id}.webp`;
+export const toyArt = (item) => `assets/scenes/items/${item.art ?? `toys-${item.id}`}.webp`;
 
 export const toysMode = {
   id: 'toys',
@@ -38,18 +39,20 @@ export const toysMode = {
   promptCount: TOY_PROMPTS.length,
   prompt: (target, variant = 0) => {
     const [before, after] = TOY_PROMPTS[variant % TOY_PROMPTS.length];
-    return `${before}${target.name}${after}`;
+    return `${before}${called(target)}${after}`;
   },
   promptHtml: (target, variant = 0) => {
     const [before, after] = TOY_PROMPTS[variant % TOY_PROMPTS.length];
-    return `${before}<span class="word" style="--word:${target.hex}">${capitalize(target.name)}</span>${after}`;
+    const the = target.proper ? '' : 'the ';
+    return `${before}${the}<span class="word" style="--word:${target.hex}">${capitalize(target.name)}</span>${after}`;
   },
-  praise: (target, rng = Math.random) => `Yes! The ${target.name}! ${pick(CHEERS, rng)}`,
-  retry: (guessed, target) => `That's the ${guessed.name}. Good try! Can you find the ${target.name}?`,
+  praise: (target, rng = Math.random) => `Yes! ${capitalize(called(target))}! ${pick(CHEERS, rng)}`,
+  retry: (guessed, target) => `That's ${called(guessed)}. Good try! Can you find ${called(target)}?`,
   milestone: () => 'Wow! You found so many toys! Noodle is so happy!',
   art: toyArt,
-  render: (item) => `<img src="${toyArt(item)}" alt="" draggable="false">`,
-  fetchSprite: (item) => (PAINTED.has(item.id) ? `noodle-sit-happy-${item.id}` : null),
+  render: (item) =>
+    `<span class="sized" style="--size:${item.size ?? 1}"><img src="${toyArt(item)}" alt="" draggable="false"></span>`,
+  fetchSprite: (item) => item.sprite ?? null,
   carryColor: (item) => item.hex,
 };
 
@@ -64,4 +67,3 @@ export function allLines() {
   lines.add(toysMode.milestone());
   return [...lines];
 }
-

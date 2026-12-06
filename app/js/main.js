@@ -463,7 +463,9 @@ async function fetchToy(button, item, paint) {
   setPose('main', POSE.sit);
   await noodleImg.decode().catch(() => {});
   fly.cancel();
+  const size = flyer.style.getPropertyValue('--size');
   flyer.removeAttribute('style');
+  if (size) flyer.style.setProperty('--size', size); // a small toy stays small in her mouth
   flyer.classList.replace('flyer', 'held');
   const pic = pictureRect(noodleImg);
   const box = noodle.getBoundingClientRect();

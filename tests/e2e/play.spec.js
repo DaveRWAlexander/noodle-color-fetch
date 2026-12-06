@@ -237,7 +237,8 @@ test('the toy room game still works behind the scenes, ready to open again', asy
   const name = await item(page, target).getAttribute('aria-label');
   await expect(page.locator('#task-text')).toContainText(new RegExp(name, 'i'));
   await findIt(page, target);
-  await expect(page.locator('#bubble')).toContainText(`Yes! The ${name}!`);
+  // Piggy and Chaton are names, so they come without "the".
+  await expect(page.locator('#bubble')).toContainText(new RegExp(`Yes! (The )?${name}!`));
 });
 
 test('the park asks to count, and Noodle counts the pile after a find', async ({ page }) => {

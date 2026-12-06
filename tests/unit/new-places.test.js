@@ -115,15 +115,29 @@ describe('toy room', () => {
     expect(toysMode.render(TOYS[0])).toContain(toyArt(TOYS[0]));
   });
 
+  it("draws Noodle's toys at their real sizes, biggest first", () => {
+    const byId = Object.fromEntries(TOYS.map((t) => [t.id, t]));
+    expect(Object.keys(byId)).toEqual(['piggy', 'lizard', 'chaton', 'puppy', 'squirrel', 'antler', 'ball']);
+    const sizes = TOYS.map((t) => t.size);
+    expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
+    expect(toysMode.render(byId.squirrel)).toContain('--size:0.52');
+    expect(toyArt(byId.ball)).toBe('assets/scenes/items/balls-purple.webp');
+  });
+
   it('asks for toys by name and cheers', () => {
-    const [teddy, car] = TOYS;
-    expect(toysMode.prompt(teddy)).toBe('Bring me the teddy bear!');
-    expect(toysMode.prompt(teddy, 2)).toBe("Where's the teddy bear? Fetch it for me!");
-    expect(toysMode.retry(car, teddy)).toBe("That's the race car. Good try! Can you find the teddy bear?");
-    expect(toysMode.praise(car, () => 0)).toMatch(/^Yes! The race car! /);
-    expect(toysMode.fetchSprite(teddy)).toBe('noodle-sit-happy-teddy');
-    expect(toysMode.fetchSprite(car)).toBeNull();
-    expect(toysMode.carryColor(car)).toBe(car.hex);
+    const byId = Object.fromEntries(TOYS.map((t) => [t.id, t]));
+    const { piggy, puppy, ball } = byId;
+    expect(toysMode.prompt(piggy)).toBe('Bring me Piggy!');
+    expect(toysMode.prompt(puppy)).toBe('Bring me the puppy!');
+    expect(toysMode.prompt(puppy, 2)).toBe("Where's the puppy? Fetch it for me!");
+    expect(toysMode.promptHtml(piggy)).toContain('Bring me <span');
+    expect(toysMode.promptHtml(puppy)).toContain('Bring me the <span');
+    expect(toysMode.retry(byId.chaton, puppy)).toBe("That's Chaton. Good try! Can you find the puppy?");
+    expect(toysMode.praise(puppy, () => 0)).toMatch(/^Yes! The puppy! /);
+    expect(toysMode.praise(piggy, () => 0)).toMatch(/^Yes! Piggy! /);
+    expect(toysMode.fetchSprite(ball)).toBe('noodle-sit-happy-ball-purple');
+    expect(toysMode.fetchSprite(piggy)).toBeNull();
+    expect(toysMode.carryColor(puppy)).toBe(puppy.hex);
   });
 
   it('has every line ready to record', () => {
