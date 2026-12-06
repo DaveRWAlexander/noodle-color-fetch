@@ -185,7 +185,7 @@ img { -webkit-user-drag: none; }
 .ball svg, .ball img { width: 100%; height: 100%; display: block; overflow: visible; object-fit: contain; }
 .ball:is(.foods, .toys) img, .ball.sizes .duck img, .pile .thing { filter: drop-shadow(0 5px 3px rgba(40, 20, 10, .3)); }
 /* Bath: ducks of different sizes float on one line, so big and small are easy to compare.
-   Every button stays full size, so even the tiniest duck is easy to tap. */
+   Every button stays full size, so even the smallest duck is easy to tap. */
 .tray[data-mode="sizes"] { align-items: end; }
 .duck { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100%; }
 .ball .duck img, .flyer .duck img, .held .duck img { width: calc(var(--size, 1) * 100%); height: auto; }

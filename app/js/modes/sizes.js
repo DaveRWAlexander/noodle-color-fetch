@@ -2,24 +2,30 @@
  * Bath time: big and small. "Bring me the biggest duck!" Every duck on the
  * water is a different size and a different color, so the size is the only
  * thing that matters. The one Noodle wants is always the biggest or the
- * tiniest, never one in the middle.
+ * smallest, never one in the middle. With only two ducks she says "bigger"
+ * or "smaller", since that is how you compare two things.
  */
 import { COLORS, CHEERS, MAX_COUNTED } from './colors.js';
 import { pickDistinct } from '../game.js';
 
 export const duckArt = (color) => `assets/scenes/items/bath-${color.id}.webp`;
 
-// The two words. Each has two entries so Noodle can ask for the same one
-// twice in a row now and then (the game never repeats an item id back to
-// back), instead of a strict biggest, tiniest, biggest pattern.
+// The words for two ducks, and for three or more.
 export const SIZE_WORDS = {
-  biggest: { word: 'biggest', hex: '#1e88e5', other: 'smaller' },
-  tiniest: { word: 'tiniest', hex: '#f06292', other: 'bigger' },
+  big: { two: 'bigger', many: 'biggest', hex: '#1e88e5', other: 'smaller' },
+  small: { two: 'smaller', many: 'smallest', hex: '#f06292', other: 'bigger' },
 };
-export const SIZE_ITEMS = ['biggest', 'biggest', 'tiniest', 'tiniest'].map((want, i) => ({
+
+/** The word for the duck Noodle wants, for this many ducks on the water. */
+export const sizeWord = (want, ducks = 3) => (ducks <= 2 ? SIZE_WORDS[want].two : SIZE_WORDS[want].many);
+
+// Each word has two entries so Noodle can ask for the same one twice in a row
+// now and then (the game never repeats an item id back to back), instead of a
+// strict big, small, big pattern.
+export const SIZE_ITEMS = ['big', 'big', 'small', 'small'].map((want, i) => ({
   id: `${want}-${i % 2}`,
   want,
-  name: `${SIZE_WORDS[want].word} duck`,
+  ducks: 3,
 }));
 
 /** How big each duck is (1 = the whole button), smallest first. */
@@ -30,15 +36,17 @@ export function sizeSteps(count) {
 }
 
 /**
- * The other ducks for this round: all smaller than the biggest one, or all
- * bigger than the tiniest one. Each gets a size step and an id of its own.
+ * The other ducks for this round: all smaller than the big one, or all
+ * bigger than the small one. Each gets a size step and an id of its own.
+ * The target remembers how many ducks there are, so Noodle picks the words.
  */
 export function pickOtherDucks(target, count) {
   const steps = sizeSteps(count + 1);
-  const big = target.want === 'biggest';
+  const big = target.want === 'big';
+  target.ducks = count + 1;
   target.size = big ? steps[steps.length - 1] : steps[0];
   const rest = big ? steps.slice(0, -1) : steps.slice(1);
-  return rest.map((size, i) => ({ id: `duck-${i}`, want: null, size, name: 'duck' }));
+  return rest.map((size, i) => ({ id: `duck-${i}`, want: null, size }));
 }
 
 const pick = (list, rng) => list[Math.floor(rng() * list.length)];
@@ -54,27 +62,29 @@ export function duckHtml(item, color = COLORS[0]) {
   return `<span class="duck" style="--size:${size}"><img src="${duckArt(color)}" alt="" draggable="false"></span>`;
 }
 
+const wanted = (target) => sizeWord(target.want, target.ducks);
+
 export const sizesMode = {
   id: 'sizes',
   title: 'Bath Time',
   noun: 'ducks',
   items: SIZE_ITEMS,
   pickOthers: pickOtherDucks,
-  label: (item) => (item.want ? `${SIZE_WORDS[item.want].word} duck` : item.size < 0.7 ? 'little duck' : 'big duck'),
+  label: (item) => (item.want ? `${wanted(item)} duck` : item.size < 0.7 ? 'little duck' : 'big duck'),
   promptCount: SIZE_PROMPTS.length,
   prompt: (target, variant = 0) => {
     const [before, after] = SIZE_PROMPTS[variant % SIZE_PROMPTS.length];
-    return `${before}${SIZE_WORDS[target.want].word}${after}`;
+    return `${before}${wanted(target)}${after}`;
   },
   promptHtml: (target, variant = 0) => {
     const [before, after] = SIZE_PROMPTS[variant % SIZE_PROMPTS.length];
-    const w = SIZE_WORDS[target.want];
-    return `${before}<span class="word size-${target.want}" style="--word:${w.hex}">${capitalize(w.word)}</span>${after}`;
+    const hex = SIZE_WORDS[target.want].hex;
+    return `${before}<span class="word size-${target.want}" style="--word:${hex}">${capitalize(wanted(target))}</span>${after}`;
   },
-  praise: (target, rng = Math.random) => `Yes! The ${SIZE_WORDS[target.want].word} duck! ${pick(CHEERS, rng)}`,
-  // The child picked a duck in the middle: say which way to look.
+  praise: (target, rng = Math.random) => `Yes! The ${wanted(target)} duck! ${pick(CHEERS, rng)}`,
+  // The child picked the wrong duck: say which way to look.
   retry: (guessed, target) =>
-    `That one is ${SIZE_WORDS[target.want].other}. Good try! Can you find the ${SIZE_WORDS[target.want].word} duck?`,
+    `That one is ${SIZE_WORDS[target.want].other}. Good try! Can you find the ${wanted(target)} duck?`,
   milestone: (score) =>
     score <= MAX_COUNTED
       ? `Wow! You found ${score} ducks! Noodle is so happy!`
@@ -85,14 +95,16 @@ export const sizesMode = {
   carryColor: (item, color = COLORS[0]) => color.hex,
 };
 
-/** Every line Noodle can say in the bath, so each can be recorded. */
+/** Every line Noodle can say in the bath, for two ducks and for more, so each can be recorded. */
 export function allLines({ perMilestone = 5 } = {}) {
   const lines = new Set();
   for (const want of Object.keys(SIZE_WORDS)) {
-    const target = { want };
-    for (let v = 0; v < SIZE_PROMPTS.length; v++) lines.add(sizesMode.prompt(target, v));
-    CHEERS.forEach((_, i) => lines.add(sizesMode.praise(target, () => i / CHEERS.length)));
-    lines.add(sizesMode.retry({}, target));
+    for (const ducks of [2, 3]) {
+      const target = { want, ducks };
+      for (let v = 0; v < SIZE_PROMPTS.length; v++) lines.add(sizesMode.prompt(target, v));
+      CHEERS.forEach((_, i) => lines.add(sizesMode.praise(target, () => i / CHEERS.length)));
+      lines.add(sizesMode.retry({}, target));
+    }
   }
   for (let score = perMilestone; score <= MAX_COUNTED + perMilestone; score += perMilestone) {
     lines.add(sizesMode.milestone(score));
