@@ -118,6 +118,19 @@ describe('Noodle', () => {
     }
   });
 
+  it('holds the big or the little bath duck, in every duck color', () => {
+    for (const want of ['big', 'small']) {
+      for (const color of COLORS) {
+        const id = fetchSprite('sizes', { id: `${want}-0`, want }, color);
+        expect(id).toBe(`noodle-sit-happy-duck-${want}-${color.id}`);
+        expect(onDisk(spriteUrl(id)), id).toBe(true);
+        expect(onDisk(collarUrl(id)), id).toBe(true);
+      }
+    }
+    // Only the duck Noodle asked for is ever fetched; an other duck has no picture.
+    expect(fetchSprite('sizes', { id: 'duck-0', want: null, size: 0.5 }, COLORS[0])).toBeNull();
+  });
+
   it('shares one collar layer between the colors of a pose', () => {
     expect(baseSprite('noodle-sit-happy-ball-red')).toBe('noodle-sit-happy-ball');
     expect(baseSprite('noodle-sit-happy-star-pink')).toBe('noodle-sit-happy-star');

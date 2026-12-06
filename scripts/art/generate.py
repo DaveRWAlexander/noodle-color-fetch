@@ -53,8 +53,9 @@ def reference_part(path):
 
 def build_prompt(spec, asset):
     return (
-        "The attached pictures all show the same cartoon dog, Noodle. "
-        f"Draw a NEW picture of her. {asset['prompt']}\n\n"
+        "The attached pictures show the same cartoon dog, Noodle"
+        + (" (the last ones show the toy and how she holds it). " if asset.get("references") else ". ")
+        + f"Draw a NEW picture of her. {asset['prompt']}\n\n"
         f"Style: {spec['style']}\n\nFraming: {spec['framing']}"
     )
 
@@ -103,7 +104,9 @@ def main():
                 continue
             for attempt in range(4):
                 try:
-                    png = call(key, refs + [{"text": build_prompt(spec, asset)}], ctx)
+                    # An asset can bring its own references, such as the toy she holds.
+                    extra = [reference_part(r) for r in asset.get("references", [])]
+                    png = call(key, refs + extra + [{"text": build_prompt(spec, asset)}], ctx)
                     out.write_bytes(png)
                     print("drew", out.relative_to(ROOT), flush=True)
                     break

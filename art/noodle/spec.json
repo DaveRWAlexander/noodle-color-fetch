@@ -363,6 +363,28 @@
    "item": "strawberry",
    "prompt": "Noodle sitting exactly like noodle-sit-happy-heart, holding a big red strawberry with green leaves, held by its leafy top in her mouth. Her lips and jaw wrap around it so it is clearly carried in her mouth.",
    "note": "Drawn with gemini-3.1-flash-image from noodle-sit-happy, noodle-sit-happy-heart-red and the food sticker; processed by scripts/art/process-held.mjs."
+  },
+  {
+   "id": "noodle-sit-happy-duck-big",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "duck-big",
+   "references": [
+    "app/assets/scenes/items/bath-yellow.webp",
+    "app/assets/noodle/noodle-sit-happy-duck.webp"
+   ],
+   "prompt": "Noodle sitting and holding a BIG yellow rubber duck in her mouth. The duck is big: about as wide as her whole head. The duck must look exactly like the attached yellow rubber duck sticker: same rounded shape, pale butter-yellow body with soft shading, orange beak, small brown eye and the same dark brown outline. Her mouth is gently closed around the duck's back, the duck faces forward toward the viewer, and none of the duck is hidden by her ears. Noodle looks proud and happy."
+  },
+  {
+   "id": "noodle-sit-happy-duck-small",
+   "pose": "sit",
+   "expression": "happy",
+   "item": "duck-small",
+   "references": [
+    "app/assets/scenes/items/bath-yellow.webp",
+    "app/assets/noodle/noodle-sit-happy-duck.webp"
+   ],
+   "prompt": "Noodle sitting and holding a SMALL yellow rubber duck in her mouth. The duck is little: only about as wide as her muzzle, clearly much smaller than her head. The duck must look exactly like the attached yellow rubber duck sticker: same rounded shape, pale butter-yellow body with soft shading, orange beak, small brown eye and the same dark brown outline. Her mouth is gently closed around the duck's back, the duck faces forward toward the viewer, and none of the duck is hidden by her ears. Noodle looks proud and happy."
   }
  ]
 }

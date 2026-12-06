@@ -1490,6 +1490,62 @@
         }
       },
       "collarLayer": "assets/noodle/collar/noodle-sit-happy-strawberry.webp"
+    },
+    {
+      "id": "noodle-sit-happy-duck-big",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "duck-big",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-duck-big.webp",
+      "width": 608,
+      "height": 900,
+      "displayHeight": 1,
+      "anchors": {
+        "neck": {
+          "x": 0.593,
+          "y": 0.403
+        },
+        "collarBox": [
+          0.513,
+          0.363,
+          0.684,
+          0.432
+        ],
+        "headTop": {
+          "x": 0.643,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-duck-big.webp"
+    },
+    {
+      "id": "noodle-sit-happy-duck-small",
+      "pose": "sit",
+      "expression": "happy",
+      "item": "duck-small",
+      "hold": "mouth",
+      "file": "assets/noodle/noodle-sit-happy-duck-small.webp",
+      "width": 604,
+      "height": 900,
+      "displayHeight": 1,
+      "anchors": {
+        "neck": {
+          "x": 0.594,
+          "y": 0.4
+        },
+        "collarBox": [
+          0.512,
+          0.36,
+          0.682,
+          0.43
+        ],
+        "headTop": {
+          "x": 0.645,
+          "y": 0.014
+        }
+      },
+      "collarLayer": "assets/noodle/collar/noodle-sit-happy-duck-small.webp"
     }
   ]
 }
