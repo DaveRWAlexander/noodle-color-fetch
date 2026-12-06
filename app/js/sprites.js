@@ -80,6 +80,8 @@ export function fetchSprite(modeId, item, paint) {
   if (modeId === 'colors') return `noodle-sit-happy-ball-${item.id}`;
   if (modeId === 'shapes' && paint) return `noodle-sit-happy-${item.id}-${paint.id}`;
   if (modeId === 'combo') return `noodle-sit-happy-${item.shape.id}-${item.color.id}`;
+  // Bath: she holds the big or the little duck, in the color the child picked.
+  if (modeId === 'sizes' && item.want && paint) return `noodle-sit-happy-duck-${item.want}-${paint.id}`;
   return null;
 }
 

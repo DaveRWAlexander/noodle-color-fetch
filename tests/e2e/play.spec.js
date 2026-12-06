@@ -201,8 +201,13 @@ test('the bathroom asks for the biggest or the smallest duck, and each duck is a
 
   await page.locator(`#tray .sizes:not([data-item="${target}"])`).first().click();
   await expect(page.locator('#bubble')).toContainText(/That one is (smaller|bigger)\. Good try!/);
+  const color = (await item(page, target).locator('img').getAttribute('src')).match(/bath-(\w+)\.webp/)[1];
   await findIt(page, target);
   await expect(page.locator('#bubble')).toContainText(/Yes! The (biggest|smallest) duck!/);
+  // She holds that duck in her mouth, in its color, not a giant copy of it.
+  const want = /Biggest/.test(ask) ? 'big' : 'small';
+  await expect(noodleImg(page)).toHaveAttribute('data-pose', `noodle-sit-happy-duck-${want}-${color}`);
+  await expect(page.locator('#noodle .held, .flyer')).toHaveCount(0);
 });
 
 test('with two ducks the bathroom asks for the bigger or the smaller one', async ({ page }) => {
