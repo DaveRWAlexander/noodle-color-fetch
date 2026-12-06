@@ -13,8 +13,12 @@ const RATE = 22050;
 
 // Freesound previews of CC0 sounds (the license is checked on each page).
 const SOURCES = {
-  'happy-dog-barking': 'https://cdn.freesound.org/previews/690/690183_630102-hq.mp3',
-  'chihuahua-barks': 'https://cdn.freesound.org/previews/208/208030_2027013-hq.mp3',
+  'shih-tzu-bark-single-05': 'https://cdn.freesound.org/previews/372/372528_3294528-hq.mp3',
+  'shih-tzu-bark-single-07': 'https://cdn.freesound.org/previews/372/372526_3294528-hq.mp3',
+  'shih-tzu-bark-x2-01': 'https://cdn.freesound.org/previews/372/372525_3294528-hq.mp3',
+  'poodle-bark': 'https://cdn.freesound.org/previews/170/170015_1585182-hq.mp3',
+  'puppy-bark': 'https://cdn.freesound.org/previews/583/583142_3403708-hq.mp3',
+  'little-dog-barking': 'https://cdn.freesound.org/previews/615/615307_5790048-hq.mp3',
   'malinois-whining': 'https://cdn.freesound.org/previews/752/752093_71257-hq.mp3',
   'dog-single-howl': 'https://cdn.freesound.org/previews/155/155322_60285-hq.mp3',
   'glass-clink-pack': 'https://cdn.freesound.org/previews/565/565725_1971023-hq.mp3',
@@ -22,10 +26,13 @@ const SOURCES = {
 
 // Where each clip sits in its recording (seconds), and how loud it ends up.
 const CUTS = [
-  { name: 'bark-1', src: 'happy-dog-barking', from: 5.02, to: 5.45, gain: 0.85 },
-  { name: 'bark-2', src: 'happy-dog-barking', from: 7.09, to: 7.6, gain: 0.85 },
-  { name: 'yip-1', src: 'chihuahua-barks', from: 0.24, to: 0.52, gain: 0.75 },
-  { name: 'yip-2', src: 'chihuahua-barks', from: 0.57, to: 0.88, gain: 0.75 },
+  { name: 'bark-1', src: 'shih-tzu-bark-single-05', from: 0.04, to: 0.45, gain: 0.85 },
+  { name: 'bark-2', src: 'shih-tzu-bark-single-07', from: 0.07, to: 0.55, gain: 0.85 },
+  { name: 'bark-3', src: 'poodle-bark', from: 1.18, to: 1.62, gain: 0.85 },
+  { name: 'bark-4', src: 'shih-tzu-bark-x2-01', from: 0.03, to: 0.66, gain: 0.85 },
+  { name: 'yip-1', src: 'puppy-bark', from: 0.08, to: 0.36, gain: 0.75 },
+  { name: 'yip-2', src: 'little-dog-barking', from: 0.55, to: 0.8, gain: 0.75 },
+  { name: 'yip-3', src: 'puppy-bark', from: 0.58, to: 0.86, gain: 0.75 },
   { name: 'whine', src: 'malinois-whining', from: 2.62, to: 3.2, gain: 0.7 },
   { name: 'howl', src: 'dog-single-howl', from: 0.2, to: 1.25, gain: 0.75 },
   { name: 'clink-1', src: 'glass-clink-pack', from: 15.08, to: 15.45, gain: 0.6 },
