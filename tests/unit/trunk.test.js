@@ -334,3 +334,23 @@ describe('growing difficulty per place', () => {
     expect(resetSave().levels).toEqual(newSave().levels);
   });
 });
+
+describe('grown-up unlocks', () => {
+  it('unlocks and locks one gift without touching the rest', async () => {
+    const { unlockGift, lockGift, unlockAll, takeGift, newSave } = await import('../../app/js/trunk.js');
+    const { GIFTS } = await import('../../app/js/gifts.js');
+    const base = newSave();
+    const one = unlockGift(base, 'hat-bow');
+    expect(one.gifts).toEqual(['hat-bow']);
+    expect(base.gifts).toEqual([]);
+    expect(unlockGift(one, 'hat-bow')).toBe(one);
+    expect(unlockGift(one, 'nope')).toBe(one);
+    expect(lockGift(base, 'hat-bow')).toBe(base);
+    expect(lockGift(one, 'hat-bow').gifts).toEqual([]);
+    const worn = takeGift(takeGift(base, 'hat-bow'), 'collar-red');
+    const locked = lockGift(worn, 'hat-bow');
+    expect(locked.wearing).toEqual({ collar: 'collar-red', hat: null, toy: null });
+    expect(lockGift({ ...worn, gifts: [...worn.gifts], wearing: { ...worn.wearing } }, 'collar-red').wearing.collar).toBeNull();
+    expect(unlockAll(base).gifts).toHaveLength(GIFTS.length);
+  });
+});
