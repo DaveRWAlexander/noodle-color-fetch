@@ -34,7 +34,10 @@ GEMINI_API_KEY=... npm run voice -- --batch 10       # record everything missing
 
 On a fresh clone the cache is empty, so list clips that are already good, one
 file name per line, in `.voice-cache/gemini/kept.txt`; they count as done.
-The manifest is only rewritten once every line has a clip.
+The manifest is only rewritten once every line has a clip, unless you run
+`npm run voice -- --partial`: that records nothing and writes a manifest from
+the Zephyr clips so far, keeps older clips for the rest and lists those lines
+in `todo` (the unit test allows exactly those to lack a Zephyr clip).
 
 Never commit the key: the repo is public.
 

@@ -29,7 +29,11 @@ describe('recorded voice', () => {
     const lines = JSON.parse(execFileSync(process.execPath, ['scripts/voice/lines.mjs'], { encoding: 'utf8' }));
     expect(lines.length).toBeGreaterThan(700);
     const missing = lines.filter((l) => manifest.lines[l.text] !== l.file).map((l) => l.text);
-    expect(missing, 'Run npm run voice to record new lines').toEqual([]);
+    // Lines still waiting for a Zephyr recording are listed in "todo"; any
+    // other line without a clip was added and not recorded.
+    const todo = new Set(manifest.todo ?? []);
+    expect(missing.filter((t) => !todo.has(t)), 'Run npm run voice to record new lines').toEqual([]);
+    expect([...todo].filter((t) => !lines.some((l) => l.text === t)), 'todo lists a line Noodle no longer says').toEqual([]);
   });
 
   it('has every listed file and no leftovers', () => {

@@ -45,10 +45,12 @@ const arg = (name, dflt) => {
   return i < 0 ? dflt : Number(process.argv[i + 1]);
 };
 const LIMIT = arg('--limit', 90); // TTS calls this run (the key allows 100 a day)
+// --partial: record nothing, just write a manifest from the Zephyr clips so far.
+const PARTIAL = process.argv.includes('--partial');
 const BATCH = arg('--batch', 8);
 const DRY = process.argv.includes('--dry');
 const key = process.env.GEMINI_API_KEY;
-if (!key && !DRY) { console.error('Set GEMINI_API_KEY'); process.exit(1); }
+if (!key && !DRY && !PARTIAL) { console.error('Set GEMINI_API_KEY'); process.exit(1); }
 
 const lines = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'voice', 'lines.mjs')]));
 mkdirSync(CACHE, { recursive: true });
@@ -191,6 +193,7 @@ if (DRY) process.exit(0);
 
 let stopped = null;
 try {
+  if (PARTIAL) throw new Error('--partial: nothing recorded');
   // First pass in full batches, then retry the misses in smaller ones, then singly.
   for (const size of [BATCH, Math.max(1, Math.ceil(BATCH / 3)), 1]) {
     for (const group of Object.values(groups)) {
@@ -212,13 +215,20 @@ for (const l of lines) if (existsSync(rawPath(l)) && stale(l)) encode(l);
 console.error(`Calls this run: ${made}. Total spent from this cache: $${cost().toFixed(3)} `
   + `(${usage.out} audio tokens, ${usage.in} text tokens, ${usage.calls} calls)`);
 const missing = lines.filter((l) => !done(l));
-if (stopped || missing.length) {
+if ((stopped || missing.length) && !PARTIAL) {
   console.error(`${stopped ?? ''}\n${missing.length} lines still need recording. Manifest not changed.`);
   process.exit(1);
 }
 
-const manifest = { voice: VOICE, model: MODEL, lines: Object.fromEntries(lines.map((l) => [l.text, l.file])) };
+// With --partial, lines not yet in Zephyr keep their older clip if they have
+// one (else the browser voice) and are listed in "todo".
+const old = JSON.parse(readFileSync(path.join(OUT, 'manifest.json'), 'utf8')).lines ?? {};
+const has = (l) => done(l) || (old[l.text] === l.file && existsSync(path.join(OUT, l.file)));
+const manifest = { voice: VOICE, model: MODEL,
+  lines: Object.fromEntries(lines.filter(has).map((l) => [l.text, l.file])),
+  ...(missing.length ? { todo: missing.map((l) => l.text) } : {}) };
 writeFileSync(path.join(OUT, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 const keep = new Set([...Object.values(manifest.lines), 'manifest.json']);
 for (const name of readdirSync(OUT)) if (!keep.has(name)) rmSync(path.join(OUT, name));
-console.error(`Recorded ${lines.length} lines with Gemini ${VOICE}`);
+console.error(`Manifest: ${lines.length - missing.length} of ${lines.length} lines in Gemini ${VOICE}`
+  + (missing.length ? `, ${missing.length} to do (${missing.filter(has).length} keep an older clip)` : ''));
