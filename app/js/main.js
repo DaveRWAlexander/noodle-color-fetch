@@ -1,6 +1,6 @@
 import { createGame } from './game.js';
 import { LINES_BY_MODE, modeById } from './modes/index.js';
-import { TRUNK_LINES, NUMBERS, allLines as trunkLines } from './modes/trunk.js';
+import { TRUNK_LINES, NUMBERS, moreToGo, allLines as trunkLines } from './modes/trunk.js';
 import { createSpeaker } from './speech.js';
 import { createNarrator } from './narrator.js';
 import { createSfx, SOUND_MS } from './sfx.js';
@@ -302,6 +302,7 @@ function startRound() {
   wakeQuietly();
   setPose('main', POSE.sit);
   FIGURES.main.bubble.textContent = '';
+  stopJarCount();
   delete jar.dataset.counted;
   renderJar();
 
@@ -496,6 +497,7 @@ function party(colorHex) {
 
 async function onPick(button, item, paint) {
   if (busy) return;
+  stopJarCount();
   const result = game.guess(item.id);
   if (!result) return;
 
@@ -626,6 +628,61 @@ async function countBones(thisRound) {
   if (thisRound !== roundId) return;
   showPresent();
 }
+
+// ---------- Tap the jar: she counts what is in it, and how many are still to come ----------
+let jarTap = 0; // bumped to stop a tap count part-way
+const JAR_TOLD_MS = 1500;
+
+/** Stops a tap count (a pick, a new round), and puts the jar back down. */
+function stopJarCount() {
+  if (!jar.classList.contains('tapped')) return;
+  jarTap += 1;
+  jar.classList.remove('counting', 'tapped');
+  bones.forEach((bone) => bone.classList.remove('wish'));
+  boneNums.forEach((num) => num.classList.remove('shown'));
+  delete jar.dataset.counted;
+  delete jar.dataset.left;
+  stopTalking();
+  if (!busy) setPose('main', POSE.sit);
+}
+
+jar.addEventListener('click', async () => {
+  if (app.dataset.state !== 'playing' || busy || sleeping || Date.now() - wokeAt < 400) return;
+  if (jar.classList.contains('counting')) return;
+  const size = jarSize(save);
+  const n = Math.min(save.bones, size);
+  if (n >= size) return; // a full jar counts itself, then a present comes
+  const tap = ++jarTap;
+  const still = () => tap === jarTap && app.dataset.state === 'playing';
+  clearIdle();
+  hideHand();
+  jar.classList.add('counting', 'tapped');
+  jar.dataset.counted = '0';
+  setPose('main', POSE.count);
+  if (n === 0) {
+    await sayBriefly(TRUNK_LINES.jarEmpty, 'main', 2500);
+  } else {
+    await sayBriefly(TRUNK_LINES.jarCount, 'main', 3000);
+    for (let i = 0; i < n; i++) {
+      if (!still()) return;
+      restart(bones[i], 'count');
+      boneNums[i].classList.add('shown');
+      jar.dataset.counted = String(i + 1);
+      FIGURES.main.bubble.textContent = NUMBERS[i];
+      await Promise.all([Promise.race([say(NUMBERS[i]), sleep(ms(1000))]), sleep(ms(550))]);
+    }
+  }
+  if (!still()) return;
+  // The faint empty spots wiggle: that many more bones, then a present.
+  jar.dataset.left = String(size - n);
+  bones.slice(n).forEach((bone) => restart(bone, 'wish'));
+  await sayBriefly(moreToGo(size - n), 'main', 3000);
+  if (!still()) return;
+  await sleep(testMode ? TEST_HOLD_MS : JAR_TOLD_MS);
+  if (!still()) return;
+  stopJarCount();
+  startIdle();
+});
 
 let present = null; // { offer, prize, finishedPlace, picked }
 

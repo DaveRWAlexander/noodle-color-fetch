@@ -20,7 +20,7 @@ import {
 import { GIFTS, giftById, readyGifts, withHatsReady, giftLines } from '../../app/js/gifts.js';
 import { PLACES, STOPS_PER_PLACE, MAP_LINES, placeById, prizeLine, placeLines } from '../../app/js/places.js';
 import { loadSave, storeSave, keepSafe, SAVE_KEY } from '../../app/js/save.js';
-import { TRUNK_LINES, NUMBERS, allLines as trunkLines } from '../../app/js/modes/trunk.js';
+import { TRUNK_LINES, NUMBERS, MORE_TO_GO, moreToGo, allLines as trunkLines } from '../../app/js/modes/trunk.js';
 import { MODES } from '../../app/js/modes/index.js';
 import { clipName } from '../../app/js/voice.js';
 
@@ -303,6 +303,17 @@ describe('what Noodle says about the trunk', () => {
     for (const line of Object.values(TRUNK_LINES)) expect(lines).toContain(line);
     for (const g of GIFTS) expect(lines).toContain(g.happy);
     expect(new Set(lines.map(clipName)).size).toBe(new Set(lines).size);
+  });
+
+  it('says how many more bones to go after counting the jar, for every jar size', () => {
+    expect(moreToGo(1)).toBe('Just one more to go! Then a present!');
+    expect(moreToGo(3)).toBe('Three more to go! Then a present!');
+    expect(moreToGo(JAR_SIZE)).toBe('Ten more to go! Then a present!');
+    expect(MORE_TO_GO).toHaveLength(JAR_SIZE);
+    const lines = trunkLines();
+    for (const line of MORE_TO_GO) expect(lines).toContain(line);
+    expect(lines).toContain(TRUNK_LINES.jarCount);
+    expect(lines).toContain(TRUNK_LINES.jarEmpty);
   });
 });
 
