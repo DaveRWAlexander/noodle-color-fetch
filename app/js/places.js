@@ -58,6 +58,8 @@ export const PLACES = [
     id: 'toyroom',
     name: 'toy room',
     scene: 'toyroom',
+    // Greyed out on the map for now (David, 2026-12-05). Delete this line to open it again.
+    closed: true,
     stops: [
       { mode: 'toys' },
       { mode: 'toys' },

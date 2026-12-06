@@ -214,8 +214,23 @@ test('with two ducks the bathroom asks for the bigger or the smaller one', async
   await expect(page.locator('#bubble')).toContainText(/Yes! The (bigger|smaller) duck!/);
 });
 
-test('the toy room asks for toys by name', async ({ page }) => {
-  const target = await start(page, 'toyroom');
+test('the toy room is greyed out on the map for now, and can not be picked', async ({ page }) => {
+  await page.goto('/?fast');
+  await page.getByRole('button', { name: 'Play' }).click();
+  const card = page.getByRole('button', { name: 'Toy room', exact: true });
+  await expect(card).toBeDisabled();
+  await expect(card).toHaveClass(/closed/);
+  await card.click({ force: true });
+  await expect(page.locator('#app')).toHaveAttribute('data-state', 'map');
+  // The others stay open.
+  await expect(page.getByRole('button', { name: 'Park', exact: true })).toBeEnabled();
+});
+
+test('the toy room game still works behind the scenes, ready to open again', async ({ page }) => {
+  await page.goto('/?fast&place=toyroom');
+  await page.getByRole('button', { name: 'Play' }).click();
+  await expect(page.locator('#app')).toHaveAttribute('data-state', 'playing');
+  const target = await page.locator('#app').getAttribute('data-target');
   await expect(page.locator('#app')).toHaveAttribute('data-scene', 'toyroom');
   // A new place starts with two toys to pick from.
   await expect(page.locator('#tray .toys img')).toHaveCount(2);
