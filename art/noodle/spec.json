@@ -456,7 +456,7 @@
     "app/assets/scenes/items/toys-antler.webp"
    ],
    "prompt": "Edit of noodle-sit-happy-duck-big: same Noodle, the duck replaced by her antler toy (drawn like its sticker), held crosswise between her teeth like a bone. Her jaws close on it so it is clearly in her mouth.",
-   "note": "Drawn with gemini-3.1-flash-image (1K, an edit of the duck sprite with the toy sticker); processed by scripts/art/process-held.mjs."
+   "note": "Drawn with gemini-3.1-flash-image (1K, an edit of the duck sprite with the toy sticker); processed by scripts/art/process-held.mjs. Then edited once more to make the antler about 60% as big (David)."
   }
  ]
 }

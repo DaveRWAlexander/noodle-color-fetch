@@ -16,7 +16,7 @@ export const TOYS = [
   { id: 'chaton', name: 'Chaton', proper: true, size: 0.68, hex: '#6d7280', hold: { x: 0.46, y: 0.3, w: 0.5, h: 0.48 } },
   { id: 'puppy', name: 'puppy', size: 0.62, hex: '#8a7f73', hold: { x: 0.54, y: 0.33, w: 0.4, h: 0.46 } },
   { id: 'squirrel', name: 'squirrel', size: 0.52, hex: '#a1673a', hold: { x: 0.53, y: 0.32, w: 0.41, h: 0.5 } },
-  { id: 'antler', name: 'antler', size: 0.48, hex: '#a8814f', hold: { x: 0.34, y: 0.28, w: 0.63, h: 0.23 } },
+  { id: 'antler', name: 'antler', size: 0.48, hex: '#a8814f', hold: { x: 0.51, y: 0.28, w: 0.45, h: 0.15 } },
   // Her favorite ball is always the purple one.
   { id: 'ball', name: 'purple ball', size: 0.42, hex: '#8e24aa', art: 'balls-purple', sprite: 'noodle-sit-happy-ball-purple', hold: { x: 0.76, y: 0.3, w: 0.18, h: 0.12 } },
 ];

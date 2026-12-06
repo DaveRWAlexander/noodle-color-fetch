@@ -1559,18 +1559,18 @@
       "displayHeight": 1,
       "anchors": {
         "neck": {
-          "x": 0.768,
-          "y": 0.421
+          "x": 0.71,
+          "y": 0.414
         },
         "collarBox": [
-          0.708,
-          0.409,
-          0.815,
+          0.499,
+          0.369,
+          0.816,
           0.432
         ],
         "headTop": {
-          "x": 0.722,
-          "y": 0.023
+          "x": 0.651,
+          "y": 0.014
         }
       },
       "collarLayer": "assets/noodle/collar/noodle-sit-happy-toy-antler.webp"
