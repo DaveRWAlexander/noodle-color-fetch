@@ -32,6 +32,7 @@ Gifts are 6 collars (painted onto her collar layer in code; `scripts/art/collar-
 - After two wrong tries, a pointing hand shows the right one.
 - Noodle always finishes her sentence. There is no Next button: after a find she shows it off, celebrates (a jump, spin, roll or laugh), takes a breath, then asks for the next one by herself.
 - The 🔊 button repeats the request, and the 🏠 button goes back to the map.
+- Noodle barks, yips, whines and howls as she celebrates, does tricks and wakes up, and each bone clinks into the jar. Her noises never play over her voice lines. The clips are tiny CC0 recordings, credited in `app/sfx/CREDITS.md` and rebuilt with `node scripts/sfx/cut.mjs`.
 - Honors "reduce motion" settings.
 - Lines without a recorded clip yet (new Treasure Trunk and kitchen lines) use the browser's voice until they are recorded.
 

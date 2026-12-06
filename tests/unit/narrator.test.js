@@ -121,4 +121,18 @@ describe('createNarrator', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(fetch).toHaveBeenCalledWith('y.mp3');
   });
+
+  it('knows when she is speaking, so her barks wait', async () => {
+    const { FakeAudio, made } = fakeAudioClass();
+    const speaker = { ...fakeSpeaker(), current: null };
+    const narrator = createNarrator({ speaker, clips, Audio: FakeAudio });
+    expect(narrator.isSpeaking()).toBe(false);
+    const said = narrator.speak('Bring me the red ball!');
+    expect(narrator.isSpeaking()).toBe(true);
+    made[0].end();
+    await said;
+    expect(narrator.isSpeaking()).toBe(false);
+    speaker.current = {};
+    expect(narrator.isSpeaking()).toBe(true);
+  });
 });

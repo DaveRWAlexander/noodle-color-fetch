@@ -394,3 +394,46 @@ test('shows the deployed version and has no console errors', async ({ page }) =>
   await expect(page.locator('#app')).toHaveAttribute('data-state', 'playing');
   expect(errors).toEqual([]);
 });
+
+test('Noodle barks, yips and howls, and each bone clinks into the jar', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__noises = [];
+    HTMLMediaElement.prototype.play = function play() {
+      const m = this.src.match(/\/sfx\/([a-z]+)-?\d*\.wav$/);
+      if (m) window.__noises.push(m[1]);
+      return Promise.resolve();
+    };
+  });
+  await seed(page, { bones: 4 });
+  await page.goto('/?fast&sfx');
+  await page.getByRole('button', { name: 'Play' }).click();
+  await page.getByRole('button', { name: 'Backyard', exact: true }).click();
+  await expect(page.locator('#app')).toHaveAttribute('data-state', 'playing');
+  const noises = () => page.evaluate(() => window.__noises);
+
+  // A tap on Noodle: she does a trick with a little noise.
+  await page.locator('#noodle').click();
+  await expect.poll(noises).toHaveLength(1);
+  expect(['bark', 'yip', 'whine']).toContain((await noises())[0]);
+
+  // The find fills the jar: the bone clinks, then she howls before counting.
+  const target = await page.locator('#app').getAttribute('data-target');
+  await item(page, target).click();
+  await expect(page.locator('#app')).toHaveAttribute('data-state', 'present');
+  expect((await noises()).slice(1)).toEqual(['clink', 'howl']);
+
+  // Opening the present gets a happy bark, and picking a gift a yip.
+  await page.getByRole('button', { name: 'Open the present' }).click();
+  await page.locator('#gifts .gift-card').first().click();
+  await expect(page.locator('#present-done')).toBeVisible();
+  expect((await noises()).slice(3)).toEqual(['bark', 'yip']);
+});
+
+test('the sound clips are served as small WAV files', async ({ page }) => {
+  for (const clip of ['bark-1', 'yip-1', 'whine', 'howl', 'clink-1']) {
+    const res = await page.request.get(`/sfx/${clip}.wav`);
+    expect(res.status()).toBe(200);
+    expect(res.headers()['content-type']).toMatch(/audio\/(wav|x-wav|wave)/);
+    expect((await res.body()).length).toBeLessThan(60_000);
+  }
+});
