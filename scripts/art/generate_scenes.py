@@ -51,7 +51,7 @@ ITEMS = {
                                ('block', 'a wooden toy building block'), ('drum', 'a toy drum'), ('kite', 'a diamond kite with a bow tail'),
                                ('boat', 'a toy sailing boat'), ('top', 'a spinning top')]},
     'food': {k: v for k, v in [('apple', 'a red apple'), ('banana', 'a banana'), ('carrot', 'a carrot'), ('strawberry', 'a strawberry'),
-                               ('cheese', 'a wedge of cheese'), ('cookie', 'a chocolate chip cookie'), ('grapes', 'a bunch of purple grapes'),
+                               ('cheese', 'a wedge of cheese'), ('cookie', 'a crunchy tan bone-shaped dog biscuit with no logo'), ('grapes', 'a bunch of purple grapes'),
                                ('bone', 'a dog bone biscuit')]},
     'park': {k: v for k, v in [('flower', 'a daisy flower'), ('leaf', 'an orange autumn leaf'), ('acorn', 'an acorn'),
                                ('butterfly', 'a blue butterfly'), ('pinecone', 'a pinecone')]},
