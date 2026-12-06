@@ -8,7 +8,8 @@ import { PRAISE, CHEERS } from './colors.js';
 export const FAVORITE_FOOD = 'apple';
 export const FAVORITE_FOOD_LINE = "That's my favorite food!";
 
-// No grapes or chocolate here: they are bad for real dogs.
+// No grapes or chocolate here: they are bad for real dogs. The "cookie" is a
+// bone-shaped dog biscuit, not a chocolate chip cookie.
 export const FOODS = [
   { id: 'apple', name: 'apple', hex: '#e53935' },
   { id: 'banana', name: 'banana', hex: '#fdd835' },

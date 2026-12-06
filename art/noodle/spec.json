@@ -312,7 +312,7 @@
    "pose": "sit",
    "expression": "happy",
    "item": "cookie",
-   "prompt": "Noodle sitting exactly like noodle-sit-happy-heart, holding a big round chocolate chip cookie, gripped at its edge between her teeth. Her lips and jaw wrap around it so it is clearly carried in her mouth.",
+   "prompt": "Noodle sitting exactly like noodle-sit-happy-heart, holding a crunchy tan bone-shaped dog biscuit (no logo, no chocolate) crosswise by its middle between her teeth, both knobbly ends sticking out. Her lips and jaw wrap around it so it is clearly carried in her mouth.",
    "note": "Drawn with gemini-3.1-flash-image from noodle-sit-happy, noodle-sit-happy-heart-red and the food sticker; processed by scripts/art/process-held.mjs."
   },
   {

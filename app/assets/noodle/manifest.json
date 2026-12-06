@@ -1302,23 +1302,23 @@
       "item": "cookie",
       "hold": "mouth",
       "file": "assets/noodle/noodle-sit-happy-cookie.webp",
-      "width": 599,
+      "width": 600,
       "height": 900,
       "displayHeight": 1,
       "anchors": {
         "neck": {
-          "x": 0.57,
-          "y": 0.396
+          "x": 0.684,
+          "y": 0.408
         },
         "collarBox": [
-          0.516,
+          0.513,
           0.361,
-          0.638,
-          0.429
+          0.817,
+          0.433
         ],
         "headTop": {
-          "x": 0.619,
-          "y": 0.02
+          "x": 0.65,
+          "y": 0.014
         }
       },
       "collarLayer": "assets/noodle/collar/noodle-sit-happy-cookie.webp"
