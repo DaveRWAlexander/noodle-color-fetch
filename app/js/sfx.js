@@ -9,15 +9,15 @@
 
 /** Each noise and the clips it picks from (never the same clip twice in a row). */
 export const SOUNDS = {
-  bark: { clips: ['bark-1', 'bark-2'], volume: 0.7 },
-  yip: { clips: ['yip-1', 'yip-2'], volume: 0.6 },
+  bark: { clips: ['bark-1', 'bark-2', 'bark-3', 'bark-4'], volume: 0.7 },
+  yip: { clips: ['yip-1', 'yip-2', 'yip-3'], volume: 0.6 },
   whine: { clips: ['whine'], volume: 0.6 },
   howl: { clips: ['howl'], volume: 0.6 },
   clink: { clips: ['clink-1', 'clink-2'], volume: 0.5, overVoice: true },
 };
 
 /** How long each noise lasts (ms), so a line can wait until she has finished. */
-export const SOUND_MS = { bark: 500, yip: 320, whine: 600, howl: 1050, clink: 350 };
+export const SOUND_MS = { bark: 650, yip: 300, whine: 600, howl: 1050, clink: 350 };
 
 export function createSfx({
   Audio = globalThis.Audio,
